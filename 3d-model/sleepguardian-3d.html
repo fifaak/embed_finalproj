@@ -1,0 +1,965 @@
+<title>SleepGuardian 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: full-height 3D stage on the left, a parts & scenarios panel on the right; stacks on phones. */
+:root{
+  --bg:#f3f6fb; --surface:#ffffff; --surface-2:#f7f9fc; --ink:#152036; --muted:#5a6680; --line:#e1e7f0;
+  --accent:#4f46e5; --accent-soft:#eceafe; --signal:#f97316; --signal-soft:#fff1e6; --ok:#16a34a; --ok-soft:#e7f7ec; --danger:#dc2626; --danger-soft:#fdecec;
+  --glass:rgba(255,255,255,.86); --scene:#dfe9f5;
+  --font:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1422; --surface:#161d2e; --surface-2:#1b2337; --ink:#e7ecf6; --muted:#9aa6bf; --line:#283350;
+  --accent:#8b85ff; --accent-soft:#25264a; --signal:#fb923c; --signal-soft:#3a2516; --ok:#4ade80; --ok-soft:#173222; --danger:#f87171; --danger-soft:#3a1c1f;
+  --glass:rgba(22,29,46,.86); --scene:#1c2436; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1422; --surface:#161d2e; --surface-2:#1b2337; --ink:#e7ecf6; --muted:#9aa6bf; --line:#283350;
+  --accent:#8b85ff; --accent-soft:#25264a; --signal:#fb923c; --signal-soft:#3a2516; --ok:#4ade80; --ok-soft:#173222; --danger:#f87171; --danger-soft:#3a1c1f;
+  --glass:rgba(22,29,46,.86); --scene:#1c2436; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr);height:100%}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;flex:none}
+.mark svg{width:18px;height:18px}
+.brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.brand small{display:block;color:var(--muted);font-size:12px;font-weight:400;line-height:1.2}
+.views{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;margin-left:auto;flex-wrap:wrap}
+.views button{border:0;background:transparent;padding:6px 12px;border-radius:7px;cursor:pointer;font-weight:500;color:var(--muted);font-size:13px}
+.views button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(20,30,60,.12),0 0 0 1px var(--line)}
+
+.stage{position:relative;min-height:0;overflow:hidden;background:var(--scene)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+#leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px;line-height:1.3;white-space:nowrap;box-shadow:0 2px 8px rgba(20,30,60,.08);transition:opacity .25s}
+.lbl b{display:block;font-weight:600}
+.lbl span{color:var(--muted);font-size:11px}
+.lbl.big{padding:6px 10px;font-size:13px}
+.lbl.big b{font-size:13.5px}
+.lbl.flow{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-family:var(--mono);font-size:11px;padding:2px 7px}
+.lbl.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),0 2px 8px rgba(20,30,60,.12)}
+.lbl[hidden]{display:none!important}
+
+.hud{position:absolute;pointer-events:none;display:flex;gap:6px}
+.hud > *{pointer-events:auto}
+.chips{top:12px;left:12px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 8px;font-size:12px;font-weight:500;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:block}
+.chip.warn i{background:var(--signal)} .chip.bad i{background:var(--danger)}
+.chip .v{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.log{left:12px;bottom:12px;flex-direction:column;width:min(400px,calc(100% - 24px));background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:8px 10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.log h3{margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.log ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.log li{display:flex;gap:8px;min-width:0}
+.log li time{font-family:var(--mono);color:var(--muted);font-size:11px;flex:none;padding-top:1px}
+.log li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log li.alert span{color:var(--signal);font-weight:600}
+.log li.okk span{color:var(--ok)}
+.hint{right:12px;bottom:12px;font-size:11.5px;color:var(--muted);background:var(--glass);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+#toast{position:absolute;top:52px;left:50%;transform:translate(-50%,-12px);opacity:0;pointer-events:none;transition:.35s;width:min(360px,calc(100% - 24px));background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--signal);border-radius:12px;padding:10px 12px;box-shadow:0 12px 32px rgba(20,30,60,.18)}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast .from{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+#toast p{margin:2px 0 8px;font-weight:500}
+#toast button{border:0;background:var(--accent);color:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-weight:600;font-size:12.5px}
+
+.panel{border-left:1px solid var(--line);background:var(--surface);overflow:auto;min-height:0;padding-block:16px 24px;padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+.panel h2{margin:0 0 8px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.intro{margin:0;color:var(--muted);font-size:13px}
+.intro strong{color:var(--ink);font-weight:600}
+.scen{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scen button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:8px 10px;cursor:pointer;transition:border-color .15s,background .15s}
+.scen button:hover{border-color:var(--accent)}
+.scen button b{font-size:13px;font-weight:600}
+.scen button span{font-size:11.5px;color:var(--muted);line-height:1.3}
+.scen button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.scen button.hot b{color:var(--signal)}
+.toggles{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tg{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px 4px 5px;cursor:pointer;font-size:12.5px}
+.tg::before{content:"";width:26px;height:16px;border-radius:999px;background:var(--line);box-shadow:inset 0 0 0 2px var(--line);transition:.2s;background-image:radial-gradient(circle at 8px 8px,#fff 5px,transparent 5.5px)}
+.tg[aria-pressed="true"]::before{background-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background-image:radial-gradient(circle at 18px 8px,#fff 5px,transparent 5.5px)}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-2)}
+.card .eyebrow{font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.card h3{margin:2px 0 2px;font-size:16px;font-weight:700}
+.card .sub{color:var(--muted);font-size:12.5px;margin:0 0 6px}
+.card p{margin:0 0 8px;font-size:13px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px}
+.card dt{color:var(--muted)} .card dd{margin:0;font-family:var(--mono);font-size:11.5px;min-width:0;overflow-wrap:anywhere}
+.rub{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.rub em{font-style:normal;font-family:var(--mono);font-size:11px;font-weight:500;background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:1px 6px}
+.parts{display:flex;flex-direction:column;gap:14px}
+.parts ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.parts li + li{border-top:1px solid var(--line)}
+.parts li button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:var(--surface);padding:7px 10px;text-align:left;cursor:pointer}
+.parts li button:hover{background:var(--surface-2)}
+.parts li button[aria-current="true"]{background:var(--accent-soft)}
+.parts .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.parts .nm{flex:1;min-width:0}
+.parts .nm b{display:block;font-weight:600;font-size:13px}
+.parts .nm span{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
+.parts .tag{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.foot{font-size:11.5px;color:var(--muted);margin:0}
+#err{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted)}
+
+@media (max-width:900px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto auto;height:auto}
+  .stage{height:min(72vh,620px);min-height:420px}
+  .panel{border-left:0;border-top:1px solid var(--line);overflow:visible;padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .views{margin-left:0;width:100%}
+  .views button{flex:1;padding:6px 6px}
+  .hint{display:none}
+  .log{width:calc(100% - 24px)}
+  .log ol li:nth-child(n+4){display:none}
+  .lbl span{display:none}
+}
+@media (prefers-reduced-motion: reduce){ .lbl,#toast{transition:none} }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></div>
+      <div><h1>SleepGuardian <span style="color:var(--muted);font-weight:500">· G31</span></h1><small>แบบจำลอง 3 มิติเมื่อประกอบเสร็จ</small></div>
+    </div>
+    <nav class="views" aria-label="มุมมอง">
+      <button data-view="room" aria-pressed="true">ทั้งห้อง</button>
+      <button data-view="node" aria-pressed="false">Sensor Node</button>
+      <button data-view="gateway" aria-pressed="false">Gateway</button>
+      <button data-view="flow" aria-pressed="false">เส้นทางข้อมูล</button>
+    </nav>
+  </header>
+
+  <main class="stage" id="stage">
+    <svg id="leaders" aria-hidden="true"></svg>
+    <div id="labels"></div>
+    <div class="hud chips" id="chips">
+      <span class="chip" id="c-node"><i></i>Node <span class="v">online</span></span>
+      <span class="chip" id="c-wifi"><i></i>Wi‑Fi <span class="v">-58 dBm</span></span>
+      <span class="chip" id="c-mic"><i></i>ไมค์ <span class="v">ฟังอยู่</span></span>
+      <span class="chip" id="c-flag"><i></i>ธง <span class="v">0°</span></span>
+    </div>
+    <div id="toast" role="status" aria-live="polite">
+      <div class="from">Telegram · SleepGuardian Bot</div>
+      <p id="toast-msg">ตรวจพบเสียงนาฬิกาปลุกดังต่อเนื่อง</p>
+      <button id="ack-btn" type="button">รับทราบ (ACK) → ลดธง</button>
+    </div>
+    <div class="hud log" aria-live="polite">
+      <h3>ข้อความในระบบ</h3>
+      <ol id="log"></ol>
+    </div>
+    <div class="hud hint">ลากเพื่อหมุน · เลื่อนเพื่อซูม · คลิกชิ้นส่วนเพื่อดูรายละเอียด</div>
+  </main>
+
+  <aside class="panel">
+    <p class="intro">ห้องพักนักศึกษาจำลอง พร้อม <strong>Sensor Node</strong> บนโต๊ะหัวเตียงและ <strong>Gateway</strong> บนโต๊ะทำงาน ใช้ฮาร์ดแวร์ชุดล่าสุด (22 พ.ย. 2026) ขนาดชิ้นส่วนเป็นสเกลจริงโดยประมาณ หน่วยเซนติเมตร</p>
+
+    <section>
+      <h2>ลองสถานการณ์</h2>
+      <div class="scen">
+        <button id="s-alarm" class="hot" type="button"><b>นาฬิกาปลุกดัง</b><span>AI บน node → ยกธง 70° → Telegram</span></button>
+        <button id="s-mute" type="button" aria-pressed="false"><b>กดปุ่ม Mute</b><span>KY-004 ตัดไมค์, ไฟ RGB เป็นสีแดง</span></button>
+        <button id="s-wifi" type="button" aria-pressed="false"><b>Wi‑Fi หลุด</b><span>เก็บไว้ก่อนแล้วส่งย้อนหลัง</span></button>
+        <button id="s-night" type="button" aria-pressed="false"><b>กลางคืน</b><span>ปิดไฟห้อง ดูสถานะตอนนอน</span></button>
+      </div>
+      <div class="toggles">
+        <button class="tg" id="t-xray" type="button" aria-pressed="false">มองทะลุกล่อง</button>
+        <button class="tg" id="t-explode" type="button" aria-pressed="false">แยกชิ้นส่วน</button>
+        <button class="tg" id="t-spin" type="button" aria-pressed="false">หมุนอัตโนมัติ</button>
+      </div>
+    </section>
+
+    <section class="card" id="info" aria-live="polite"></section>
+
+    <section class="parts" id="parts"></section>
+
+    <p class="foot">Rubric: E1 RTOS · E2 Interrupt · E4 Reliable comms · E5 Security · E7 On-device AI. ตำแหน่งขาและแอดเดรส I2C ในการ์ดเป็นค่าแนะนำสำหรับต่อจริง ตรวจกับบอร์ดของทีมอีกครั้ง</p>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script>
+(function(){
+const stage = document.getElementById('stage');
+if (!window.THREE || !THREE.OrbitControls) {
+  const d = document.createElement('div'); d.id = 'err';
+  d.textContent = 'โหลดไลบรารี 3 มิติไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง';
+  stage.appendChild(d); return;
+}
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V3 = (x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ---------- renderer / scene ---------- */
+let renderer;
+try { renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:false}); }
+catch(e){ const d=document.createElement('div'); d.id='err'; d.textContent='เบราว์เซอร์นี้เปิด WebGL ไม่ได้ จึงแสดงโมเดล 3 มิติไม่ได้'; stage.appendChild(d); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.9;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+const scene = new THREE.Scene();
+const sceneBg = new THREE.Color('#dfe9f5');
+scene.background = sceneBg;
+function readSceneBg(){ const v = getComputedStyle(document.documentElement).getPropertyValue('--scene').trim(); if (v) baseBg.set(v); }
+const baseBg = new THREE.Color('#dfe9f5');
+readSceneBg();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', readSceneBg);
+new MutationObserver(readSceneBg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 4000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI*0.495; controls.minDistance = 6; controls.maxDistance = 1100;
+controls.autoRotateSpeed = 0.6;
+
+/* lights */
+const hemi = new THREE.HemisphereLight(0xffffff, 0xc9b79c, 0.62); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1de, 1.3);
+sun.position.set(260, 420, 300); sun.target.position.set(0,0,-40);
+sun.castShadow = true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:50,far:1200});
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight(0xdbe8ff, 0.35); fill.position.set(-300,200,200); scene.add(fill);
+const lamp = new THREE.PointLight(0xffc27a, 0, 260, 1.6); lamp.position.set(130, 120, -125); scene.add(lamp);
+
+/* ---------- helpers ---------- */
+function M(color, o){ return new THREE.MeshStandardMaterial(Object.assign({color, roughness:.62, metalness:0}, o||{})); }
+function add(mesh, parent, x,y,z){ mesh.position.set(x||0,y||0,z||0); mesh.castShadow = true; mesh.receiveShadow = true; (parent||scene).add(mesh); return mesh; }
+function box(w,h,d,m,parent,x,y,z){ return add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m), parent,x,y,z); }
+function rbox(w,h,d,r,m,parent,x,y,z){ return add(new THREE.Mesh(new THREE.RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2-.001,h/2-.001,d/2-.001)), m), parent,x,y,z); }
+function cyl(rt,rb,h,m,parent,x,y,z,seg){ return add(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||28), m), parent,x,y,z); }
+function sph(r,m,parent,x,y,z){ return add(new THREE.Mesh(new THREE.SphereGeometry(r,24,16), m), parent,x,y,z); }
+function group(parent,x,y,z){ const g = new THREE.Group(); g.position.set(x||0,y||0,z||0); (parent||scene).add(g); return g; }
+function tube(points, radius, color, parent){
+  const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', .3);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(24, points.length*14), radius, 8, false), M(color,{roughness:.5}));
+  m.castShadow = true; (parent||scene).add(m); return m;
+}
+function canvasTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; t.userData.draw=()=>{draw(c.getContext('2d'),w,h); t.needsUpdate=true;}; t.userData.draw(); return t; }
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+const FONT = '"IBM Plex Sans Thai", system-ui, sans-serif';
+
+/* palette for physical parts */
+const C = {
+  floor:0xd2ac80, wall:0xdde6f1, wall2:0xd3deec, wood:0xbb8a5a, woodDark:0x8f6440, white:0xfbfbfc,
+  sheet:0xf1f4f9, blanket:0x7fa9e6, blanket2:0x5b8ad6, pillow:0xffffff, rug:0xf4b183,
+  pcbBlack:0x1e2531, pcbBlue:0x1f57c3, pcbGreen:0x1f7a3a, pcbPurple:0x6d3fa8, pcbTeal:0x0f766e,
+  silver:0xc7ccd4, gold:0xd4a531, black:0x1b1e24, header:0x24272d, plastic:0xf7f8fa, grey:0xdfe5ec
+};
+
+/* ---------- room diorama ---------- */
+box(306,6,306, M(C.floor,{roughness:.8}), scene, 0,-3,0);
+// floor boards
+for (let i=-140;i<=140;i+=20){ const b = box(.25,.05,300, M(0xbf9a70), scene, i, .03, 0); b.castShadow=false; }
+box(306,240,6, M(C.wall,{roughness:.9}), scene, 0,120,-150);
+box(6,240,300, M(C.wall2,{roughness:.9}), scene, -150,120,3);
+// skirting
+box(300,8,1.5, M(C.white), scene, 3,4,-146.3); box(1.5,8,294, M(C.white), scene, -146.3,4,6);
+// window
+const winGlassMat = M(0xbfe3ff,{emissive:0x9fd2ff, emissiveIntensity:.55, roughness:.1, metalness:.1});
+box(92,82,1, winGlassMat, scene, 88,150,-146.6);
+const frameM = M(C.white,{roughness:.4});
+box(96,4,4, frameM, scene, 88,193,-146); box(96,4,4, frameM, scene, 88,107,-146);
+box(4,90,4, frameM, scene, 40,150,-146); box(4,90,4, frameM, scene, 136,150,-146); box(2,82,3, frameM, scene, 88,150,-146);
+box(100,2.5,10, frameM, scene, 88,105,-143);
+// rug
+cyl(58,58,.6, M(C.rug,{roughness:.95}), scene, 0,.3,40, 48).scale.set(1,1,.7);
+// bed
+const bed = group(scene, -99.5, 0, -44);
+rbox(96,28,206,2, M(C.wood), bed, 0,14,0);
+rbox(90,18,198,4, M(C.sheet,{roughness:.85}), bed, 0,37,0);
+rbox(93,5,118,2.5, M(C.blanket,{roughness:.9}), bed, 0,46.2,38);
+rbox(93,1.2,14,.6, M(C.blanket2,{roughness:.9}), bed, 0,48.6,-14);
+rbox(62,11,34,5, M(C.pillow,{roughness:.9}), bed, 0,51,-80);
+rbox(96,92,5,2, M(C.woodDark), bed, 0,46,-104);
+// nightstand
+const ns = group(scene, -28, 0, -126);
+rbox(40,55,40,1.5, M(C.wood), ns, 0,27.5,0);
+box(34,.6,.4, M(C.woodDark), ns, 0,30,20.1); cyl(1,1,2, M(C.silver,{metalness:.7,roughness:.3}), ns, 0,40,20.4).rotation.x=Math.PI/2;
+// alarm clock (sound source in the demo)
+const clock = group(scene, -13, 55, -141);
+cyl(4.2,4.2,3.2, M(0xf87171,{roughness:.4}), clock, 0,4.4,0).rotation.x=Math.PI/2;
+const clockFace = cyl(3.5,3.5,.3, M(0xffffff), clock, 0,4.4,1.7); clockFace.rotation.x=Math.PI/2;
+sph(1.3, M(0xf87171,{roughness:.4}), clock, -2.6,8.4,0); sph(1.3, M(0xf87171,{roughness:.4}), clock, 2.6,8.4,0);
+cyl(.4,.4,1.6, M(C.black), clock, -2.5,.8,0); cyl(.4,.4,1.6, M(C.black), clock, 2.5,.8,0);
+clock.rotation.y = -1.2;
+// desk
+const desk = group(scene, 87.5, 0, -117);
+rbox(116,3.5,60,1, M(C.white,{roughness:.5}), desk, 0,74.2,0);
+for (const [x,z] of [[-54,-26],[54,-26],[-54,26],[54,26]]) box(3.5,72.5,3.5, M(0x9aa3b2,{metalness:.5,roughness:.4}), desk, x,36.2,z);
+// chair
+const chair = group(scene, 128, 0, -52); chair.rotation.y = -0.6;
+rbox(44,5,42,2, M(0x5b6bdc), chair, 0,46,0); rbox(44,40,4,2, M(0x5b6bdc), chair, 0,72,20);
+cyl(1.6,1.6,42, M(0x9aa3b2,{metalness:.5}), chair, 0,23,0); cyl(18,18,1.6, M(0x9aa3b2,{metalness:.5}), chair, 0,2,0,6);
+// books & plant on desk
+const books = group(scene, 132, 76, -138);
+[[0xf97316,0],[0x4f46e5,3.2],[0x16a34a,6.2]].forEach(([c,x])=>rbox(3,22,16,.4,M(c),books,x-3,11,0));
+const plant = group(scene, 38, 76, -138);
+cyl(5,4,9, M(0xffffff,{roughness:.4}), plant, 0,4.5,0);
+for (let i=0;i<7;i++){ const l = sph(3.6, M(0x4ade80,{roughness:.7}), plant, Math.cos(i)*3, 12+Math.sin(i*2)*2, Math.sin(i)*3); l.scale.set(1,1.5,.6); l.rotation.set(i,i*.5,i); }
+// wall outlets
+const outletM = M(C.white,{roughness:.3});
+box(8,12,1, outletM, scene, -2,24,-146.6);
+box(8,12,1, outletM, scene, 118,24,-146.6);
+
+/* ---------- component registry ---------- */
+const comps = {}; const order = [];
+function reg(id, obj, info){
+  if (!info.noClone) obj.traverse(o=>{ if (o.isMesh && o.material.emissive){ o.material = o.material.clone(); o.material.userData.e0 = o.material.emissive.clone(); o.material.userData.ei0 = o.material.emissiveIntensity; } });
+  obj.userData.comp = id;
+  const c = Object.assign({id, obj, base: obj.position.clone(), explode: info.explode || V3(0,0,0)}, info);
+  comps[id] = c; order.push(id); return c;
+}
+
+/* ---------- sensor node ---------- */
+const NODE_POS = V3(-28, 55, -127);
+const nodeG = group(scene, NODE_POS.x, NODE_POS.y, NODE_POS.z);
+nodeG.rotation.y = -Math.PI/2; // front (+z local) faces the bed
+const shellMats = []; const nodeShell = group(nodeG);
+function shellM(c, op){ const m = M(c,{roughness:.35, transparent:true, opacity:1}); m.userData.solid = op; shellMats.push(m); return m; }
+const nShell = shellM(C.plastic, 1);
+rbox(12.6,.4,8.6,.2, nShell, nodeShell, 0,.2,0);
+box(12.6,5.7,.35, nShell, nodeShell, 0,3.25,4.12);
+box(12.6,5.7,.35, nShell, nodeShell, 0,3.25,-4.12);
+box(.35,5.7,7.9, nShell, nodeShell, -6.12,3.25,0);
+box(.35,5.7,7.9, nShell, nodeShell, 6.12,3.25,0);
+const nodeLid = group(nodeG, 0, 6.25, 0);
+rbox(12.8,.45,8.8,.2, shellM(0xeef1f6,1), nodeLid, 0,0,0);
+// front details: mic port and radar window
+const holeM = M(0x2a2f3a,{roughness:.8});
+cyl(.32,.32,.1, holeM, nodeShell, -3.2,3.2,4.32).rotation.x = Math.PI/2;
+const radarWin = box(4.2,2.4,.08, M(0xc9d3e2,{roughness:.3, transparent:true, opacity:1}), nodeShell, 1.6,3.3,4.32); shellMats.push(radarWin.material); radarWin.material.userData.solid=1;
+// small embossed logo strip on front
+box(3,.35,.06, M(0x4f46e5), nodeShell, 3.8,1.1,4.32);
+
+function pcb(w,d,color,parent,x,y,z){ return box(w,.16,d, M(color,{roughness:.55}), parent,x,y,z); }
+// ESP32-S3 DevKitC-1
+const esp = group(nodeG, -1.4, .95, -1.6);
+pcb(6.3,2.6,C.pcbBlack,esp,0,0,0);
+box(1.8,.32,1.9, M(C.silver,{metalness:.85,roughness:.25}), esp, 1.75,.24,0);
+box(.75,.06,1.9, M(0x26303e), esp, 2.95,.1,0);
+box(5.2,.28,.26, M(C.header), esp, -.3,.22,1.15); box(5.2,.28,.26, M(C.header), esp, -.3,.22,-1.15);
+for (let i=0;i<14;i++){ const px=-2.8+i*.38; box(.07,.45,.07,M(C.gold,{metalness:.8,roughness:.3}),esp,px,.45,1.15); box(.07,.45,.07,M(C.gold,{metalness:.8,roughness:.3}),esp,px,.45,-1.15); }
+box(.9,.32,.72, M(C.silver,{metalness:.85,roughness:.3}), esp, -2.95,.25,.6); box(.9,.32,.72, M(C.silver,{metalness:.85,roughness:.3}), esp, -2.95,.25,-.6);
+box(.35,.2,.35, M(0xe5e7eb), esp, -1.6,.15,.45); box(.35,.2,.35, M(0xe5e7eb), esp, -1.6,.15,-.45);
+for (const [x,z] of [[-2.8,-1],[2.8,-1],[-2.8,1],[2.8,1]]) cyl(.2,.2,.6, M(0xd4a531,{metalness:.6}), esp, x,-.38,z);
+reg('esp32', esp, {group:'node', name:'ESP32-S3 DevKitC-1', sub:'N16R8 · สมองของ node', color:'#1e2531',
+  desc:'รัน FreeRTOS แยก task เสียง, IMU, mmWave และ MQTT ทำงานพร้อมกัน และรันโมเดล Edge Impulse 3 คลาส (กรน / คุยหรือนาฬิกาปลุก / เสียงรอบข้าง) บนบอร์ดเอง ส่งออกไปแค่ผลลัพธ์',
+  specs:[['Flash / PSRAM','16 MB / 8 MB'],['ไฟเลี้ยง','USB-C 5 V จากที่ชาร์จมือถือ'],['ส่งข้อมูล','MQTT QoS1 ผ่าน Wi‑Fi 2.4 GHz']],
+  rub:['E1 RTOS','E7 On-device AI'], explode:V3(0,3.2,0)});
+
+// INMP441 mic (behind front wall)
+const mic = group(nodeG, -3.2, 3.2, 3.72);
+const micBoard = cyl(.78,.78,.12, M(0x1d3f86), mic, 0,0,0); micBoard.rotation.x = Math.PI/2;
+box(.42,.32,.14, M(C.silver,{metalness:.85,roughness:.3}), mic, 0,0,-.13);
+box(1.2,.22,.2, M(C.header), mic, 0,-.62,-.12);
+reg('mic', mic, {group:'node', name:'INMP441', sub:'ไมโครโฟนดิจิทัล I2S', color:'#1d3f86',
+  desc:'ฟังเสียงผ่านรูด้านหน้ากล่องที่หันไปทางเตียง ข้อมูลเสียงดิบถูกประมวลผลบน ESP32-S3 แล้วทิ้ง ไม่เคยออกจากบอร์ด',
+  specs:[['Interface','I2S (SCK, WS, SD)'],['Sample rate','16 kHz สำหรับโมเดล'],['Privacy','ไม่ส่ง/ไม่เก็บไฟล์เสียง']],
+  rub:['E7 On-device AI','E5 Privacy'], explode:V3(0,3.5,7), nudge:[0,-34]});
+
+// mmWave presence sensor
+const mmw = group(nodeG, 1.6, 3.3, 3.72);
+box(3.5,1.8,.12, M(0x14532d), mmw, 0,0,0);
+for (const [x,y] of [[-.9,.35],[-.3,.35],[.3,.35],[.9,.35],[-.9,-.35],[-.3,-.35]]) box(.38,.38,.03, M(C.gold,{metalness:.8,roughness:.3}), mmw, x,y,.08);
+box(.7,.7,.1, M(C.black), mmw, 1.1,-.35,-.1);
+box(1.4,.22,.22, M(C.header), mmw, 0,-.95,-.12);
+reg('mmwave', mmw, {group:'node', name:'mmWave 24 GHz', sub:'ตรวจคนอยู่ในห้องและการขยับ', color:'#14532d',
+  desc:'คลื่นเรดาร์ผ่านพลาสติกได้ จึงซ่อนไว้หลังหน้าต่างบางของกล่อง ใช้ยืนยันว่ามีคนอยู่บนเตียงก่อนนับเหตุการณ์เสียง ช่วยลดการแจ้งเตือนผิด',
+  specs:[['Interface','UART + ขา OUT presence'],['ระยะ','ครอบคลุมเตียงจากหัวเตียง ~0.7–2 m'],['ใช้กับ','presence, motion energy']],
+  rub:['E1 RTOS'], explode:V3(0,4.5,7), nudge:[0,26]});
+
+// IMU
+const imu = group(nodeG, 3.7, .8, -2.3);
+pcb(2.1,1.6,0x2563eb,imu,0,0,0);
+box(.45,.12,.45, M(C.black), imu, 0,.12,-.1);
+box(1.9,.28,.26, M(C.header), imu, 0,.2,.62);
+reg('imu', imu, {group:'node', name:'IMU 3 แกน', sub:'ตัวใหม่ของทีม · สำรอง MPU6050', color:'#2563eb',
+  desc:'จับการสั่นหรือกล่องถูกชนหรือถูกย้าย ขา INT ต่อเข้า GPIO4 ให้ ISR ปลุก task ทันทีแทนการวนอ่านค่า',
+  specs:[['Interface','I2C + INT → GPIO4'],['I2C (MPU6050)','0x69 (AD0=1) เพราะ DS3231 ใช้ 0x68'],['ใช้กับ','tamper / bed motion']],
+  rub:['E2 Interrupt'], explode:V3(3,5,-4)});
+
+// DS3231 RTC
+const rtc = group(nodeG, 3.7, .8, .5);
+pcb(3.4,2.0,0x1e4fb0,rtc,0,0,0);
+const coin = cyl(.95,.95,.32, M(C.silver,{metalness:.85,roughness:.25}), rtc, -.6,.24,0);
+box(.8,.18,.6, M(C.black), rtc, .95,.14,-.3);
+box(.28,1.4,.26, M(C.header), rtc, 1.55,.2,0).rotation.z = Math.PI/2;
+reg('rtc', rtc, {group:'node', name:'DS3231 RTC', sub:'นาฬิกาจริง + ถ่าน CR2032', color:'#1e4fb0',
+  desc:'ใส่ timestamp ให้ทุกข้อความตั้งแต่บนบอร์ด เวลาจึงยังถูกต้องแม้ Wi‑Fi หลุดหรือไฟดับแล้วบูตใหม่ ข้อความที่ส่งย้อนหลังจึงเรียงเวลาได้ถูก',
+  specs:[['Interface','I2C 0x68'],['ความแม่น','±2 ppm (TCXO)'],['สำรองไฟ','CR2032']],
+  rub:['E4 Reliable comms'], explode:V3(4,6.5,1.5)});
+
+// KY-004 mute key (under lid, cap through lid)
+const btn = group(nodeG, -3.2, 5.55, 1.6);
+pcb(1.9,1.5,C.pcbBlack,btn,0,0,0);
+box(.62,.38,.62, M(C.black), btn, 0,.25,0);
+const btnCap = cyl(.42,.42,1.0, M(0xef4444,{roughness:.35}), btn, 0,.8,0);
+reg('mute', btn, {group:'node', name:'KY-004 ปุ่ม Mute', sub:'กดเพื่อปิด/เปิดไมค์', color:'#ef4444',
+  desc:'ปุ่มบนฝากล่องที่ผู้ใช้กดเองได้ ใช้ interrupt ตรวจการกด (มี debounce) แล้วหยุด task ฟังเสียงทันที dashboard จะขึ้นสถานะ muted',
+  specs:[['Interface','GPIO + interrupt (falling edge)'],['ผล','หยุด I2S + ส่ง status muted'],['ไฟบอกสถานะ','KY-016 เป็นสีแดง']],
+  rub:['E2 Interrupt','E5 Privacy'], explode:V3(0,9.5,0), nudge:[-60,0]});
+
+// KY-016 RGB LED
+const led = group(nodeG, .9, 5.55, 1.6);
+pcb(1.9,1.5,C.pcbBlack,led,0,0,0);
+const ledMat = M(0x22c55e,{emissive:0x22c55e, emissiveIntensity:1.6, roughness:.2, transparent:true, opacity:.95});
+const ledBody = cyl(.27,.27,.55, ledMat, led, 0,.35,0); const ledDome = sph(.27, ledMat, led, 0,.62,0);
+const glowTex = canvasTex(64,64,(x,w,h)=>{ const g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.35,'rgba(255,255,255,.45)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.clearRect(0,0,w,h); x.fillStyle=g; x.fillRect(0,0,w,h); });
+const ledGlow = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:0x22c55e, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}));
+ledGlow.scale.set(3.2,3.2,1); ledGlow.position.set(0,.75,0); led.add(ledGlow);
+const ledLight = new THREE.PointLight(0x22c55e, .6, 22, 2); ledLight.position.set(0,1.2,0); led.add(ledLight);
+reg('led', led, {group:'node', name:'KY-016 RGB LED', sub:'ไฟบอกสถานะบนฝา', color:'#22c55e',
+  desc:'เขียว = ทำงานปกติ, น้ำเงินกะพริบ = กำลังส่งข้อมูล, ส้ม = AI ตรวจเจอเหตุการณ์, เหลืองกะพริบ = Wi‑Fi หลุด, แดง = ไมค์ถูกปิด',
+  specs:[['Interface','3 × PWM (LEDC)'],['ตัวต้านทาน','บนโมดูล KY-016']],
+  rub:['E5 Privacy'], explode:V3(0,9.5,0), noClone:true, nudge:[50,0]});
+
+// node internal jumper wires
+const nodeWires = group(nodeG);
+const wireCols = [0xef4444,0x111827,0xfacc15,0x22c55e,0x3b82f6,0xa855f7];
+function nWire(a,b,col,lift){ const m = a.clone().lerp(b,.5); m.y += lift; tube([a, V3(a.x,a.y+lift*.6,a.z), m, V3(b.x,b.y+lift*.4,b.z), b], .055, col, nodeWires); }
+nWire(V3(-2.5,1.4,-.45),V3(-3.2,2.5,3.5),wireCols[2],1.4);
+nWire(V3(-2.1,1.4,-.45),V3(-3.0,2.6,3.5),wireCols[3],1.2);
+nWire(V3(-1.3,1.4,-.45),V3(1.2,2.4,3.5),wireCols[4],1.6);
+nWire(V3(-.9,1.4,-.45),V3(1.8,2.4,3.5),wireCols[5],1.5);
+nWire(V3(1.0,1.4,-2.75),V3(3.7,1.1,-1.7),wireCols[0],1.0);
+nWire(V3(.6,1.4,-2.75),V3(3.9,1.1,-1.7),wireCols[3],1.2);
+nWire(V3(.2,1.4,-.45),V3(4.9,1.1,.5),wireCols[4],1.3);
+nWire(V3(-1.7,1.4,-.45),V3(-3.2,5.6,1.6),wireCols[0],1.2);
+nWire(V3(-.5,1.4,-.45),V3(.9,5.6,1.6),wireCols[2],1.0);
+
+// mmWave sensing cone
+const coneG = new THREE.ConeGeometry(34, 95, 40, 1, true); coneG.translate(0,-47.5,0);
+const coneMat = new THREE.MeshBasicMaterial({color:0x6366f1, transparent:true, opacity:.07, depthWrite:false, side:THREE.DoubleSide});
+const cone = new THREE.Mesh(coneG, coneMat); cone.rotation.z = -Math.PI/2 - .12;
+scene.add(cone);
+
+/* ---------- gateway ---------- */
+const GW_POS = V3(70, 76, -120);
+const gwG = group(scene, GW_POS.x, GW_POS.y, GW_POS.z);
+gwG.rotation.y = -.12;
+const gwShell = group(gwG);
+const gShell = shellM(C.grey, 1);
+rbox(22.6,.5,15.6,.3, gShell, gwShell, 0,.25,0);
+box(22.6,8.3,.4, gShell, gwShell, 0,4.6,7.6);
+box(22.6,8.3,.4, gShell, gwShell, 0,4.6,-7.6);
+box(.4,8.3,14.8, gShell, gwShell, -11.1,4.6,0);
+box(.4,8.3,14.8, gShell, gwShell, 11.1,4.6,0);
+// vents on right wall + front label strip
+for (let i=0;i<6;i++) box(.08,.5,3.6, M(0x5b6478), gwShell, 11.33, 2.4+i*.95, 1.2);
+box(6,.6,.06, M(0x4f46e5), gwShell, -7,1.6,7.82);
+const ledFront = sph(.25, M(0x22c55e,{emissive:0x22c55e,emissiveIntensity:2}), gwShell, -3.2,1.6,7.8);
+// clear acrylic lid
+const gwLid = group(gwG, 0, 8.95, 0);
+const acrylic = new THREE.MeshPhysicalMaterial({color:0xe8f2ff, roughness:.08, metalness:0, transparent:true, opacity:.32, depthWrite:false});
+const lidMesh = rbox(22.8,.35,15.8,.15, acrylic, gwLid, 0,0,0); lidMesh.castShadow = false;
+for (const [x,z] of [[-10.6,-7.1],[10.6,-7.1],[-10.6,7.1],[10.6,7.1]]) cyl(.35,.35,.12, M(C.silver,{metalness:.8}), gwLid, x,.22,z);
+
+// Raspberry Pi 5 + active cooler
+const pi = group(gwG, -4.6, 1.15, -1.1);
+pcb(8.5,5.6,C.pcbGreen,pi,0,0,0);
+box(1.2,.14,1.0, M(C.black), pi, .9,.15,1.2);
+const sink = box(4.6,.85,3.9, M(0x2b2f36,{metalness:.6,roughness:.35}), pi, -1.4,.6,.2);
+for (let i=0;i<9;i++) box(4.4,.3,.12, M(0x3a3f48,{metalness:.6}), pi, -1.4,1.15,-1.6+i*.45);
+const fanHub = cyl(1.55,1.55,.3, M(0x15171b), pi, -1.0,1.4,.4);
+const fan = group(pi, -1.0, 1.58, .4);
+for (let i=0;i<7;i++){ const b = box(1.3,.05,.5, M(0x2a2d33), fan, 0,0,0); b.geometry.translate(.75,0,0); b.rotation.y = i*Math.PI*2/7; b.rotation.x = .3; }
+cyl(.45,.45,.1, M(0x4f46e5), fan, 0,.05,0);
+box(5.1,.85,.5, M(C.header), pi, -1.0,.5,-2.45);
+for (let i=0;i<20;i++){ box(.07,.4,.07,M(C.gold,{metalness:.8}),pi,-3.4+i*.255,1.05,-2.33); box(.07,.4,.07,M(C.gold,{metalness:.8}),pi,-3.4+i*.255,1.05,-2.58); }
+const metal = M(C.silver,{metalness:.85,roughness:.3});
+box(1.75,1.6,1.32, metal, pi, 3.5,.88,-1.9); box(1.75,1.6,1.32, metal, pi, 3.5,.88,-.25);
+box(2.1,1.35,1.6, metal, pi, 3.3,.75,1.75);
+box(.9,.32,.75, metal, pi, -3.3,.25,2.55);
+box(.65,.3,.5, metal, pi, -1.9,.24,2.6); box(.65,.3,.5, metal, pi, -1.0,.24,2.6);
+for (const [x,z] of [[-3.7,-2.4],[2.1,-2.4],[-3.7,2.4],[2.1,2.4]]) cyl(.25,.25,.7, M(C.gold,{metalness:.6}), pi, x,-.42,z);
+reg('pi5', pi, {group:'gateway', name:'Raspberry Pi 5 · 8 GB', sub:'+ Active Cooler · หัวใจของ gateway', color:'#1f7a3a',
+  desc:'รัน Mosquitto broker, gateway Python (paho-mqtt) ที่ dedup ข้อความแล้ว commit ลง SQLite ก่อนส่ง ACK กลับ, ขับธงเซอร์โว, ส่งต่อ ThingSpeak และ Telegram และเปิด dashboard Next.js',
+  specs:[['เก็บข้อมูล','SQLite WAL · PK (node_id, boot_id, seq)'],['Topics','sg/v1/node/<id>/{telemetry,ack,status}'],['ไฟเลี้ยง','USB-C 5 V 5 A (27 W)'],['I2C bus','GPIO2 SDA / GPIO3 SCL']],
+  rub:['E4 Reliable comms','E5 Security'], explode:V3(0,4.5,0)});
+
+// ENS160 + AHT21 (on right wall, behind vents)
+const ens = group(gwG, 10.62, 4.6, 1.2);
+box(.12,1.7,2.1, M(C.pcbPurple), ens, 0,0,0);
+box(.12,.35,.35, M(C.black), ens, -.1,.3,-.4); box(.14,.4,.4, M(0xe5e7eb), ens, -.1,-.25,.45);
+box(.25,1.4,.26, M(C.header), ens, -.18,0,-.92);
+reg('ens160', ens, {group:'gateway', name:'ENS160 + AHT21', sub:'คุณภาพอากาศ + อุณหภูมิ/ความชื้น', color:'#6d3fa8',
+  desc:'โมดูลรวมตัวเดียวแทน SCD41 และ BME280 ในโปรโพซัล วางชิดช่องระบายด้านข้างให้ได้อากาศห้องจริง ไม่ใช่ความร้อนจาก Pi',
+  specs:[['วัด','eCO2, TVOC, AQI, °C, %RH'],['I2C','ENS160 0x53 · AHT21 0x38'],['หมายเหตุ','ใช้ค่า AHT21 ชดเชยให้ ENS160']],
+  rub:[], explode:V3(7,3,0), nudge:[0,34]});
+
+// BH1750 (under lid)
+const bh = group(gwG, -7.3, 8.55, 4.6);
+pcb(1.9,1.45,0x1e40af,bh,0,0,0);
+box(.45,.16,.3, M(C.black), bh, 0,.14,0);
+box(.26,.25,1.2, M(C.header), bh, -.8,-.15,0);
+reg('bh1750', bh, {group:'gateway', name:'BH1750', sub:'วัดความสว่าง (lux)', color:'#1e40af',
+  desc:'หันขึ้นใต้ฝาอะคริลิกใส อ่านแสงในห้อง ใช้บอกว่าห้องปิดไฟนอนแล้วหรือยัง และดูผลกระทบแสงต่อการนอน',
+  specs:[['I2C','0x23'],['ช่วงวัด','1 – 65535 lx']],
+  rub:[], explode:V3(0,10.5,0)});
+
+// PCA9685
+const pca = group(gwG, 5.6, .9, -4.3);
+pcb(6.2,2.5,0x1e4fb0,pca,0,0,0);
+box(1.0,.14,.7, M(C.black), pca, -.6,.14,-.3);
+box(3.6,.85,.75, M(C.header), pca, .9,.5,.75);
+for (let i=0;i<4;i++){ box(.6,.22,.75, M([0x111827,0xef4444,0xfacc15][i%3]), pca, -.6+i*.9,1.0,.75); }
+box(.9,.8,.8, M(0x16a34a), pca, -2.6,.45,.35);
+reg('pca9685', pca, {group:'gateway', name:'PCA9685', sub:'บอร์ด PWM 16 ช่องผ่าน I2C', color:'#1e4fb0',
+  desc:'สร้างสัญญาณ PWM 50 Hz ที่นิ่งให้เซอร์โว ไม่กินเวลา CPU ของ Pi และรับไฟเซอร์โวแยกที่ขั้ว V+ จาก MP1584EN',
+  specs:[['I2C','0x40'],['PWM','50 Hz · ช่อง 0 = ธง'],['V+','5 V จาก MP1584EN']],
+  rub:[], explode:V3(3,5.5,-5)});
+
+// MP1584EN buck converter + DC jack
+const buck = group(gwG, 6.4, .9, 2.4);
+pcb(2.2,1.7,0x166534,buck,0,0,0);
+box(.65,.5,.65, M(C.black), buck, -.3,.33,0);
+box(.45,.45,.45, M(0x2563eb), buck, .6,.3,.45); cyl(.12,.12,.1, M(C.gold,{metalness:.8}), buck, .6,.58,.45);
+box(.3,.2,.4, M(C.black), buck, .65,.18,-.45);
+const jack = box(1.0,1.15,1.5, M(C.black), gwG, 8.2, 1.25, -6.6);
+reg('mp1584', buck, {group:'gateway', name:'MP1584EN', sub:'แปลงไฟ 9–12 V → 5 V ให้เซอร์โว', color:'#166534',
+  desc:'แยกไฟเซอร์โวออกจาก Pi เวลาเซอร์โวดึงกระแสกระชากตอนยกธงจะไม่ทำให้ Pi ไฟตกหรือรีบูต ตั้งแรงดันด้วยตัวต้านทานปรับค่าบนบอร์ด',
+  specs:[['Input','9–12 V DC จากแจ็คหลังกล่อง'],['Output','5.0 V (ตั้งก่อนต่อเซอร์โว)'],['กระแส','สูงสุด ~3 A']],
+  rub:[], explode:V3(5,4.5,5)});
+
+// SG90 servo + flag on the lid
+const servo = group(gwG, 6.8, 9.75, 3.0);
+const servoBody = M(0x2563eb,{roughness:.35, transparent:true, opacity:.92});
+box(2.3,1.25,2.25, servoBody, servo, 0,0,0);
+box(3.25,1.25,.25, servoBody, servo, 0,0,.45);
+cyl(.55,.55,.5, servoBody, servo, .55,0,1.35).rotation.x = Math.PI/2;
+const pivot = group(servo, .55, 0, 1.75);
+cyl(.35,.35,.35, M(0xffffff), pivot, 0,0,0).rotation.x = Math.PI/2;
+const arm = box(12.5,.38,.25, M(0xffffff,{roughness:.4}), pivot, -6.1,0,.12);
+const flagTex = canvasTex(256,180,(x,w,h)=>{ x.fillStyle='#f97316'; x.fillRect(0,0,w,h); x.fillStyle='#ffffff'; x.font='700 120px '+FONT; x.textAlign='center'; x.textBaseline='middle'; x.fillText('!',w*.32,h*.55); x.font='700 34px '+FONT; x.fillText('ALERT',w*.68,h*.5); });
+const flagMat = M(0xffffff,{map:flagTex, side:THREE.DoubleSide, roughness:.6});
+const flag = add(new THREE.Mesh(new THREE.PlaneGeometry(5.2,3.6), flagMat), pivot, -10.0, 1.95, .14);
+// servo wire to PCA9685 through the lid
+const servoWires = group(gwG);
+[0x7c4a2d,0xef4444,0xf59e0b].forEach((c,i)=>tube([V3(5.8,9.6,2.3+i*.12),V3(5.4,9.2,1.6),V3(5.0,6,0),V3(5.6,3,-2),V3(5.7+i*.2,2.0,-3.6)],.07,c,servoWires));
+reg('servo', servo, {group:'gateway', name:'SG90 + ธงแจ้งเตือน', sub:'ยกธง 0° → 70°', color:'#f97316',
+  desc:'เมื่อ AI บน node ตรวจเจอเสียงนาฬิกาปลุกหรือคุยเสียงดังนานเกินกำหนด gateway ยกธงขึ้น 70° ทันทีแม้อินเทอร์เน็ตล่ม และลดลงเมื่อมีคนกดรับทราบใน dashboard',
+  specs:[['สัญญาณ','PCA9685 ช่อง 0'],['ไฟ','5 V แยกจาก MP1584EN'],['ตำแหน่ง','0° พัก · 70° แจ้งเตือน']],
+  rub:['E7 AI → actuator'], explode:V3(0,10.5,0)});
+
+// gateway internal wires (I2C)
+const gwWires = group(gwG);
+function gWire(a,b,col,lift){ const m=a.clone().lerp(b,.5); m.y+=lift; tube([a,V3(a.x,a.y+lift*.5,a.z),m,V3(b.x,b.y+lift*.5,b.z),b],.07,col,gwWires); }
+gWire(V3(-7.6,2.4,-3.5),V3(10.4,4.0,.3),0x3b82f6,3.2);
+gWire(V3(-7.3,2.4,-3.5),V3(10.4,4.4,.3),0x22c55e,3.0);
+gWire(V3(-7.0,2.4,-3.5),V3(-7.8,8.3,4.6),0xef4444,1.5);
+gWire(V3(-6.7,2.4,-3.5),V3(-7.4,8.3,4.6),0x3b82f6,1.6);
+gWire(V3(-6.4,2.4,-3.5),V3(3.0,1.9,-4.4),0x22c55e,1.4);
+gWire(V3(-6.1,2.4,-3.5),V3(3.0,1.9,-4.1),0x3b82f6,1.6);
+gWire(V3(7.9,1.4,-5.9),V3(6.0,1.3,1.6),0xef4444,1.2);
+gWire(V3(7.0,1.4,2.0),V3(3.2,1.9,-3.9),0xef4444,1.6);
+
+/* ---------- power: chargers and cables ---------- */
+nodeG.updateMatrixWorld(true); gwG.updateMatrixWorld(true);
+const usbCharger = group(scene, -2, 21, -144.5);
+rbox(4.2,4.2,3.2,.6, M(0xffffff,{roughness:.35}), usbCharger, 0,0,0);
+reg('usbpsu', usbCharger, {group:'room', name:'ที่ชาร์จมือถือ USB 5 V', sub:'ไฟเลี้ยง sensor node', color:'#94a3b8',
+  desc:'ใช้ที่ชาร์จทั่วไปเสียบสาย USB-C เข้า ESP32-S3 ตรง ไม่ต้องมีแบตเตอรี่ node จึงฟังเสียงได้ตลอดคืน (ไม่ได้ทำ E3 sleep mode)',
+  specs:[['Output','5 V ≥ 1 A'],['สาย','USB-C ยาว ~1 m']], rub:[]});
+const p = v=>nodeG.localToWorld(v.clone());
+tube([p(V3(-4.4,1.2,-1.6)), p(V3(-6.6,1.2,-1.6)), p(V3(-8.5,.3,-2.5)), V3(-24,55.4,-139), V3(-10,55.2,-144), V3(-7,46,-145.5), V3(-4,28,-145.5), V3(-2,23,-144.2)], .28, 0x2b2f36);
+
+const strip = group(scene, 100, 0, -140);
+rbox(34,4,7,1.2, M(0xffffff,{roughness:.4}), strip, 0,2,0);
+for (let i=0;i<4;i++) box(3,.3,3, M(0x9aa3b2), strip, -11+i*7,4.1,0);
+const adapter = group(scene, 108, 4, -140);
+rbox(5.5,7,4,1, M(0x1f2329,{roughness:.5}), adapter, 0,3.5,0);
+reg('adapter', adapter, {group:'room', name:'อะแดปเตอร์ 12 V DC', sub:'ไฟฝั่งเซอร์โว', color:'#1f2329',
+  desc:'ป้อนไฟ 9–12 V เข้าแจ็คหลังกล่อง gateway แล้วให้ MP1584EN ลดเหลือ 5 V สำหรับเซอร์โวเท่านั้น',
+  specs:[['Output','12 V 1–2 A'],['ปลาย','DC barrel 5.5 × 2.1 mm']], rub:[]});
+const piPsu = group(scene, 94, 4, -140);
+rbox(5.5,6,4,1.2, M(0xffffff,{roughness:.35}), piPsu, 0,3,0);
+reg('pipsu', piPsu, {group:'room', name:'Raspberry Pi 27 W PSU', sub:'USB-C 5 V 5 A', color:'#e2e8f0',
+  desc:'ใช้ตัวจ่ายไฟ 27 W เพื่อให้ Pi 5 จ่ายกระแสพอร์ต USB เต็มที่และไม่เตือน under-voltage',
+  specs:[['Output','5.1 V 5 A'],['ขั้ว','USB-C PD']], rub:[]});
+tube([V3(118,21,-145.5),V3(118,10,-145),V3(110,4.5,-143),V3(102,3,-141)], .3, 0xffffff);
+const g = v=>gwG.localToWorld(v.clone());
+tube([g(V3(8.2,1.25,-7.4)), g(V3(8.2,1.0,-9.5)), V3(80,76.8,-140), V3(82,74,-146), V3(84,40,-146.5), V3(100,9,-142), V3(108,8,-140)], .25, 0x1f2329);
+tube([g(V3(-7.9,1.4,1.45)), g(V3(-11.8,1.3,1.45)), g(V3(-12.6,.4,-3)), V3(57,76.6,-138), V3(80,76.4,-146), V3(83,40,-146.8), V3(92,10,-142), V3(94,10,-140)], .25, 0xf3f4f6);
+
+/* ---------- dashboard laptop & phone ---------- */
+const S = {muted:false, wifi:true, night:false, flag:0, flagTarget:0, seq:1042, queue:0, alertOn:false, lastEvent:'—', ts:0, lux:112, co2:640, temp:26.4, rh:61, tvoc:85};
+const lap = group(scene, 113, 76, -108); lap.rotation.y = -.42;
+rbox(32,1.4,22,.6, M(0xcfd5de,{metalness:.5,roughness:.35}), lap, 0,.7,0);
+box(28,.1,10, M(0xb7bfcb), lap, 0,1.42,-3);
+const screenG = group(lap, 0, 1.4, -10.8); screenG.rotation.x = -.22;
+rbox(32,21,.8,.6, M(0xcfd5de,{metalness:.5,roughness:.35}), screenG, 0,10.5,0);
+const dashTex = canvasTex(640,400, drawDash);
+const dashScreen = add(new THREE.Mesh(new THREE.PlaneGeometry(30,19.4), new THREE.MeshBasicMaterial({map:dashTex, toneMapped:false})), screenG, 0,10.5,.42);
+reg('dash', lap, {group:'cloud', name:'Dashboard (Next.js)', sub:'เปิดจาก Pi ผ่าน Wi‑Fi ในห้อง', color:'#4f46e5',
+  desc:'หน้าเว็บ Next.js + shadcn/ui อ่าน SQLite บน Pi แสดงคุณภาพอากาศ แสง สถานะ node และเหตุการณ์ กดรับทราบได้ ซึ่งจะสั่ง gateway ลดธง',
+  specs:[['ที่อยู่','http://<pi>:3000'],['ข้อมูล','SQLite บน Pi (local-first)'],['ฟีเจอร์','Overview, Night, Events, Devices']],
+  rub:['E5 Security'], explode:V3(0,0,0)});
+
+function drawDash(x,w,h){
+  x.fillStyle='#f5f7fb'; x.fillRect(0,0,w,h);
+  x.fillStyle='#ffffff'; x.fillRect(0,0,120,h); x.fillStyle='#e2e8f0'; x.fillRect(120,0,1,h);
+  x.fillStyle='#4f46e5'; rr(x,14,14,22,22,6); x.fill();
+  x.fillStyle='#152036'; x.font='600 14px '+FONT; x.fillText('SleepGuardian',42,30);
+  ['Overview','Night','Events','Devices'].forEach((t,i)=>{ if(!i){x.fillStyle='#eceafe'; rr(x,10,54+i*30,100,24,6); x.fill();} x.fillStyle=i?'#5a6680':'#4f46e5'; x.font=(i?'500':'600')+' 13px '+FONT; x.fillText(t,22,71+i*30); });
+  x.fillStyle='#152036'; x.font='700 20px '+FONT; x.fillText('ภาพรวมห้อง',138,36);
+  x.fillStyle=S.alertOn?'#f97316':(S.muted?'#dc2626':'#16a34a'); rr(x,w-170,16,154,26,13); x.fill();
+  x.fillStyle='#fff'; x.font='600 12px '+FONT; x.textAlign='center'; x.fillText(S.alertOn?'ธงแจ้งเตือนยกอยู่':(S.muted?'node: ไมค์ปิด':'ทุกอย่างปกติ'),w-93,34); x.textAlign='left';
+  const cards=[['eCO2',S.co2+' ppm'],['อุณหภูมิ',S.temp.toFixed(1)+' °C'],['ความชื้น',S.rh+' %'],['แสง',S.lux+' lx']];
+  cards.forEach(([k,v],i)=>{ const cx=138+i*122; x.fillStyle='#fff'; rr(x,cx,58,112,64,10); x.fill(); x.strokeStyle='#e2e8f0'; x.stroke(); x.fillStyle='#5a6680'; x.font='500 12px '+FONT; x.fillText(k,cx+12,80); x.fillStyle='#152036'; x.font='700 19px '+FONT; x.fillText(v,cx+12,108); });
+  x.fillStyle='#fff'; rr(x,138,134,484,150,10); x.fill(); x.strokeStyle='#e2e8f0'; x.stroke();
+  x.fillStyle='#5a6680'; x.font='500 12px '+FONT; x.fillText('ระดับเสียงที่ AI จัดคลาส · คืนนี้',152,154);
+  x.strokeStyle='#eef2f7'; for(let i=0;i<4;i++){x.beginPath(); x.moveTo(152,180+i*26); x.lineTo(606,180+i*26); x.stroke();}
+  const pts=[]; for(let i=0;i<=40;i++){ const t=i/40; let v=.25+.12*Math.sin(t*9)+.08*Math.sin(t*23+1); if(i>30&&S.alertOn) v+= .45*(i-30)/10; pts.push([152+t*454, 262-Math.min(1,v)*96]); }
+  const gr=x.createLinearGradient(0,170,0,266); gr.addColorStop(0,'rgba(79,70,229,.28)'); gr.addColorStop(1,'rgba(79,70,229,0)');
+  x.beginPath(); x.moveTo(pts[0][0],266); pts.forEach(p=>x.lineTo(p[0],p[1])); x.lineTo(606,266); x.closePath(); x.fillStyle=gr; x.fill();
+  x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.strokeStyle='#4f46e5'; x.lineWidth=2.5; x.stroke(); x.lineWidth=1;
+  const e=pts[pts.length-1]; x.fillStyle=S.alertOn?'#f97316':'#4f46e5'; x.beginPath(); x.arc(e[0],e[1],5,0,7); x.fill();
+  x.fillStyle='#fff'; rr(x,138,296,484,90,10); x.fill(); x.strokeStyle='#e2e8f0'; x.stroke();
+  x.fillStyle='#5a6680'; x.font='500 12px '+FONT; x.fillText('เหตุการณ์ล่าสุด',152,318);
+  x.fillStyle='#152036'; x.font='600 14px '+FONT; x.fillText(S.lastEvent,152,344);
+  x.fillStyle='#5a6680'; x.font='500 12px '+FONT; x.fillText('node-01 · seq '+S.seq+(S.queue?' · รอส่ง '+S.queue:''),152,368);
+}
+
+const phone = group(scene, -80, 48.3, -98); phone.rotation.set(0,.5,0);
+rbox(7.4,.8,15,.9, M(0x1f2329,{roughness:.3,metalness:.3}), phone, 0,.4,0);
+const phoneTex = canvasTex(256,512, drawPhone);
+const phoneScreen = add(new THREE.Mesh(new THREE.PlaneGeometry(6.8,14.2), new THREE.MeshBasicMaterial({map:phoneTex, toneMapped:false})), phone, 0,.82,0);
+phoneScreen.rotation.x = -Math.PI/2;
+reg('phone', phone, {group:'cloud', name:'มือถือผู้ใช้', sub:'รับแจ้งเตือนจาก Telegram Bot', color:'#0ea5e9',
+  desc:'ได้รับข้อความเมื่อมีเหตุการณ์สำคัญ เช่น นาฬิกาปลุกดังนานหรือคุยเสียงดังตอนดึก ข้อความไม่มีชื่อหรือเลขห้อง',
+  specs:[['ช่องทาง','Telegram Bot API (HTTPS)'],['กันสแปม','cooldown ต่อเหตุการณ์']], rub:['E5 Privacy']});
+function drawPhone(x,w,h){
+  const gr=x.createLinearGradient(0,0,0,h); gr.addColorStop(0,S.night?'#1e2a52':'#6d8cf5'); gr.addColorStop(1,S.night?'#0d1328':'#a5b8ff'); x.fillStyle=gr; x.fillRect(0,0,w,h);
+  x.fillStyle='#fff'; x.textAlign='center'; x.font='300 64px '+FONT; x.fillText(S.night?'02:14':'14:30',w/2,120); x.font='500 16px '+FONT; x.fillText('อาทิตย์ 22 พฤศจิกายน',w/2,150);
+  if (S.alertOn){ x.fillStyle='rgba(255,255,255,.95)'; rr(x,14,200,w-28,132,18); x.fill(); x.textAlign='left';
+    x.fillStyle='#0ea5e9'; x.beginPath(); x.arc(40,228,13,0,7); x.fill(); x.fillStyle='#152036'; x.font='600 15px '+FONT; x.fillText('SleepGuardian Bot',62,233);
+    x.fillStyle='#5a6680'; x.font='400 12px '+FONT; x.fillText('Telegram · ตอนนี้',62,250);
+    x.fillStyle='#152036'; x.font='500 15px '+FONT; x.fillText('ตรวจพบเสียงนาฬิกาปลุก',28,282); x.fillText('ดังต่อเนื่อง 45 วินาที',28,304); x.fillStyle='#f97316'; x.font='600 13px '+FONT; x.fillText('ธงแจ้งเตือนยกขึ้นแล้ว',28,324); }
+  x.textAlign='left';
+}
+
+/* ---------- cloud services ---------- */
+function makeCloud(pos, tint){ const c = group(scene, pos.x,pos.y,pos.z); const m = M(tint,{roughness:.95}); [[0,0,0,14],[13,-3,2,10],[-13,-3,-1,11],[6,7,-2,10],[-6,6,3,9],[22,-6,0,7],[-22,-6,0,7]].forEach(([x,y,z,r])=>{ const s=sph(r,m,c,x,y,z); s.castShadow=false; }); return c; }
+const tsCloud = makeCloud(V3(105, 292, -100), 0xffffff);
+const tsCard = add(new THREE.Mesh(new THREE.PlaneGeometry(30,17), new THREE.MeshBasicMaterial({map:canvasTex(300,170,(x,w,h)=>{ x.fillStyle='#ffffff'; rr(x,0,0,w,h,16); x.fill(); x.fillStyle='#5a6680'; x.font='600 15px '+FONT; x.fillText('Channel · node-01',16,28); x.strokeStyle='#e2e8f0'; for(let i=0;i<3;i++){x.beginPath();x.moveTo(16,60+i*32);x.lineTo(284,60+i*32);x.stroke();} x.beginPath(); for(let i=0;i<=24;i++){const px=16+i*11.2, py=120-30*Math.sin(i/3)-12*Math.sin(i*1.7); i?x.lineTo(px,py):x.moveTo(px,py);} x.strokeStyle='#16a34a'; x.lineWidth=3; x.stroke(); }), transparent:true, toneMapped:false})), tsCloud, 0, 2, 15);
+const tgCloud = makeCloud(V3(-62, 288, -76), 0xf0f9ff);
+const tgBadge = add(new THREE.Mesh(new THREE.CircleGeometry(7,40), new THREE.MeshBasicMaterial({map:canvasTex(128,128,(x,w,h)=>{ x.fillStyle='#0ea5e9'; x.beginPath(); x.arc(64,64,64,0,7); x.fill(); x.fillStyle='#fff'; x.beginPath(); x.moveTo(30,62); x.lineTo(96,36); x.lineTo(84,96); x.lineTo(64,80); x.lineTo(52,92); x.lineTo(54,74); x.closePath(); x.fill(); }), toneMapped:false})), tgCloud, 0, 2, 15);
+reg('thingspeak', tsCloud, {group:'cloud', name:'ThingSpeak', sub:'คลาวด์เก็บค่าตัวเลข', color:'#16a34a',
+  desc:'gateway ส่งเฉพาะค่าตัวเลขสรุป (eCO2, อุณหภูมิ, ความชื้น, lux, จำนวนเหตุการณ์) ทุก 15 วินาที ไม่มีเสียงและข้อมูลส่วนตัว',
+  specs:[['Protocol','MQTT over TLS · port 8883'],['ความถี่','≥ 15 s ต่อ channel (free tier)'],['ถ้าเน็ตล่ม','ค้างไว้ใน SQLite แล้วส่งต่อ']],
+  rub:['E5 Security','E4 Reliable comms']});
+reg('telegram', tgCloud, {group:'cloud', name:'Telegram Bot API', sub:'ส่งแจ้งเตือนเข้ามือถือ', color:'#0ea5e9',
+  desc:'gateway เรียก Bot API ผ่าน HTTPS เมื่อเหตุการณ์ผ่านเงื่อนไข (ระยะเวลา, ความมั่นใจ, cooldown) เก็บ token ไว้ใน .env บน Pi เท่านั้น',
+  specs:[['Protocol','HTTPS · sendMessage'],['Secret','BOT_TOKEN ใน .env (ไม่ขึ้น Git)']],
+  rub:['E5 Security']});
+reg('node-unit', nodeG, {group:'room', name:'Sensor Node', sub:'ESP32-S3 · หัวเตียง', color:'#4f46e5', big:true, focus:'node', noClone:true,
+  desc:'กล่องขนาด 12.6 × 6.7 × 8.6 cm บนโต๊ะหัวเตียง หันหน้าเข้าหาเตียงห่างหมอนราว 70 cm ฟังเสียงและตรวจการเคลื่อนไหว ประมวลผลด้วย AI บนบอร์ดแล้วส่งแค่ผลลัพธ์',
+  specs:[['ชิ้นส่วน','ESP32-S3, INMP441, mmWave, IMU, DS3231, KY-004, KY-016'],['ไฟ','USB 5 V']], rub:['E1','E2','E4','E5','E7']});
+reg('gw-unit', gwG, {group:'room', name:'Gateway', sub:'Raspberry Pi 5 · โต๊ะทำงาน', color:'#1f7a3a', big:true, focus:'gateway', noClone:true,
+  desc:'กล่องขนาด 22.6 × 9.3 × 15.8 cm ฝาอะคริลิกใส วัดสภาพห้อง เก็บข้อมูลลง SQLite ยกธงแจ้งเตือน และเป็นจุดเดียวที่ต่อออกอินเทอร์เน็ต',
+  specs:[['ชิ้นส่วน','Pi 5, ENS160+AHT21, BH1750, PCA9685, SG90, MP1584EN'],['ไฟ','27 W USB-C + 12 V DC']], rub:['E4','E5']});
+// remove registry clones for unit wrappers' emissive is fine.
+
+/* ---------- data flows ---------- */
+const flows = {};
+function flow(id, a, ctrl, b, color, label){
+  const curve = new THREE.QuadraticBezierCurve3(a, ctrl, b);
+  const mat = new THREE.MeshBasicMaterial({color, transparent:true, opacity:.38, depthWrite:false});
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, .45, 8, false), mat); scene.add(mesh);
+  flows[id] = {id, curve, mat, color:new THREE.Color(color), label};
+}
+flow('mqtt', V3(-28,62,-127), V3(22,150,-100), V3(70,86,-120), 0x4f46e5, 'Node → Gateway · MQTT QoS1 + ACK');
+flow('ts', V3(72,86,-120), V3(118,190,-92), V3(105,278,-100), 0x16a34a, 'MQTT/TLS :8883 → ThingSpeak');
+flow('tg', V3(68,86,-120), V3(10,215,-62), V3(-62,274,-76), 0x0ea5e9, 'HTTPS → Telegram Bot API');
+flow('tg2', V3(-62,274,-76), V3(-110,190,-30), V3(-80,50,-98), 0x0ea5e9, 'Telegram → มือถือ');
+flow('dash', V3(73,86,-120), V3(98,112,-112), V3(110,92,-112), 0x6366f1, 'Gateway → Dashboard · REST ในเครื่อง');
+
+const packets = [];
+const pGeo = new THREE.SphereGeometry(1,20,14);
+function send(fid, o){
+  o = o||{}; const f = flows[fid]; if (!f) return;
+  const color = new THREE.Color(o.color ?? f.color);
+  const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({color, toneMapped:false}));
+  const s = o.size||2.2; m.scale.setScalar(s); scene.add(m);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})); glow.scale.setScalar(s*4.2); m.add(glow); glow.scale.divideScalar(s);
+  packets.push({f, m, s, t:0, dur:(o.dur||1.6)*(reduceMotion?.6:1), rev:!!o.rev, done:o.done});
+}
+
+/* ---------- labels ---------- */
+const labelsEl = document.getElementById('labels');
+const leaders = document.getElementById('leaders');
+const labels = [];
+function mkLabel(opts){
+  const el = document.createElement('div'); el.className = 'lbl'+(opts.cls?' '+opts.cls:'');
+  el.innerHTML = opts.html; labelsEl.appendChild(el);
+  const line = document.createElementNS('http://www.w3.org/2000/svg','line'); line.setAttribute('stroke','currentColor'); line.setAttribute('stroke-width','1'); line.style.color='var(--muted)'; line.style.opacity='.7';
+  const dot = document.createElementNS('http://www.w3.org/2000/svg','circle'); dot.setAttribute('r','2.6'); dot.style.fill='var(--accent)';
+  leaders.append(line, dot);
+  const L = Object.assign({el,line,dot}, opts); labels.push(L);
+  if (opts.comp) el.addEventListener('click', ()=>select(opts.comp, true));
+  return L;
+}
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+for (const id of order){ const c = comps[id];
+  const grp = c.group==='room' ? 'room' : c.group;
+  mkLabel({comp:id, onlySel: c.group==='room' && !c.big, groups: c.big?['room']:(c.group==='cloud'?((id==='thingspeak'||id==='telegram')?['room','flow']:['room']):(c.group==='room'?['room']:[c.group])), cls:c.big?'big':'', nudge:c.nudge, html:`<b>${esc(c.name)}</b><span>${esc(c.sub)}</span>`, anchor:()=>{ const v=new THREE.Vector3(); c.obj.getWorldPosition(v); if (c.big) v.y += (id==='node-unit'?8:11); else if (c.group==='cloud' && (id==='thingspeak'||id==='telegram')) v.y += 14; return v; }, mode: (c.big||c.group==='cloud'||c.group==='room')?'up':'radial' });
+}
+for (const id in flows){ const f = flows[id]; const mid = f.curve.getPoint(.5); mkLabel({groups:['flow'], cls:'flow', html:esc(f.label), anchor:()=>mid, mode:'none'}); }
+const queueLbl = mkLabel({groups:['room','node','flow'], cls:'', html:'', anchor:()=>V3(-28,72,-127), mode:'none'}); queueLbl.el.style.borderColor='var(--signal)'; queueLbl.dyn = true;
+
+/* ---------- views ---------- */
+const VIEWS = {
+  room:    {pos:V3(330,270,350),  tgt:V3(-8,62,-48),   xray:false},
+  node:    {pos:V3(-62,82,-96),   tgt:V3(-28,59,-126), xray:true},
+  gateway: {pos:V3(90,120,-60),   tgt:V3(70,81,-120),  xray:true},
+  flow:    {pos:V3(230,360,520),  tgt:V3(10,140,-70),  xray:false},
+};
+let view = 'room', camAnim = null, selected = null;
+function fitPos(V){ const f = Math.pow(Math.max(1, 1.35/camera.aspect), .75); return V.tgt.clone().add(V.pos.clone().sub(V.tgt).multiplyScalar(f)); }
+const ui = { xray:false, explode:false, spin:false };
+function setView(v, keepSel){
+  view = v; const V = VIEWS[v];
+  document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.view===v)));
+  camAnim = {start:performance.now(), t:0, p0:camera.position.clone(), t0:controls.target.clone(), p1:fitPos(V), t1:V.tgt.clone(), dur:reduceMotion?0.01:1.3};
+  setToggle('xray', V.xray);
+  if (v!=='node' && v!=='gateway') setToggle('explode', false);
+  if (!keepSel && selected && comps[selected].group!==v && !(v==='room'||v==='flow')) select(null);
+}
+document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+function setToggle(k, on){ ui[k]=on; const el=document.getElementById('t-'+k); el && el.setAttribute('aria-pressed', String(on)); if (k==='spin') controls.autoRotate = on; }
+['xray','explode','spin'].forEach(k=>document.getElementById('t-'+k).addEventListener('click',()=>{ setToggle(k,!ui[k]); if (k==='explode' && ui.explode){ if (view!=='node'&&view!=='gateway') setView(selected&&comps[selected].group==='gateway'?'gateway':'node',true); setToggle('xray',true);} }));
+
+/* ---------- info + parts panel ---------- */
+const info = document.getElementById('info');
+function renderInfo(){
+  const c = selected ? comps[selected] : null;
+  if (!c){ info.innerHTML = `<div class="eyebrow">ระบบทั้งหมด</div><h3>Node → Gateway → Cloud</h3><p class="sub">คลิกชิ้นส่วนในโมเดลหรือในรายการด้านล่าง</p><p>ESP32-S3 ฟังเสียงและจัดคลาสด้วย AI บนบอร์ด ส่งผลลัพธ์ทาง MQTT ไปยัง Raspberry Pi 5 ที่เก็บลง SQLite แล้วส่ง ACK กลับ Pi ยกธงแจ้งเตือนได้เองแม้ไม่มีอินเทอร์เน็ต และส่งค่าสรุปขึ้น ThingSpeak กับแจ้งเตือนผ่าน Telegram</p><div class="rub"><em>E1</em><em>E2</em><em>E4</em><em>E5</em><em>E7</em></div>`; return; }
+  const grpName = {node:'Sensor Node', gateway:'Gateway', cloud:'Cloud & App', room:'ไฟเลี้ยง / ภาพรวม'}[c.group];
+  info.innerHTML = `<div class="eyebrow">${esc(grpName)}</div><h3>${esc(c.name)}</h3><p class="sub">${esc(c.sub)}</p><p>${esc(c.desc)}</p>${c.specs&&c.specs.length?'<dl>'+c.specs.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')+'</dl>':''}${c.rub&&c.rub.length?'<div class="rub">'+c.rub.map(r=>`<em>${esc(r)}</em>`).join('')+'</div>':''}`;
+}
+const partsEl = document.getElementById('parts');
+const sections = [
+  ['Sensor Node · หัวเตียง', ['esp32','mic','mmwave','imu','rtc','mute','led','usbpsu']],
+  ['Gateway · โต๊ะทำงาน', ['pi5','ens160','bh1750','pca9685','servo','mp1584','pipsu','adapter']],
+  ['Cloud & App', ['dash','thingspeak','telegram','phone']],
+];
+partsEl.innerHTML = sections.map(([t,ids])=>`<div><h2>${esc(t)} <span class="tag">${ids.length}</span></h2><ul>${ids.map(id=>{const c=comps[id]; return `<li><button type="button" data-id="${id}"><i class="sw" style="background:${c.color}"></i><span class="nm"><b>${esc(c.name)}</b><span>${esc(c.sub)}</span></span></button></li>`;}).join('')}</ul></div>`).join('');
+partsEl.addEventListener('click', e=>{ const b = e.target.closest('button[data-id]'); if (b) select(b.dataset.id, true); });
+function select(id, move){
+  selected = (id && selected===id && !move) ? null : id;
+  if (id && comps[id] && comps[id].focus){ if (comps[id].focus!==view) setView(comps[id].focus, true); }
+  else if (id && move){ const c = comps[id]; const target = c.group==='node'?'node':c.group==='gateway'?'gateway':(c.group==='cloud'?(id==='dash'||id==='phone'?'room':'flow'):'room'); if (target!==view) setView(target, true); }
+  partsEl.querySelectorAll('button[data-id]').forEach(b=>b.setAttribute('aria-current', String(b.dataset.id===selected)));
+  labels.forEach(L=>L.el.classList.toggle('sel', !!L.comp && L.comp===selected));
+  renderInfo();
+}
+renderInfo();
+
+/* ---------- picking ---------- */
+const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e=>{ down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e=>{
+  if (!down || Math.hypot(e.clientX-down[0], e.clientY-down[1])>5) return; down=null;
+  const r = renderer.domElement.getBoundingClientRect(); ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(scene.children, true);
+  for (const h of hits){
+    let o = h.object, chain = [];
+    while (o){ if (o.userData.comp) chain.push(o.userData.comp); o = o.parent; }
+    if (!chain.length) continue;
+    const deep = chain[0], top = chain[chain.length-1];
+    if ((top==='node-unit' && view!=='node') || (top==='gw-unit' && view!=='gateway')) { select(top, true); return; }
+    select(deep===top && (top==='node-unit'||top==='gw-unit') ? top : deep, false); return;
+  }
+  select(null);
+});
+
+/* ---------- log & status ---------- */
+const logEl = document.getElementById('log');
+function now(){ const d = new Date(); if (S.night) d.setHours(2, 14 + Math.floor(S.ts/60)%40); return d.toTimeString().slice(0,8); }
+function log(t, cls){ const li = document.createElement('li'); if (cls) li.className = cls; li.innerHTML = `<time>${now()}</time><span>${esc(t)}</span>`; logEl.prepend(li); while (logEl.children.length>5) logEl.lastChild.remove(); }
+function chip(id, state, v){ const el = document.getElementById(id); el.className = 'chip'+(state?' '+state:''); el.querySelector('.v').textContent = v; }
+function status(){
+  chip('c-node', S.wifi?'':'warn', S.wifi?'online':'ออฟไลน์ (เก็บไว้ก่อน)');
+  chip('c-wifi', S.wifi?'':'bad', S.wifi?'-58 dBm':'หลุด');
+  chip('c-mic', S.muted?'bad':'', S.muted?'ปิดอยู่':'ฟังอยู่');
+  chip('c-flag', S.flagTarget>0?'warn':'', Math.round(S.flag)+'°');
+  queueLbl.el.innerHTML = S.queue ? `<b>รอส่ง ${S.queue} ข้อความ</b><span>เก็บใน buffer ของ node</span>` : '';
+  queueLbl.hidden = !S.queue;
+  dashTex.userData.draw(); phoneTex.userData.draw();
+}
+
+/* ---------- scenarios ---------- */
+let ledFlash = 0, ledFlashColor = 0x3b82f6, alarmRings = [], alarmTimer = null;
+const ringGeo = new THREE.RingGeometry(.9,1,48);
+function ring(){ const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({color:0xf97316, transparent:true, opacity:.8, side:THREE.DoubleSide, depthWrite:false})); m.position.set(-13,61,-141); scene.add(m); alarmRings.push({m,t:0}); }
+function telemetry(){
+  S.seq++; const seq = S.seq;
+  if (!S.wifi){ S.queue++; status(); return; }
+  ledFlash = .18; ledFlashColor = 0x3b82f6;
+  send('mqtt', {dur:1.5, done:()=>{ send('mqtt',{rev:true, color:0x22c55e, size:1.3, dur:1.0}); if (seq%3===0) log(`gateway: SQLite commit seq ${seq} → ส่ง ACK กลับ node`, 'okk'); dashTex.userData.draw(); }});
+}
+function cloudTick(){ send('ts',{dur:2.2, size:2.4}); send('dash',{dur:.9, size:1.4}); }
+function triggerAlarm(){
+  if (S.muted){ log('ไมค์ถูกปิดด้วย KY-004 จึงไม่ฟังและไม่จัดคลาสเสียง', ''); flashBtn(document.getElementById('s-mute')); return; }
+  let n=0; const ri = setInterval(()=>{ ring(); if(++n>=8) clearInterval(ri); }, 380);
+  log('นาฬิกาปลุกดังข้างเตียง…');
+  setTimeout(()=>{
+    ledFlash = 1.2; ledFlashColor = 0xf59e0b;
+    S.seq++; const seq=S.seq;
+    log(`AI บน node: talking/alarm 0.93 นาน 45 s → event seq ${seq}`, 'alert');
+    S.lastEvent = 'นาฬิกาปลุก/คุยเสียงดัง · ความมั่นใจ 0.93';
+    if (!S.wifi){ S.queue++; status(); log('Wi‑Fi หลุด: event ถูกเก็บไว้ก่อน จะส่งเมื่อเชื่อมต่อได้'); return; }
+    send('mqtt',{color:0xf97316, size:3, dur:1.6, done:()=>gatewayEvent(seq)});
+  }, 1600);
+}
+function gatewayEvent(seq){
+  send('mqtt',{rev:true, color:0x22c55e, size:1.3, dur:1.0});
+  S.flagTarget = 70; S.alertOn = true; status();
+  log('gateway: บันทึก event แล้ว ยกธง SG90 ขึ้น 70°', 'alert');
+  send('dash',{color:0xf97316, dur:.9});
+  send('tg',{color:0x0ea5e9, size:2.6, dur:1.8, done:()=>send('tg2',{color:0x0ea5e9, size:2.6, dur:1.6, done:()=>{ log('Telegram: ส่งแจ้งเตือนถึงมือถือแล้ว'); showToast(true); }})});
+  clearTimeout(alarmTimer); alarmTimer = setTimeout(()=>{ if (S.alertOn) ack(); }, 22000);
+}
+function ack(){ if (!S.alertOn) return; S.alertOn=false; S.flagTarget=0; showToast(false); send('dash',{rev:true, color:0x22c55e, dur:.9}); log('dashboard: กดรับทราบ → gateway ลดธงกลับ 0°', 'okk'); S.lastEvent='นาฬิกาปลุก/คุยเสียงดัง · รับทราบแล้ว'; status(); }
+const toast = document.getElementById('toast');
+function showToast(on){ toast.classList.toggle('show', on); }
+document.getElementById('ack-btn').addEventListener('click', ack);
+document.getElementById('s-alarm').addEventListener('click', triggerAlarm);
+function flashBtn(b){ b.animate?.([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:300}); }
+let btnPress = 0;
+document.getElementById('s-mute').addEventListener('click', e=>{
+  S.muted = !S.muted; btnPress = 1; e.currentTarget.setAttribute('aria-pressed', String(S.muted));
+  log(S.muted ? 'กด KY-004: หยุด task ฟังเสียง, LED แดง, ส่ง status muted' : 'กด KY-004 อีกครั้ง: เปิดไมค์ กลับมาฟังเสียง', S.muted?'alert':'okk');
+  if (S.wifi) send('mqtt',{color:S.muted?0xdc2626:0x22c55e, size:1.8, dur:1.3});
+  status();
+});
+document.getElementById('s-wifi').addEventListener('click', e=>{
+  S.wifi = !S.wifi; e.currentTarget.setAttribute('aria-pressed', String(!S.wifi));
+  e.currentTarget.querySelector('b').textContent = S.wifi ? 'Wi‑Fi หลุด' : 'ต่อ Wi‑Fi กลับ';
+  if (!S.wifi){ log('Wi‑Fi หลุด: node เก็บข้อความไว้ใน buffer พร้อมเวลา DS3231', 'alert'); }
+  else {
+    const n = S.queue; log(`ต่อกลับแล้ว: ส่งย้อนหลัง ${n} ข้อความ, gateway กันซ้ำด้วย (node_id, boot_id, seq)`, 'okk');
+    for (let i=0;i<n;i++) setTimeout(()=>{ send('mqtt',{dur:1.1, size:1.8, done:()=>{ S.queue=Math.max(0,S.queue-1); status(); send('mqtt',{rev:true,color:0x22c55e,size:1.2,dur:.8}); }}); }, i*180);
+  }
+  status();
+});
+document.getElementById('s-night').addEventListener('click', e=>{ S.night = !S.night; e.currentTarget.setAttribute('aria-pressed', String(S.night)); S.lux = S.night?2:112; log(S.night?'ปิดไฟนอน: BH1750 อ่านได้ 2 lx':'เปิดไฟ: BH1750 อ่านได้ 112 lx'); status(); });
+
+/* ---------- loop ---------- */
+const clockT = new THREE.Clock();
+let tTele = 0, tCloud = 0;
+const tmpV = new THREE.Vector3(), tmpC = new THREE.Color();
+const nightBg = new THREE.Color('#1b2546');
+let nightAmt = 0, xrayAmt = 0, explodeAmt = 0;
+const ease = t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); leaders.setAttribute('viewBox',`0 0 ${w} ${h}`); }
+new ResizeObserver(resize).observe(stage); resize();
+camera.position.copy(fitPos(VIEWS.room)); controls.target.copy(VIEWS.room.tgt);
+
+function frame(){
+  const dt = Math.min(clockT.getDelta(), .05), T = clockT.elapsedTime;
+  S.ts += dt;
+  // camera move
+  if (camAnim){ camAnim.t = (performance.now()-camAnim.start)/1000/camAnim.dur; const k = ease(Math.min(1,camAnim.t)); camera.position.lerpVectors(camAnim.p0, camAnim.p1, k); controls.target.lerpVectors(camAnim.t0, camAnim.t1, k); if (camAnim.t>=1) camAnim=null; }
+  controls.update();
+  // periodic traffic
+  tTele += dt; tCloud += dt;
+  if (tTele > 2.6){ tTele = 0; telemetry(); }
+  if (tCloud > 7.5){ tCloud = 0; cloudTick(); if (Math.random()<.5){ S.co2 = 600+Math.round(Math.random()*120); S.temp = 26+Math.random(); dashTex.userData.draw(); } }
+  // night / day
+  nightAmt += ((S.night?1:0) - nightAmt)*Math.min(1,dt*3);
+  hemi.intensity = .62 - .45*nightAmt; sun.intensity = 1.3 - 1.2*nightAmt; fill.intensity = .35 - .2*nightAmt; lamp.intensity = 1.3*nightAmt;
+  sceneBg.copy(baseBg).lerp(nightBg, nightAmt);
+  winGlassMat.emissive.setHex(0x9fd2ff).lerp(tmpC.setHex(0x1e3a8a), nightAmt); winGlassMat.emissiveIntensity = .55 - .3*nightAmt;
+  // x-ray & explode
+  xrayAmt += ((ui.xray?1:0) - xrayAmt)*Math.min(1,dt*5);
+  explodeAmt += ((ui.explode?1:0) - explodeAmt)*Math.min(1,dt*4);
+  for (const m of shellMats){ const op = 1 - .82*xrayAmt; m.opacity = op; m.depthWrite = op > .97; }
+  acrylic.opacity = .32 - .12*xrayAmt;
+  const ex = ease(Math.min(1,Math.max(0,explodeAmt)));
+  for (const id of order){ const c = comps[id]; if (c.group==='node'||c.group==='gateway'){ c.obj.position.copy(c.base).addScaledVector(c.explode, ex); } }
+  nodeLid.position.y = 6.25 + 8.5*ex; gwLid.position.y = 8.95 + 10*ex;
+  nodeWires.visible = gwWires.visible = servoWires.visible = ex < .03;
+  // flag servo
+  S.flag += (S.flagTarget - S.flag)*Math.min(1, dt*4);
+  pivot.rotation.z = -THREE.MathUtils.degToRad(S.flag) + Math.PI*0;
+  const fd = Math.round(S.flag); const fc = document.querySelector('#c-flag .v'); if (fc.textContent !== fd+'°') fc.textContent = fd+'°';
+  // LED colour
+  let lc = S.muted ? 0xef4444 : (!S.wifi ? ((T*2|0)%2 ? 0xfacc15 : 0x3f3a10) : 0x22c55e);
+  if (ledFlash > 0 && !S.muted){ ledFlash -= dt; lc = ledFlashColor; if (ledFlashColor===0xf59e0b && ((T*8|0)%2)) lc = 0xfff3c4; }
+  ledMat.color.setHex(lc); ledMat.emissive.setHex(lc); ledGlow.material.color.setHex(lc); ledLight.color.setHex(lc);
+  ledGlow.scale.setScalar(3.2 + 2.4*nightAmt + (view==='room'?2:0));
+  // mute key press
+  if (btnPress > 0){ btnPress -= dt*4; btnCap.position.y = .8 - .3*Math.sin(Math.max(0,btnPress)*Math.PI); }
+  // fan spin
+  fan.rotation.y += dt*18;
+  // mqtt link colour
+  const mq = flows.mqtt; mq.mat.color.copy(S.wifi ? mq.color : tmpC.setHex(0xdc2626)); const fo = (view==='node'||view==='gateway') ? .12 : .38; for (const k in flows) if (k!=='mqtt') flows[k].mat.opacity = fo; mq.mat.opacity = S.wifi ? fo : .18 + .15*Math.sin(T*5);
+  // cone placement + visibility
+  tmpV.set(1.6,3.3,4.4); nodeG.localToWorld(tmpV); cone.position.copy(tmpV); coneMat.opacity = S.muted?.02:(.06 + .03*Math.sin(T*2)) * (view==='gateway'?0:1);
+  // packets
+  for (let i=packets.length-1;i>=0;i--){ const p = packets[i]; p.t += dt/p.dur; const k = Math.min(1,p.t); p.f.curve.getPoint(p.rev?1-k:k, p.m.position); p.m.scale.setScalar(p.s*((view==='node'||view==='gateway')?.3:1)); if (p.t>=1){ scene.remove(p.m); p.m.material.dispose(); packets.splice(i,1); p.done && p.done(); } }
+  // rings
+  for (let i=alarmRings.length-1;i>=0;i--){ const r = alarmRings[i]; r.t += dt; const s = 3 + r.t*26; r.m.scale.setScalar(s); r.m.material.opacity = Math.max(0,.8 - r.t*.55); r.m.lookAt(camera.position); if (r.t>1.5){ scene.remove(r.m); r.m.material.dispose(); alarmRings.splice(i,1);} }
+  // clock shake during alarm rings
+  clock.rotation.z = alarmRings.length ? Math.sin(T*60)*.08 : 0;
+  // highlight
+  for (const id of order){ const c = comps[id]; const on = id===selected; c.obj.traverse(o=>{ if (o.isMesh && o.material.userData.e0 && o.material!==ledMat && !o.material.map){ if (on){ o.material.emissive.setHex(0x6366f1); o.material.emissiveIntensity = .25 + .2*Math.sin(T*5); } else if (o.material.emissiveIntensity !== o.material.userData.ei0 || !o.material.emissive.equals(o.material.userData.e0)) { o.material.emissive.copy(o.material.userData.e0); o.material.emissiveIntensity = o.material.userData.ei0; } } }); }
+  renderer.render(scene, camera);
+  placeLabels();
+  requestAnimationFrame(frame);
+}
+
+const proj = new THREE.Vector3();
+function toScreen(v, w, h){ proj.copy(v).project(camera); return {x:(proj.x*.5+.5)*w, y:(-proj.y*.5+.5)*h, behind: proj.z>1}; }
+function placeLabels(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const ctr = toScreen(controls.target, w, h);
+  const camDist = camera.position.distanceTo(controls.target);
+  for (const L of labels){
+    let show = L.groups.includes(view) && !(L.dyn && !S.queue) && (!L.onlySel || L.comp===selected);
+    if (L.comp==='node-unit' && view==='node') show=false;
+    if (L.comp==='gw-unit' && view==='gateway') show=false;
+    if (!show){ if (!L.el.hidden){ L.el.hidden = true; L.line.style.display='none'; L.dot.style.display='none'; } continue; }
+    const a = toScreen(L.anchor(), w, h);
+    if (a.behind || a.x<-40 || a.x>w+40 || a.y<-40 || a.y>h+40){ L.el.hidden = true; L.line.style.display='none'; L.dot.style.display='none'; continue; }
+    L.el.hidden = false;
+    const bw = L.el.offsetWidth, bh = L.el.offsetHeight;
+    let bx, by;
+    if (L.mode==='radial'){ let dx = a.x-ctr.x, dy = a.y-ctr.y; const len = Math.hypot(dx,dy)||1; dx/=len; dy/=len; const R = Math.min(130, 55 + 2200/Math.max(20,camDist)); bx = a.x + dx*R + (L.nudge?L.nudge[0]:0); by = a.y + dy*R + (L.nudge?L.nudge[1]:0); bx += dx>0 ? 0 : -bw; by -= bh/2; }
+    else if (L.mode==='up'){ bx = a.x - bw/2; by = a.y - 34 - bh; }
+    else { bx = a.x - bw/2; by = a.y - bh/2; }
+    bx = Math.max(6, Math.min(w-bw-6, bx)); by = Math.max(44, Math.min(h-bh-6, by));
+    L.el.style.transform = `translate(${bx|0}px,${by|0}px)`;
+    if (L.mode==='none'){ L.line.style.display='none'; L.dot.style.display='none'; continue; }
+    const ex = Math.max(bx, Math.min(bx+bw, a.x)), ey = Math.max(by, Math.min(by+bh, a.y));
+    L.line.style.display=''; L.dot.style.display='';
+    L.line.setAttribute('x1',a.x); L.line.setAttribute('y1',a.y); L.line.setAttribute('x2',ex); L.line.setAttribute('y2',ey);
+    L.dot.setAttribute('cx',a.x); L.dot.setAttribute('cy',a.y);
+  }
+}
+
+status();
+log('node-01 เชื่อมต่อ broker บน Pi แล้ว (MQTT QoS1)', 'okk');
+document.fonts && document.fonts.ready.then(()=>{ flagTex.userData.draw(); status(); });
+requestAnimationFrame(frame);
+})();
+</script>
