@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SleepGuardian กล่องพิมพ์ 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a calm workshop build sheet - precise, practical, no decoration.
+   IDEA: the job traveller card that goes with the parts through the print shop.
+   PICTURE: the live 3D model of both boxes, with boards inside, lid, explode and the flag.
+   COLOUR and TYPE: PLA white ground, graphite ink, the orange of the ALERT flag as the one accent; IBM Plex Sans Thai.
+   LAYOUT: viewer first (controls + part list beside it), then print brief, hardware, assembly, margins, checks, files. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f5f7,#111316);--card:light-dark(#ffffff,#1a1d22);--ink:light-dark(#14171c,#e9ecf1);
+  --mute:light-dark(#5b6472,#9aa3b2);--line:light-dark(#dfe3e9,#2a2f37);--acc:#ff7a2f;--acc2:light-dark(#fff0e6,#3a2416);
+  --stage:light-dark(#e8ebef,#171a1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.2vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 6px;text-wrap:balance;font-weight:700}
+h2{font-size:26px;line-height:1.2;margin:0 0 14px;font-weight:700}
+h3{font-size:18px;margin:18px 0 8px;font-weight:600}
+p{margin:0 0 10px;max-width:70ch}
+.sub{color:var(--mute);font-size:16px}
+.view{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:16px}
+.stage{position:relative;background:var(--stage);border-radius:14px;height:min(62vh,600px);min-height:340px;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.fallback{display:none;position:absolute;inset:0;padding:10px;gap:10px;grid-template-columns:1fr 1fr;align-items:center}
+.fallback img{width:100%;height:auto;border-radius:8px}
+.stage.nogl .fallback{display:grid}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg button{border:0;background:transparent;min-height:40px;padding:6px 14px;border-radius:9px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tg{min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.tg[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;max-height:min(62vh,600px);overflow:auto}
+.panel h3{margin:4px 4px 8px;font-size:15px;color:var(--mute);font-weight:600}
+.plist{list-style:none;margin:0 0 10px;padding:0}
+.plist button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:7px 6px;border-radius:9px;font-size:14px;line-height:1.35;min-height:40px}
+.plist button:hover,.plist button[aria-pressed=true]{background:var(--acc2)}
+.sw{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(0,0,0,.15)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:14px;font-size:15px}
+.facts b{font-variant-numeric:tabular-nums}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(4vw,16px);border-block:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:15px;background:var(--card)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+section{border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+code{font-size:13.5px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:10px 0 10px 46px;border-bottom:1px solid var(--line)}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:15px}
+.note{background:var(--acc2);border-left:4px solid var(--acc);padding:10px 14px;border-radius:8px;margin:12px 0;max-width:80ch}
+ul.chk{margin:0;padding-left:20px}ul.chk li{margin:6px 0}
+.scroll{overflow-x:auto}
+html{scroll-padding-top:72px}
+@media(max-width:860px){.view{grid-template-columns:1fr}.panel{max-height:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stage{height:56vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:10px"><div class="wrap">
+  <h1>SleepGuardian · กล่องพิมพ์ 3D ชุดแรก</h1>
+  <p class="sub">Sensor Node วางหัวเตียง และ Gateway วางโต๊ะทำงาน พิมพ์บนเครื่อง 220 × 220 ได้ทุกชิ้นโดยไม่ใช้ support บอร์ดในโมเดลเป็นบอร์ดจำลองตามขนาดจริง ใช้เช็คว่าไม่ชนกัน</p>
+  <div class="view">
+    <div>
+      <div class="stage" id="stage">
+        <div class="fallback"><img src="node_closed.png" alt="กล่อง Sensor Node ปิดฝา"><img src="gateway_closed_flag_up.png" alt="กล่อง Gateway ยกธง"></div>
+        <span class="hint" id="hint">ลากเพื่อหมุน · เลื่อนเพื่อซูม · แตะชื่อชิ้นส่วนเพื่อไฮไลต์</span>
+      </div>
+      <div class="ctl">
+        <div class="seg" role="group" aria-label="เลือกกล่อง">
+          <button id="b-node" aria-pressed="true">Sensor Node</button>
+          <button id="b-gw" aria-pressed="false">Gateway</button>
+        </div>
+        <button class="tg" id="t-lid" aria-pressed="false">เปิดฝา</button>
+        <button class="tg" id="t-exp" aria-pressed="false">แยกชิ้น</button>
+        <button class="tg" id="t-brd" aria-pressed="true">โชว์บอร์ด</button>
+        <button class="tg" id="t-cab" aria-pressed="false">โชว์ที่เผื่อหัว Dupont</button>
+        <button class="tg" id="t-flag" aria-pressed="false" hidden>ยกธง 70°</button>
+      </div>
+      <div class="facts" id="facts"></div>
+    </div>
+    <aside class="panel" aria-label="รายการชิ้นส่วน">
+      <h3>ชิ้นที่พิมพ์</h3><ul class="plist" id="l-print"></ul>
+      <h3>บอร์ดจำลอง</h3><ul class="plist" id="l-board"></ul>
+    </aside>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="หัวข้อ">
+  <a href="#print">ส่งร้านพิมพ์</a><a href="#hardware">ของที่ต้องเตรียม</a><a href="#build">ประกอบ</a><a href="#margins">เผื่อระยะ</a><a href="#check">ต้องเช็คกับของจริง</a><a href="#files">ไฟล์</a>
+</nav>
+
+<section class="band" id="print"><div class="wrap">
+  <h2>ส่งร้านพิมพ์</h2>
+  <p>ส่งไฟล์ 3MF ทั้ง 6 แผ่นได้เลย ทุกแผ่นจัดวางบนฐาน 220 × 220 มาแล้ว หรือส่ง STL ซึ่งหมุนท่าวางพิมพ์ไว้แล้วเช่นกัน ฐาน Gateway ควรพิมพ์ก่อน เพื่อลองใส่บอร์ดจริงให้ทันวันที่ 1 ธ.ค.</p>
+  <div class="two">
+    <div><h3>แผ่นพิมพ์ (3MF)</h3>
+      <table class="stack"><thead><tr><th>ไฟล์</th><th>เส้น</th><th>มีอะไร</th></tr></thead><tbody>
+{{PLATES}}
+      </tbody></table></div>
+    <div><h3>ค่าที่ใช้พิมพ์</h3>
+      <table><thead><tr><th>หัวข้อ</th><th>ค่า</th></tr></thead><tbody>
+{{SETTINGS}}
+      </tbody></table></div>
+  </div>
+  <h3>รายชิ้น</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>ไฟล์ STL</th><th>กล่อง</th><th>ใช้ทำอะไร</th><th>เส้น/สี</th><th>จำนวน</th><th>ท่าวาง</th><th>ขนาด (mm)</th></tr></thead><tbody>
+{{PARTS}}
+  </tbody></table></div>
+  <p class="sub" style="margin-top:10px">เส้นที่ใช้รวมประมาณ: PLA ขาว ~170 g, PETG เทาอ่อน ~300 g, PLA ส้ม ~5 g สำหรับธง</p>
+</div></section>
+
+<section class="band" id="hardware"><div class="wrap">
+  <h2>ของที่ต้องเตรียม</h2>
+  <div class="note">ทุกเสาที่ใช้ปิดฝารับได้ทั้งน็อต M3 ธรรมดาที่ไถลเข้าช่องข้างเสา และ heat-set insert ถ้าไม่มีหัวแร้งกด insert ใช้น็อตได้เลย</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>กล่อง</th><th>รายการ</th><th>จำนวน</th><th>ใช้ที่</th></tr></thead><tbody>
+{{BOM}}
+  </tbody></table></div>
+</div></section>
+
+<section class="band" id="build"><div class="wrap">
+  <h2>ประกอบ</h2>
+  <p>ทุกโมดูลเสียบสายจากด้านบนได้ตอนเปิดฝา ESP32 วางคว่ำให้ขาชี้ขึ้น ไฟ 3V3/GND แจกผ่าน breadboard 170 รูเหมือนตอนทดลอง ป้ายชื่อขาและการ์ดเดินสายอยู่ในไฟล์ PDF ในโฟลเดอร์ labels</p>
+  <div class="two">
+    <div><h3>Sensor Node</h3><ol class="steps">
+{{NODE_STEPS}}
+    </ol></div>
+    <div><h3>Gateway</h3><ol class="steps">
+{{GW_STEPS}}
+    </ol></div>
+  </div>
+</div></section>
+
+<section class="band" id="margins"><div class="wrap">
+  <h2>เผื่อระยะไว้ให้ต่อด้วยมือได้ง่าย</h2>
+  <table class="stack"><thead><tr><th>จุด</th><th>เผื่อไว้</th></tr></thead><tbody>
+{{MARGINS}}
+  </tbody></table>
+</div></section>
+
+<section class="band" id="check"><div class="wrap">
+  <h2>ต้องเช็คกับของจริง</h2>
+  <p>ค่าเหล่านี้ยังไม่ได้วัดจากของจริง โมเดลเผื่อไว้แล้ว ถ้าไม่ตรงจะแก้ได้ที่ชิ้นเล็กโดยไม่ต้องพิมพ์ฐานใหม่</p>
+  <ul class="chk">
+{{CHECKS}}
+  </ul>
+</div></section>
+
+<section class="band" id="files"><div class="wrap">
+  <h2>ไฟล์ในชุดนี้</h2>
+  <ul class="chk">
+    <li><b>STL/</b> ไฟล์พิมพ์ทุกชิ้น หมุนท่าวางพิมพ์แล้ว</li>
+    <li><b>3MF/</b> 6 แผ่นพิมพ์ เปิดใน Bambu Studio, OrcaSlicer หรือ PrusaSlicer ได้ทันที</li>
+    <li><b>STEP/</b> ทุกชิ้นในพิกัดประกอบจริง และไฟล์ ASSEMBLY ที่มีบอร์ดจำลอง เปิดแก้ใน Fusion 360, Onshape หรือ FreeCAD</li>
+    <li><b>DXF/</b> ฝาอะคริลิกใส 3 mm ของ Gateway สำหรับตัดเลเซอร์</li>
+    <li><b>labels/</b> ป้ายชื่อขา ESP32 แบบคว่ำ (พิมพ์ 100%) และการ์ดเดินสายของทั้งสองกล่อง</li>
+    <li><b>source/</b> โค้ด CAD แบบพารามิเตอร์ แก้ตัวเลขแล้วรัน export.py เพื่อสร้างไฟล์ใหม่ทั้งชุด</li>
+  </ul>
+</div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const ONLID = {node:['lid','cap','ky004','ky016','rtc'], gateway:['lid','bracket','post','arm','sg90','bh1750']};
+const FACTS = {
+  node:'<span>ขนาด <b>128 × 88 × 64 mm</b></span><span>PLA ขาว</span><span>ชิ้นพิมพ์ <b>8</b> แบบ</span><span>ผนัง 2.2 mm · หน้าต่างเรดาร์ 1.2 mm</span>',
+  gateway:'<span>ขนาด <b>200 × 140 × 53 mm</b></span><span>PETG เทาอ่อน + ธง PLA ส้ม</span><span>ช่องลมเข้า <b>1,134 mm²</b></span><span>เหนือพัดลม Pi <b>26 mm</b></span>'
+};
+const CAM = {node:[-0.47,-0.62,0.70], gateway:[-0.50,-0.66,0.60]};
+const st = {box:'node', lid:false, exp:0, expT:0, brd:true, cab:false, flag:0, flagT:0, hi:null, zoom:1, lift:0};
+const FLAGMAX = 70*Math.PI/180;
+const M = {};
+let meta = null, renderer, scene, camera, controls, dirty = true;
+
+function hasGL(){ try{ const c=document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl')||c.getContext('experimental-webgl'))); }catch(e){ return false; } }
+function fail(){ stage.classList.add('nogl'); $('#hint').textContent = 'แสดงภาพนิ่งแทน (เบราว์เซอร์นี้เปิดโมเดล 3D ไม่ได้)'; }
+
+function swatch(o){ const c=o.material.color.clone(); if(c.convertLinearToSRGB) c.convertLinearToSRGB(); return '#'+c.getHexString(); }
+
+function buildList(){
+  const box = M[st.box], parts = meta[st.box].parts;
+  const mk = grp => parts.filter(p => p.group===grp).map(p => {
+    const o = box.items[p.key]; if(!o) return '';
+    return '<li><button data-k="'+p.key+'" aria-pressed="false"><span class="sw" style="background:'+swatch(o.mesh)+'"></span><span></span></button></li>';
+  }).join('');
+  $('#l-print').innerHTML = mk('print'); $('#l-board').innerHTML = mk('board');
+  for(const b of document.querySelectorAll('.plist button')){
+    const p = parts.find(x => x.key===b.dataset.k); b.lastElementChild.textContent = p.label;
+    b.addEventListener('click', () => { st.hi = st.hi===p.key ? null : p.key; applyHi(); });
+  }
+  $('#facts').innerHTML = FACTS[st.box];
+}
+
+function applyHi(){
+  for(const b of document.querySelectorAll('.plist button')) b.setAttribute('aria-pressed', String(b.dataset.k===st.hi));
+  const box = M[st.box];
+  for(const k in box.items){
+    const it = box.items[k], m = it.mesh.material;
+    if(it.group==='cable'){ m.opacity = 0.32; m.transparent = true; continue; }
+    const dim = st.hi && st.hi!==k;
+    m.transparent = dim; m.opacity = dim ? 0.18 : 1; m.depthWrite = !dim;
+    m.emissive.setHex(st.hi===k ? 0x552200 : 0x000000);
+    if(it.line) it.line.opacity = dim ? 0.06 : 0.42;
+  }
+  dirty = true;
+}
+
+function applyVis(){
+  for(const name of ['node','gateway']){ if(M[name]) M[name].root.visible = (name===st.box); }
+  const box = M[st.box]; if(!box) return;
+  for(const k in box.items){
+    const it = box.items[k];
+    let v = true;
+    if(st.lid && ONLID[st.box].includes(k)) v = false;
+    if(it.group==='board' && !st.brd) v = false;
+    if(it.group==='cable' && !st.cab) v = false;
+    it.obj.visible = v;
+  }
+  dirty = true;
+}
+
+function place(){
+  const box = M[st.box]; if(!box) return;
+  for(const k in box.items){
+    const it = box.items[k], e = it.explode;
+    it.obj.position.set(it.base.x + e[0]*st.exp, it.base.y + e[1]*st.exp, it.base.z + e[2]*st.exp);
+  }
+  if(box.pivot) box.pivot.rotation.y = st.flag;
+  viewAdjust();
+  dirty = true;
+}
+
+function viewAdjust(){
+  const g = st.box==='gateway', f = g ? st.flag/FLAGMAX : 0;
+  const zT = 1 + 0.32*st.exp + 0.22*f*(1 - 0.5*st.exp);
+  const lT = (g ? 42 : 36)*st.exp + 30*f*(1 - 0.5*st.exp);
+  const off = camera.position.clone().sub(controls.target).multiplyScalar(zT/st.zoom);
+  controls.target.z += lT - st.lift;
+  camera.position.copy(controls.target).add(off);
+  st.zoom = zT; st.lift = lT;
+}
+
+function setBox(name){
+  st.box = name; st.hi = null;
+  $('#b-node').setAttribute('aria-pressed', String(name==='node'));
+  $('#b-gw').setAttribute('aria-pressed', String(name==='gateway'));
+  $('#t-flag').hidden = name!=='gateway';
+  const box = M[name], sp = box.sphere, dir = new THREE.Vector3(...CAM[name]).normalize();
+  const vf = camera.fov*Math.PI/360, hf = Math.atan(Math.tan(vf)*camera.aspect);
+  const d = sp.radius/Math.sin(Math.min(vf, hf))*0.94;
+  controls.target.copy(sp.center); camera.position.copy(sp.center).addScaledVector(dir, d);
+  st.zoom = 1; st.lift = 0; controls.update();
+  buildList(); applyVis(); applyHi(); place();
+}
+
+function toggle(id, key, fn){
+  const b = $(id);
+  b.addEventListener('click', () => { const v = b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed', String(v)); fn(v); });
+}
+
+function init(){
+  THREE.Object3D.DefaultUp.set(0,0,1);
+  renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  stage.prepend(renderer.domElement);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(32, 1, 5, 5000);
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.09;
+  controls.addEventListener('change', () => { dirty = true; });
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8d939c, 0.50));
+  const d1 = new THREE.DirectionalLight(0xffffff, 0.62); d1.position.set(-250,-180,420); scene.add(d1);
+  const d2 = new THREE.DirectionalLight(0xfff3e6, 0.30); d2.position.set(300,-260,120); scene.add(d2);
+  const d3 = new THREE.DirectionalLight(0xe6eeff, 0.20); d3.position.set(80,320,-160); scene.add(d3);
+  const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/Math.max(h,1); camera.updateProjectionMatrix(); dirty = true; });
+  ro.observe(stage);
+}
+
+function load(){
+  return fetch('parts.json').then(r => r.json()).then(j => {
+    meta = j;
+    const loader = new THREE.GLTFLoader();
+    const one = name => fetch(name + '.glb.txt').then(r => { if(!r.ok) throw new Error('load'); return r.text(); }).then(t => {
+      const s = atob(t.trim()), u = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      return new Promise((res, rej) => loader.parse(u.buffer, '', res, rej));
+    }).then(g => {
+      const root = new THREE.Group(); root.add(g.scene); scene.add(root);
+      const items = {}, info = {}; for(const p of meta[name].parts) info[p.key] = p;
+      g.scene.traverse(o => {
+        if(!o.isMesh) return;
+        let key = o.name; let n = o; while(n && !info[key]){ n = n.parent; key = n ? n.name : ''; }
+        if(!info[key]) return;
+        o.material = o.material.clone(); o.material.side = THREE.DoubleSide;
+        o.material.color.convertSRGBToLinear();
+        let line = null;
+        if(info[key].group==='cable'){ o.material.transparent = true; o.material.opacity = 0.32; o.material.depthWrite = false; }
+        else {
+          o.material.polygonOffset = true; o.material.polygonOffsetFactor = 1; o.material.polygonOffsetUnits = 1;
+          line = new THREE.LineBasicMaterial({color:0x262a31, transparent:true, opacity:0.42});
+          const ls = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), line); ls.raycast = () => {}; o.add(ls);
+        }
+        const obj = (n && n !== g.scene) ? n : o;
+        items[key] = {obj, mesh:o, line, base:obj.position.clone(), explode:info[key].explode, group:info[key].group};
+      });
+      const box = {root, items};
+      if(name==='gateway' && items.arm){
+        const pv = meta.gateway.pivot, pivot = new THREE.Group();
+        pivot.position.set(pv[0], pv[1], pv[2]);
+        const arm = items.arm.obj; arm.parent.remove(arm); pivot.add(arm); arm.position.set(0,0,0);
+        const holder = new THREE.Group(); holder.add(pivot); g.scene.add(holder);
+        items.arm = {obj:holder, mesh:items.arm.mesh, line:items.arm.line, base:holder.position.clone(), explode:info.arm.explode, group:'print'};
+        box.pivot = pivot;
+      }
+      root.updateMatrixWorld(true);
+      box.sphere = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
+      root.visible = false;
+      M[name] = box;
+    });
+    return Promise.all([one('node'), one('gateway')]);
+  });
+}
+
+function loop(){
+  requestAnimationFrame(loop);
+  const k = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.14;
+  let moving = false;
+  let changed = false;
+  if(st.exp !== st.expT){ changed = true; if(Math.abs(st.expT - st.exp) > 0.002){ st.exp += (st.expT - st.exp)*k; moving = true; } else st.exp = st.expT; }
+  if(st.flag !== st.flagT && st.box==='gateway'){ changed = true; if(Math.abs(st.flagT - st.flag) > 0.002){ st.flag += (st.flagT - st.flag)*k; moving = true; } else st.flag = st.flagT; }
+  if(changed) place();
+  controls.update();
+  if(dirty){ renderer.render(scene, camera); dirty = moving; }
+}
+
+if(!hasGL() || !window.THREE || !THREE.GLTFLoader){ fail(); }
+else {
+  try{
+    init();
+    load().then(() => {
+      setBox('node');
+      $('#b-node').addEventListener('click', () => setBox('node'));
+      $('#b-gw').addEventListener('click', () => setBox('gateway'));
+      toggle('#t-lid', 'lid', v => { st.lid = v; applyVis(); });
+      toggle('#t-exp', 'exp', v => { st.expT = v ? 1 : 0; });
+      toggle('#t-brd', 'brd', v => { st.brd = v; applyVis(); });
+      toggle('#t-cab', 'cab', v => { st.cab = v; applyVis(); });
+      toggle('#t-flag', 'flag', v => { st.flagT = v ? FLAGMAX : 0; });
+      loop();
+    }).catch(fail);
+  }catch(e){ fail(); }
+}
+}
+</script>
+</body>
+</html>
