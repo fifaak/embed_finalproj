@@ -7,6 +7,3 @@ node_modules/
 *.db-shm
 __pycache__/
 .DS_Store
-*.mp4
-*.mp3
-*.zip
