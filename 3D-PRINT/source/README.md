@@ -30,12 +30,14 @@ python3 docs.py     $OUT $WEB     # README_TH.md + index.html (จาก page_te
 |---|---|
 | `common.py` | ฟังก์ชันรูปทรงที่ใช้ร่วมกัน และขนาดรูสกรู (`M3_PILOT`, `M3_CLEAR`, `M3_INSERT`, `M25_PILOT` …) |
 | `node.py` | กล่อง Sensor Node: ฐาน ฝา ปุ่ม Mute แท่งกด ESP32 ตลับไมค์ ตลับเรดาร์ แผ่น IMU และบอร์ดจำลอง |
+| `band.py` | สายรัดต้นแขน: ตัวบน แผ่นแนบผิวโค้ง (ที่นั่ง MAX30102) แท่งกด ESP32 บอร์ดจำลอง แขนและสายรัดสำหรับพรีวิว |
 | `gateway.py` | กล่อง Gateway: ฐาน ฝา ฝาครอบโซนไฟ ถาดเซนเซอร์ ขาจับเซอร์โว แผ่นแจ็ค แขนธง เสารอง และบอร์ดจำลอง |
 | `export.py` | หมุนท่าวางพิมพ์ ส่งออกไฟล์ จัดแผ่น 3MF และเช็คว่าพอดีฐาน 220 × 220 |
 | `assets.py` | STEP ประกอบ, โมเดลเว็บ (GLB และ .glb.txt), ภาพตัวอย่าง |
 | `labels.py` | ป้ายชื่อขา ESP32 แบบคว่ำ และการ์ดเดินสาย |
 | `docs.py`, `page_template.html` | คู่มือส่งร้านพิมพ์ และหน้าเว็บพรีวิว 3D |
 | `render.py`, `section.py` | ภาพ render และภาพตัดขวางที่ใช้ตรวจแบบ |
+| `checks/check_gw.py`, `checks/check_band.py`, `checks/review_*.py` | เช็คการชนกันของทุกชิ้นกับบอร์ดจำลอง และภาพตัดขวาง |
 
 ## ตัวเลขที่น่าจะต้องแก้หลังวัดของจริง
 
@@ -51,8 +53,10 @@ python3 docs.py     $OUT $WEB     # README_TH.md + index.html (จาก page_te
 | `node.py` | `KY4, KY4_PCB_TOP, KY16, RTC` | รางใต้ฝาของ KY-004, KY-016, DS3231 |
 | `node.py` | `HUB` | กรอบ breadboard 170 |
 | `gateway.py` | `L, D, H` | ขนาดนอกฐาน Gateway (ตอนนี้ 200 × 140 × 50 + ฝา 3) |
-| `gateway.py` | `PI_X0, PI_Y0, PI_SO_H, COOLER_H` | ตำแหน่ง Pi 5, ความสูงเสา, ความสูง Active Cooler |
-| `gateway.py` | `USB_PI` | ช่อง USB-C ของ Pi ที่ผนังซ้าย |
+| `gateway.py` | `Y_E` | ตำแหน่ง ESP32 ในกล่อง Gateway (แท่นยึด ช่อง USB-C และแท่งกดเป็นชุดเดียวกับ Node ย้ายมาด้วย `to_gw`) |
+| `gateway.py` | `HUB` | กรอบ breadboard 170 (I2C hub) หน้าแถวขา J1 ของ ESP32 |
 | `gateway.py` | `PCA, MPC, JACK, BH` | ตำแหน่ง PCA9685, MP1584EN, แจ็ค DC, BH1750 |
 | `gateway.py` | `SG`, `SERVO`, `ARM_LEN` | ขนาด SG90, ตำแหน่งขาจับ, ความยาวแขนธง |
+| `band.py` | `R_ARM` | รัศมีโค้งใต้สายรัดแขน (55 mm ใส่ได้แขน R40–R60) |
+| `band.py` | `MAXM`, `BAT`, `TP`, `IMU` | ขนาดและตำแหน่ง MAX30102, แบต, TP4056, GY-521 บนแผ่นแนบผิว |
 | `node.py`, `gateway.py` | `FIT` | ระยะหลวมของขอบฝาและชิ้นที่ไถลเข้าราง (0.4 mm) |

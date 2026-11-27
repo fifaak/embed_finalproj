@@ -1,16 +1,19 @@
-"""SleepGuardian - Gateway enclosure (desk).  build123d, mm.  Prints in PETG.
+"""SleepGuardian - Gateway enclosure (desk).  build123d, mm.  Prints in PETG (PLA also fine: no Pi any more).
 
 Layout (top view, front = -Y faces the bed):
-  front-left  : Raspberry Pi 5 + Active Cooler (microSD / LED / button end at the FRONT, USB-C out the LEFT wall)
-  front-centre: I2C / 3V3 hub = mini breadboard 170
+  left        : ESP32-S3 DevKitC-1, the SAME flipped (pins up) cradle + hold-down bar as the Sensor Node,
+                USB-C out the LEFT wall (power 5 V + flashing)
+  front-left  : I2C / 3V3 hub = mini breadboard 170, right in front of the ESP32 pin row J1
+  front-centre: open I2C lane along the front wall (hub -> sensor room / BH1750), antenna end kept clear
   front-right : ENS160+AHT21 in its own sealed compartment with its own vents (W4)
   back-centre : PCA9685
   back-right  : 12 V power zone = DC jack plate + MP1584EN under a shroud (W9)
-  lid         : honeycomb intake over the cooler, BH1750 window, SG90 bracket + flag arm + rest post
+  lid         : BH1750 window, SG90 bracket + flag arm + rest post
 """
 import math
 from build123d import *
 from common import *
+import node as N
 
 # ------------------------------------------------------------------ main sizes (fits a 220 x 220 bed)
 L, D, H = 200.0, 140.0, 50.0
@@ -24,24 +27,22 @@ PIL_R = 5.0
 PIL_ZLOW = 22.0                              # hanging corner bosses start here (45 deg underside)
 Z_LID, Z_TOP = H, H + LID_T
 
-# ------------------------------------------------------------------ Raspberry Pi 5 (official 85 x 56, holes 58 x 49)
-PI_X0, PI_Y0 = -XI + 2.0, -YI + 4.5          # PCB corner at USB-C edge / microSD end
-PI_SO_H = 6.0                                # standoff height (>= 5)
-Z_PI0 = FLOOR + PI_SO_H                      # PCB underside 8.4
-Z_PI1 = Z_PI0 + 1.6                          # PCB top 10.0
-COOLER_H = 13.7                              # official Active Cooler height above PCB
+# ------------------------------------------------------------------ ESP32-S3 DevKitC-1 (same board, cradle and bar as the node)
+# The node's cradle is modelled against the node's LEFT inner wall; moving it by (DXE, DYE) puts the
+# identical cradle against this box's left inner wall (both floors are 2.4 mm), so node_esp32_bar.stl
+# and the pin label strip fit both boxes.
+Y_E = 0.0                                    # board centreline (Y) in this box
+DXE, DYE = -(XI - N.XI), Y_E - N.Y_E         # -35.8, -17.0
+X_E0, X_E1 = N.X_E0 + DXE, N.X_E1 + DXE      # PCB USB end -95.9, antenna end -38.9
+X_ANT = X_E1 + N.E_ANT                       # module antenna tip -31.9
 
 
-def pi_xy(u, v):
-    """u = along the 85 mm side from the microSD end, v = along the 56 mm side from the USB-C edge."""
-    return PI_X0 + v, PI_Y0 + u
+def to_gw(shape):
+    return Pos(DXE, DYE, 0) * shape
 
-
-PI_HOLES = [pi_xy(u, v) for u in (3.5, 61.5) for v in (3.5, 52.5)]
-USB_PI = dict(y=pi_xy(11.2, 0)[1], z=Z_PI1 + 1.6, w=15.0, h=10.0)
 
 # ------------------------------------------------------------------ other boards
-HUB = dict(x0=-28.0, x1=19.0, y0=-64.0, y1=-29.0, h=9.5)
+HUB = dict(x0=-90.0, x1=-43.0, y0=-64.0, y1=-29.0, h=9.5)   # in front of the ESP32 pin row J1
 ENS_WALL_X, ENS_WALL_Y = 58.4, -30.0         # compartment walls (front-right)
 PCA = dict(xc=23.0, yc=50.5, w=62.5, d=25.4, hx=56.0, hy=19.0)
 MPC = (78.0, 40.0)                           # MP1584EN centre
@@ -78,12 +79,15 @@ def boss_cuts():
     return cuts
 
 
-def pi_standoffs():
-    s, c = [], []
-    for (x, y) in PI_HOLES:
-        s.append(cyl(x, y, FLOOR - 0.01, Z_PI0, 7.0))
-        c.append(cyl(x, y, FLOOR - 1.4, Z_PI0 + 0.1, M25_PILOT))
-    return s, c
+def esp32_mount():
+    """Node cradle (USB pads, module pad, fences, antenna-end posts, wall slot for the bar tongue)
+    + the 26 x 9 USB-C opening, all moved onto this box's left wall."""
+    s, c = N.esp32_cradle()
+    s = [to_gw(x) for x in s]
+    c = [to_gw(x) for x in c]
+    usb, zc = N.usb_opening()                # cut runs through x = -N.XI - N.WALL - 1 -> -100.8 here (wall outer -100)
+    c.append(to_gw(usb))
+    return s, c, zc
 
 
 def pca_standoffs():
@@ -194,55 +198,50 @@ def build_base():
     base = shell_box(L, D, H, WALL, FLOOR, R_OUT, chamfer_bottom=0.8)
     add, cuts = [], []
     add += corner_bosses()
-    s, c = pi_standoffs(); add += s; cuts += c
+    s, c, usb_zc = esp32_mount(); add += s; cuts += c
     s, c = pca_standoffs(); add += s; cuts += c
     add += guides(HUB['x0'], HUB['x1'], HUB['y0'], HUB['y1'])
     s, c = ens_compartment(); add += s; cuts += c
     s, c = dc_frame(); add += s; cuts += c
     add += mp1584_holder()
     s, c = shroud_bosses(); add += s; cuts += c
-    # cable clips + tie anchors (I2C route hub -> PCA9685 runs up the middle)
-    add += wall_clip_y(-1, 26.0, 36.0)                     # front wall, between hub and sensor room
-    add += wall_clip_y(1, -72.0, -62.0)                    # back wall, behind the Pi
-    add += wall_clip_y(1, -30.0, -20.0)
+    # cable clip + tie anchors. I2C leaves the hub along the FRONT lane (to the sensor room and the
+    # BH1750 on the lid) and up the SPINE at x = -16 (to the PCA9685), >= 15 mm clear of the antenna.
+    add += wall_clip_y(-1, 26.0, 36.0)                     # front wall: lane wires rise here to the BH1750 (lid) and the sensor-room notch
     tie_cuts = []
-    for (x, y, a) in ((-24.0, -20.0, 0), (-24.0, 4.0, 0), (-8.0, 26.0, 90), (30.0, -20.0, 0), (45.0, 10.0, 90), (-60.0, 36.0, 0)):
+    for (x, y, a) in ((-30.0, -48.0, 0), (2.0, -48.0, 0), (-16.0, -16.0, 90), (-16.0, 20.0, 90)):
         s_, c_ = tie_loop(x, y, FLOOR, a)
         add.append(s_); tie_cuts.append(c_)
     for a in add:
         base = base + a
     cuts += boss_cuts() + tie_cuts
-    # Pi USB-C (left wall) + front window (microSD / power LED / button) + exhaust vents
-    cuts.append(slot_x(-XI - WALL - 1, -XI + 1, USB_PI['y'], USB_PI['z'], USB_PI['w'], USB_PI['h'], r=2.5))
-    fx0, fx1 = pi_xy(0, 6.0)[0], pi_xy(0, 44.0)[0]
-    cuts.append(slot_y((fx0 + fx1) / 2, -YI - WALL - 1, -YI + 1, 9.6, fx1 - fx0, 10.0, r=2.5))
-    for i in range(9):
-        y = -36.0 + i * 6.0
-        cuts.append(slot_x(-XI - WALL - 1, -XI + 1, y, 28.0, 3.0, 24.0))
+    # a few vents high on the left wall, either side of the USB-C opening (general air change)
+    for y in (22.0, 28.0, 34.0, 40.0, 46.0):
+        for sy in (-1, 1):
+            cuts.append(slot_x(-XI - WALL - 1, -XI + 1, sy * y, 28.0, 3.0, 20.0))
     # floor labels
     eng = 0.4
-    cuts.append(text_solid("I2C HUB  3V3 | GND | SDA | SCL", 3.0, (HUB['x0'] + HUB['x1']) / 2, HUB['y1'] + 4.6, FLOOR - eng, eng + 0.1))
-    cuts.append(text_solid("RASPBERRY PI 5", 4.0, pi_xy(42.5, 28)[0], 26.0, FLOOR - eng, eng + 0.1))
+    cuts.append(text_solid("HUB 3V3|GND|SDA|SCL", 2.6, HUB['x1'] + 4.4, (HUB['y0'] + HUB['y1']) / 2, FLOOR - eng, eng + 0.1, rot=90))
+    cuts.append(text_solid("ESP32  PINS UP", 3.4, (X_E0 + X_E1) / 2, Y_E + 23.0, FLOOR - eng, eng + 0.1))
+    cuts.append(text_solid("ANT - NO WIRES", 2.6, X_ANT + 2.6, Y_E, FLOOR - eng, eng + 0.1, rot=90))
     cuts.append(text_solid("PCA9685", 3.5, PCA['xc'], PCA['yc'] - PCA['d'] / 2 - 5.0, FLOOR - eng, eng + 0.1))
     cuts.append(text_solid("ENS160+AHT21", 3.0, 78.0, -34.5, FLOOR - eng, eng + 0.1))
     cuts.append(text_solid("12V ZONE", 3.0, 78.0, 21.0, FLOOR - eng, eng + 0.1))
     cuts.append(wall_text("12V DC IN", 4.0, 'back', JACK['x'], JACK['z'] + 16.0, wall_pos=D / 2))
-    cuts.append(wall_text("PI 5  USB-C", 3.6, 'left', USB_PI['y'], USB_PI['z'] + 9.0, wall_pos=-L / 2))
-    cuts.append(wall_text("microSD  |  PWR LED", 3.4, 'front', (fx0 + fx1) / 2, 19.0, wall_pos=-D / 2))
+    cuts.append(wall_text("USB-C  5V", 3.4, 'left', Y_E, 20.5, wall_pos=-L / 2))
     cuts.append(wall_text("AIR", 3.4, 'right', -48.0, 44.0, wall_pos=L / 2))
     # bottom: feet rings + name
     for sx in (-1, 1):
         for sy in (-1, 1):
             cuts.append(cyl(sx * 84, sy * 54, -0.1, 0.4, 13.0) - cyl(sx * 84, sy * 54, -0.2, 0.5, 11.0))
     cuts.append(Rot(0, 180, 0) * text_solid("SleepGuardian  Gateway  G31", 6.0, 0, 6, -0.5, 0.6))
-    cuts.append(Rot(0, 180, 0) * text_solid("PETG  0.2 mm  -  front faces the bed", 3.6, 0, -6, -0.5, 0.6))
+    cuts.append(Rot(0, 180, 0) * text_solid("PETG or PLA  0.2 mm  -  front faces the bed", 3.6, 0, -6, -0.5, 0.6))
     for c in cuts:
         base = base - c
     return base
 
 
 # ------------------------------------------------------------------ lid
-GRILLE = dict(x0=pi_xy(0, 8)[0], x1=pi_xy(0, 49)[0], y0=pi_xy(10, 0)[1], y1=pi_xy(74, 0)[1])
 SERVO_CABLE = (46.0, 47.0)
 BRK_SCREWS = [(SERVO['xs'] - 17.0, SERVO['ys'] + 4.0), (SERVO['xs'] + 17.0, SERVO['ys'] + 4.0)]
 # SG90 geometry
@@ -281,10 +280,7 @@ def build_lid(kind="printed"):
     for sx in (-1, 1):
         for sy in (-1, 1):
             cuts.append(countersink(sx * PIL[0], sy * PIL[1], Z_TOP, depth=10))
-    # cooler intake grille (honeycomb)
-    g, n, area = honeycomb((GRILLE['x0'] + GRILLE['x1']) / 2, (GRILLE['y0'] + GRILLE['y1']) / 2,
-                           GRILLE['x1'] - GRILLE['x0'], GRILLE['y1'] - GRILLE['y0'], cell=6.5, rib=1.8, z0=Z_LID - 1, z1=Z_TOP + 1)
-    cuts.append(g)
+    area = 0.0                                           # no fan any more (ESP32 instead of Pi 5): no intake grille
     # BH1750 light window (8 x 12 slot covers +-2 mm placement error)
     cuts.append(Pos(BH['x'], BH['y'], Z_LID - 1) * extrude(SlotOverall(12.0, 8.0), amount=LID_T + 2))
     # servo bracket screws (M3 + nut under lid), servo cable hole, rest post screw
@@ -297,7 +293,6 @@ def build_lid(kind="printed"):
     cuts.append(moon_icon(-30.0, -56.0, Z_TOP - eng, eng + 0.1, d=11.0, rot=-20))
     cuts.append(text_solid("SleepGuardian", 8.0, 15.0, -56.0, Z_TOP - eng, eng + 0.1))
     cuts.append(text_solid("LIGHT", 3.0, BH['x'], BH['y'] - 7.5, Z_TOP - 0.5, 0.6))
-    cuts.append(text_solid("AIR IN", 3.0, (GRILLE['x0'] + GRILLE['x1']) / 2, GRILLE['y0'] - 4.0, Z_TOP - 0.5, 0.6))
     for c in cuts:
         lid = lid - c
     return lid, area
@@ -310,12 +305,6 @@ def lid_outline_sketch():
     for sx in (-1, 1):
         for sy in (-1, 1):
             holes.append(Pos(sx * PIL[0], sy * PIL[1]) * Circle(M3_CLEAR / 2))
-    # intake: 3 x 4 grid of 9 mm holes over the cooler
-    gx = [(GRILLE['x0'] + GRILLE['x1']) / 2 + dx for dx in (-13, 0, 13)]
-    gy = [(GRILLE['y0'] + GRILLE['y1']) / 2 + dy for dy in (-21, -7, 7, 21)]
-    for x in gx:
-        for y in gy:
-            holes.append(Pos(x, y) * Circle(4.5))
     for (x, y) in BRK_SCREWS:
         holes.append(Pos(x, y) * Circle(M3_CLEAR / 2))
     holes.append(Pos(*SERVO_CABLE) * RectangleRounded(10.0, 6.0, 1.5))
@@ -444,17 +433,10 @@ def build_rest_post():
 # ------------------------------------------------------------------ dummies
 def dummies():
     d = {}
-    pcb = bx(PI_X0, PI_X0 + 56, PI_Y0, PI_Y0 + 85, Z_PI0, Z_PI1)
-    cx0, cy0 = pi_xy(10, 7)
-    cx1, cy1 = pi_xy(73.5, 49.5)
-    cooler = bx(cx0, cx1, cy0, cy1, Z_PI1, Z_PI1 + COOLER_H)
-    usb_eth = bx(PI_X0 + 2, PI_X0 + 54, PI_Y0 + 85 - 18, PI_Y0 + 85 + 3, Z_PI1, Z_PI1 + 16)
-    usbc = bx(PI_X0 - 0.5, PI_X0 + 7, USB_PI['y'] - 4.5, USB_PI['y'] + 4.5, Z_PI1, Z_PI1 + 3.2)
-    gpio = bx(PI_X0 + 52.5 - 2.6, PI_X0 + 52.5 + 2.6, PI_Y0 + 7.1, PI_Y0 + 57.9, Z_PI1, Z_PI1 + 8.5)
-    sd = bx(PI_X0 + 15, PI_X0 + 30, PI_Y0 - 2.5, PI_Y0 + 12, Z_PI0 - 1.5, Z_PI0)
-    d['pi5'] = pcb + cooler + usb_eth + usbc + gpio + sd
-    d['pi5_gpio_dupont'] = bx(PI_X0 + 52.5 - 2.6, PI_X0 + 52.5 + 2.6, PI_Y0 + 7.1, PI_Y0 + 17.3, Z_PI1 + 2.5, Z_PI1 + 2.5 + 14)
-    d['pi_usb_plug'] = bx(-L / 2 - 25, PI_X0 - 0.5, USB_PI['y'] - 6.0, USB_PI['y'] + 6.0, USB_PI['z'] - 3.5, USB_PI['z'] + 3.5)
+    nd = N.dummies()
+    d['esp32'] = to_gw(nd['esp32'])
+    d['esp32_dupont'] = to_gw(nd['esp32_dupont'])
+    d['usb_plug'] = to_gw(nd['usb_plug'])
     d['hub'] = bx(HUB['x0'], HUB['x1'], HUB['y0'], HUB['y1'], FLOOR, FLOOR + HUB['h'])
     pz = FLOOR + 6.0
     pca = bx(PCA['xc'] - PCA['w'] / 2, PCA['xc'] + PCA['w'] / 2, PCA['yc'] - PCA['d'] / 2, PCA['yc'] + PCA['d'] / 2, pz, pz + 1.6)
@@ -493,6 +475,7 @@ def build_all():
     parts['gw_base'] = build_base()
     lid, area = build_lid()
     parts['gw_lid'] = lid
+    parts['gw_esp32_bar'] = to_gw(N.build_esp_bar())       # identical to node_esp32_bar, placed in this box
     parts['gw_dc_plate_8mm'] = build_dc_plate(8.2)
     parts['gw_dc_plate_11mm'] = build_dc_plate(11.2)
     parts['gw_shroud'] = build_shroud()
@@ -511,6 +494,5 @@ if __name__ == "__main__":
     for k, v in p.items():
         bb = v.bounding_box()
         print(k, "valid", v.is_valid, "vol %.1f" % v.volume, "bbox", [round(a, 1) for a in (bb.min.X, bb.min.Y, bb.min.Z, bb.max.X, bb.max.Y, bb.max.Z)])
-    print("grille open area %.0f mm2" % area)
     print("flag arm mass PLA %.2f g" % (p['gw_flag_arm'].volume / 1000 * 1.24))
     print("time %.1f s" % (time.time() - t))

@@ -220,12 +220,31 @@
    50.0
   ],
   "fits_220": true,
-  "volume_cm3": 154.7,
-  "solid_mass_g": 196.4,
-  "overhang_mm2": 1764.0,
-  "bridge_mm2": 860.0,
+  "volume_cm3": 156.6,
+  "solid_mass_g": 198.9,
+  "overhang_mm2": 1643.0,
+  "bridge_mm2": 749.0,
   "watertight": true,
-  "note": "upright; enable bridging (38 mm front window)"
+  "note": "upright; enable bridging (26 mm USB-C opening)"
+ },
+ {
+  "name": "gw_esp32_bar",
+  "box": "gateway",
+  "material": "PETG",
+  "colour": "any",
+  "qty": 1,
+  "size_mm": [
+   63.5,
+   29.6,
+   2.5
+  ],
+  "fits_220": true,
+  "volume_cm3": 1.8,
+  "solid_mass_g": 2.3,
+  "overhang_mm2": 18.0,
+  "bridge_mm2": 18.0,
+  "watertight": true,
+  "note": "flat; same part as node_esp32_bar"
  },
  {
   "name": "gw_lid",
@@ -239,10 +258,10 @@
    10.5
   ],
   "fits_220": true,
-  "volume_cm3": 83.2,
-  "solid_mass_g": 105.7,
-  "overhang_mm2": 1153.0,
-  "bridge_mm2": 305.0,
+  "volume_cm3": 86.6,
+  "solid_mass_g": 110.0,
+  "overhang_mm2": 1142.0,
+  "bridge_mm2": 294.0,
   "watertight": true,
   "note": "top face DOWN, no supports"
  },
@@ -378,5 +397,62 @@
   "bridge_mm2": 5.0,
   "watertight": true,
   "note": "upright"
+ },
+ {
+  "name": "band_body",
+  "box": "band",
+  "material": "PLA",
+  "colour": "white",
+  "qty": 1,
+  "size_mm": [
+   72.0,
+   58.6,
+   27.6
+  ],
+  "fits_220": true,
+  "volume_cm3": 19.5,
+  "solid_mass_g": 24.2,
+  "overhang_mm2": 1020.0,
+  "bridge_mm2": 285.0,
+  "watertight": true,
+  "note": "top face DOWN, no supports"
+ },
+ {
+  "name": "band_plate",
+  "box": "band",
+  "material": "PLA",
+  "colour": "black",
+  "qty": 1,
+  "size_mm": [
+   69.4,
+   45.8,
+   7.0
+  ],
+  "fits_220": true,
+  "volume_cm3": 11.5,
+  "solid_mass_g": 14.2,
+  "overhang_mm2": 1933.0,
+  "bridge_mm2": 1933.0,
+  "watertight": true,
+  "note": "inner face DOWN (skin side up), BLACK PLA, 0.12-0.16 mm layers"
+ },
+ {
+  "name": "band_esp32_bar",
+  "box": "band",
+  "material": "PLA",
+  "colour": "any",
+  "qty": 1,
+  "size_mm": [
+   63.5,
+   29.6,
+   2.5
+  ],
+  "fits_220": true,
+  "volume_cm3": 1.8,
+  "solid_mass_g": 2.2,
+  "overhang_mm2": 18.0,
+  "bridge_mm2": 18.0,
+  "watertight": true,
+  "note": "flat; same part as node_esp32_bar"
  }
 ]

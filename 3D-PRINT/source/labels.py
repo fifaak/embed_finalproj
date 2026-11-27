@@ -55,8 +55,11 @@ def table_page(pdf, title, rows, note):
     fig = plt.figure(figsize=(210 * MM, 297 * MM))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 210); ax.set_ylim(0, 297); ax.axis("off")
     ax.text(15, 282, title, fontsize=13, weight="bold")
-    ax.text(15, 274, note, fontsize=8, color="#444")
-    y = 262
+    import textwrap
+    lines = textwrap.wrap(note, 110)
+    for i, ln in enumerate(lines):
+        ax.text(15, 274 - i * 4.2, ln, fontsize=8, color="#444")
+    y = 262 - max(0, len(lines) - 2) * 4.2
     ax.text(15, y, "From", fontsize=9, weight="bold"); ax.text(75, y, "To", fontsize=9, weight="bold"); ax.text(140, y, "Wire", fontsize=9, weight="bold")
     for r in rows:
         y -= 8.2
@@ -85,9 +88,9 @@ NODE_ROWS = [
     ("HUB GND", "KY-016 -", "M-F"),
 ]
 GW_ROWS = [
-    ("Pi pin 1 (3V3)", "HUB 3V3 column", "F-M"),
-    ("Pi pin 3 (SDA) / 5 (SCL)", "HUB SDA / SCL columns", "F-M x2"),
-    ("Pi pin 6 (GND)", "HUB GND column", "F-M"),
+    ("ESP32 3V3 (J1 front, ANT end)", "HUB 3V3 column", "F-M"),
+    ("ESP32 G (J1, USB end)", "HUB GND column", "F-M"),
+    ("ESP32 8 (SDA) / 9 (SCL)", "HUB SDA / SCL columns", "F-M x2"),
     ("HUB 3V3/GND/SDA/SCL", "ENS160+AHT21 (sensor room)", "M-F x4, via top notch"),
     ("HUB 3V3/GND/SDA/SCL", "BH1750 (lid), ADDR -> GND", "M-F x4(+1)"),
     ("HUB 3V3/GND/SDA/SCL", "PCA9685 VCC/GND/SDA/SCL", "M-F x4"),
@@ -98,10 +101,22 @@ GW_ROWS = [
     ("470-1000 uF", "across PCA9685 V+ / GND", "near the servo header"),
 ]
 
+BAND_ROWS = [
+    ("ESP32 3V3", "MAX30102 VIN + GY-521 VCC", "solder (split the wire)"),
+    ("ESP32 G", "MAX30102 GND + GY-521 GND", "solder"),
+    ("ESP32 8 (SDA) / 9 (SCL)", "MAX30102 SDA/SCL + GY-521 SDA/SCL", "solder, shared I2C"),
+    ("ESP32 4", "MAX30102 INT (optional)", "solder"),
+    ("ESP32 5", "GY-521 INT (optional), AD0 -> GND", "solder"),
+    ("LiPo + / -", "TP4056 B+ / B-", "JST or solder"),
+    ("TP4056 OUT+", "switch -> ESP32 5V", "solder"),
+    ("TP4056 OUT-", "ESP32 G", "solder"),
+]
+
 if __name__ == "__main__":
     out = sys.argv[1]
     with PdfPages(out) as pdf:
         page_labels(pdf)
         table_page(pdf, "Sensor Node - wiring card", NODE_ROWS, "3V3, GND and I2C (SDA/SCL) go through the mini breadboard (HUB). Keep wires away from the ESP32 antenna end (marked ANT on the floor).")
-        table_page(pdf, "Gateway - wiring card", GW_ROWS, "12 V / 5 V stay inside the shroud zone (back-right); I2C runs from the HUB along the middle tie points.")
+        table_page(pdf, "Arm band - wiring card", BAND_ROWS, "Everything is soldered (Dupont plugs work loose on a moving arm). I2C addresses: MAX30102 0x57, MPU6050 0x68. Switch OFF before plugging the ESP32 USB-C; charge only when the band is off the arm.")
+        table_page(pdf, "Gateway - wiring card", GW_ROWS, "Same ESP32 + pin label as the node, powered by its own USB-C (5 V). 12 V / 5 V stay inside the shroud zone (back-right); I2C runs from the HUB (front-left) along the floor tie points. Never power the SG90 from the ESP32.")
     print("labels ok")

@@ -75,7 +75,7 @@ html{scroll-padding-top:72px}
 <body>
 <header class="band" style="padding-bottom:10px"><div class="wrap">
   <h1>SleepGuardian · กล่องพิมพ์ 3D ชุดแรก</h1>
-  <p class="sub">Sensor Node วางหัวเตียง และ Gateway วางโต๊ะทำงาน พิมพ์บนเครื่อง 220 × 220 ได้ทุกชิ้นโดยไม่ใช้ support บอร์ดในโมเดลเป็นบอร์ดจำลองตามขนาดจริง ใช้เช็คว่าไม่ชนกัน</p>
+  <p class="sub">Sensor Node วางหัวเตียง Gateway วางโต๊ะทำงาน และสายรัดต้นแขนวัดชีพจร พิมพ์บนเครื่อง 220 × 220 ได้ทุกชิ้นโดยไม่ใช้ support บอร์ดในโมเดลเป็นบอร์ดจำลองตามขนาดจริง ใช้เช็คว่าไม่ชนกัน</p>
   <div class="view">
     <div>
       <div class="stage" id="stage">
@@ -86,6 +86,7 @@ html{scroll-padding-top:72px}
         <div class="seg" role="group" aria-label="เลือกกล่อง">
           <button id="b-node" aria-pressed="true">Sensor Node</button>
           <button id="b-gw" aria-pressed="false">Gateway</button>
+          <button id="b-band" aria-pressed="false">สายรัดแขน</button>
         </div>
         <button class="tg" id="t-lid" aria-pressed="false">เปิดฝา</button>
         <button class="tg" id="t-exp" aria-pressed="false">แยกชิ้น</button>
@@ -108,7 +109,7 @@ html{scroll-padding-top:72px}
 
 <section class="band" id="print"><div class="wrap">
   <h2>ส่งร้านพิมพ์</h2>
-  <p>ส่งไฟล์ 3MF ทั้ง 6 แผ่นได้เลย ทุกแผ่นจัดวางบนฐาน 220 × 220 มาแล้ว หรือส่ง STL ซึ่งหมุนท่าวางพิมพ์ไว้แล้วเช่นกัน ฐาน Gateway ควรพิมพ์ก่อน เพื่อลองใส่บอร์ดจริงให้ทันวันที่ 1 ธ.ค.</p>
+  <p>ส่งไฟล์ 3MF ทั้ง 8 แผ่นได้เลย ทุกแผ่นจัดวางบนฐาน 220 × 220 มาแล้ว หรือส่ง STL ซึ่งหมุนท่าวางพิมพ์ไว้แล้วเช่นกัน ฐาน Gateway ควรพิมพ์ก่อน เพื่อลองใส่บอร์ดจริงให้ทันวันที่ 1 ธ.ค. แผ่นแนบผิวของสายรัดแขนต้องเป็น PLA สีดำ</p>
   <div class="two">
     <div><h3>แผ่นพิมพ์ (3MF)</h3>
       <table class="stack"><thead><tr><th>ไฟล์</th><th>เส้น</th><th>มีอะไร</th></tr></thead><tbody>
@@ -144,6 +145,9 @@ html{scroll-padding-top:72px}
     <div><h3>Gateway</h3><ol class="steps">
 {{GW_STEPS}}
     </ol></div>
+    <div><h3>สายรัดแขน</h3><ol class="steps">
+{{BAND_STEPS}}
+    </ol></div>
   </div>
 </div></section>
 
@@ -166,10 +170,10 @@ html{scroll-padding-top:72px}
   <h2>ไฟล์ในชุดนี้</h2>
   <ul class="chk">
     <li><b>STL/</b> ไฟล์พิมพ์ทุกชิ้น หมุนท่าวางพิมพ์แล้ว</li>
-    <li><b>3MF/</b> 6 แผ่นพิมพ์ เปิดใน Bambu Studio, OrcaSlicer หรือ PrusaSlicer ได้ทันที</li>
+    <li><b>3MF/</b> 8 แผ่นพิมพ์ เปิดใน Bambu Studio, OrcaSlicer หรือ PrusaSlicer ได้ทันที</li>
     <li><b>STEP/</b> ทุกชิ้นในพิกัดประกอบจริง และไฟล์ ASSEMBLY ที่มีบอร์ดจำลอง เปิดแก้ใน Fusion 360, Onshape หรือ FreeCAD</li>
     <li><b>DXF/</b> ฝาอะคริลิกใส 3 mm ของ Gateway สำหรับตัดเลเซอร์</li>
-    <li><b>labels/</b> ป้ายชื่อขา ESP32 แบบคว่ำ (พิมพ์ 100%) และการ์ดเดินสายของทั้งสองกล่อง</li>
+    <li><b>labels/</b> ป้ายชื่อขา ESP32 แบบคว่ำ (พิมพ์ 100%) และการ์ดเดินสายของทั้งสามชิ้น</li>
     <li><b>source/</b> โค้ด CAD แบบพารามิเตอร์ แก้ตัวเลขแล้วรัน export.py เพื่อสร้างไฟล์ใหม่ทั้งชุด</li>
   </ul>
 </div></section>
@@ -181,12 +185,13 @@ html{scroll-padding-top:72px}
 {
 const $ = s => document.querySelector(s);
 const stage = $('#stage');
-const ONLID = {node:['lid','cap','ky004','ky016','rtc'], gateway:['lid','bracket','post','arm','sg90','bh1750']};
+const ONLID = {node:['lid','cap','ky004','ky016','rtc'], gateway:['lid','bracket','post','arm','sg90','bh1750'], band:['body']};
 const FACTS = {
   node:'<span>ขนาด <b>128 × 88 × 64 mm</b></span><span>PLA ขาว</span><span>ชิ้นพิมพ์ <b>8</b> แบบ</span><span>ผนัง 2.2 mm · หน้าต่างเรดาร์ 1.2 mm</span>',
-  gateway:'<span>ขนาด <b>200 × 140 × 53 mm</b></span><span>PETG เทาอ่อน + ธง PLA ส้ม</span><span>ช่องลมเข้า <b>1,134 mm²</b></span><span>เหนือพัดลม Pi <b>26 mm</b></span>'
+  band:'<span>ขนาด <b>72 × 46 × 24 mm</b></span><span>ตัวบน PLA ขาว · แผ่นแนบผิว PLA ดำ</span><span>ใต้กล่องโค้ง <b>R55</b> ตามต้นแขน</span><span>เซนเซอร์ยื่น <b>1.5 mm</b> ใต้แนวสายรัด</span>',
+  gateway:'<span>ขนาด <b>200 × 140 × 53 mm</b></span><span>PETG เทาอ่อน (หรือ PLA) + ธง PLA ส้ม</span><span>ESP32-S3 <b>ตัวเดียวกับ Node</b></span><span>เหนือขา ESP32 เผื่อสาย <b>22 mm</b></span>'
 };
-const CAM = {node:[-0.47,-0.62,0.70], gateway:[-0.50,-0.66,0.60]};
+const CAM = {node:[-0.47,-0.62,0.70], gateway:[-0.42,-0.56,0.72], band:[-0.55,-0.66,0.52]};
 const st = {box:'node', lid:false, exp:0, expT:0, brd:true, cab:false, flag:0, flagT:0, hi:null, zoom:1, lift:0};
 const FLAGMAX = 70*Math.PI/180;
 const M = {};
@@ -217,6 +222,7 @@ function applyHi(){
   for(const k in box.items){
     const it = box.items[k], m = it.mesh.material;
     if(it.group==='cable'){ m.opacity = 0.32; m.transparent = true; continue; }
+    if(it.group==='scene') continue;
     const dim = st.hi && st.hi!==k;
     m.transparent = dim; m.opacity = dim ? 0.18 : 1; m.depthWrite = !dim;
     m.emissive.setHex(st.hi===k ? 0x552200 : 0x000000);
@@ -226,7 +232,7 @@ function applyHi(){
 }
 
 function applyVis(){
-  for(const name of ['node','gateway']){ if(M[name]) M[name].root.visible = (name===st.box); }
+  for(const name of ['node','gateway','band']){ if(M[name]) M[name].root.visible = (name===st.box); }
   const box = M[st.box]; if(!box) return;
   for(const k in box.items){
     const it = box.items[k];
@@ -264,7 +270,9 @@ function setBox(name){
   st.box = name; st.hi = null;
   $('#b-node').setAttribute('aria-pressed', String(name==='node'));
   $('#b-gw').setAttribute('aria-pressed', String(name==='gateway'));
+  $('#b-band').setAttribute('aria-pressed', String(name==='band'));
   $('#t-flag').hidden = name!=='gateway';
+  $('#t-cab').hidden = name==='band';
   const box = M[name], sp = box.sphere, dir = new THREE.Vector3(...CAM[name]).normalize();
   const vf = camera.fov*Math.PI/360, hf = Math.atan(Math.tan(vf)*camera.aspect);
   const d = sp.radius/Math.sin(Math.min(vf, hf))*0.94;
@@ -315,6 +323,7 @@ function load(){
         o.material.color.convertSRGBToLinear();
         let line = null;
         if(info[key].group==='cable'){ o.material.transparent = true; o.material.opacity = 0.32; o.material.depthWrite = false; }
+        else if(info[key].group==='scene'){ o.material.roughness = 0.9; }
         else {
           o.material.polygonOffset = true; o.material.polygonOffsetFactor = 1; o.material.polygonOffsetUnits = 1;
           line = new THREE.LineBasicMaterial({color:0x262a31, transparent:true, opacity:0.42});
@@ -333,11 +342,13 @@ function load(){
         box.pivot = pivot;
       }
       root.updateMatrixWorld(true);
-      box.sphere = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
+      const bb = new THREE.Box3();
+      for(const k in items){ if(items[k].group!=='scene') bb.expandByObject(items[k].obj); }
+      box.sphere = bb.getBoundingSphere(new THREE.Sphere());
       root.visible = false;
       M[name] = box;
     });
-    return Promise.all([one('node'), one('gateway')]);
+    return Promise.all([one('node'), one('gateway'), one('band')]);
   });
 }
 
@@ -361,6 +372,7 @@ else {
       setBox('node');
       $('#b-node').addEventListener('click', () => setBox('node'));
       $('#b-gw').addEventListener('click', () => setBox('gateway'));
+      $('#b-band').addEventListener('click', () => setBox('band'));
       toggle('#t-lid', 'lid', v => { st.lid = v; applyVis(); });
       toggle('#t-exp', 'exp', v => { st.expT = v ? 1 : 0; });
       toggle('#t-brd', 'brd', v => { st.brd = v; applyVis(); });
