@@ -16,7 +16,7 @@ pip install build123d==0.13.0 trimesh pyrender matplotlib pillow numpy
 ```bash
 OUT=../                      # โฟลเดอร์ปลายทาง (โฟลเดอร์ที่มี STL/ STEP/ 3MF/)
 WEB=../web                   # โฟลเดอร์หน้าเว็บพรีวิว
-python3 export.py   $OUT          # STL, STEP รายชิ้น, 3MF 6 แผ่น, DXF ฝาอะคริลิก, print_report.json
+python3 export.py   $OUT          # STL, STEP รายชิ้น, 3MF 8 แผ่น, DXF ฝาอะคริลิก, print_report.json, design_numbers.json
 python3 assets.py   $OUT $WEB     # STEP ประกอบพร้อมบอร์ดจำลอง, โมเดลเว็บ, ภาพ renders/
 python3 labels.py   $OUT/labels/SleepGuardian_labels_and_wiring.pdf
 python3 docs.py     $OUT $WEB     # README_TH.md + index.html (จาก page_template.html)
@@ -53,8 +53,8 @@ python3 docs.py     $OUT $WEB     # README_TH.md + index.html (จาก page_te
 | `node.py` | `KY4, KY4_PCB_TOP, KY16, RTC` | รางใต้ฝาของ KY-004, KY-016, DS3231 |
 | `node.py` | `HUB` | กรอบ breadboard 170 |
 | `gateway.py` | `L, D, H` | ขนาดนอกฐาน Gateway (ตอนนี้ 200 × 140 × 50 + ฝา 3) |
-| `gateway.py` | `Y_E` | ตำแหน่ง ESP32 ในกล่อง Gateway (แท่นยึด ช่อง USB-C และแท่งกดเป็นชุดเดียวกับ Node ย้ายมาด้วย `to_gw`) |
-| `gateway.py` | `HUB` | กรอบ breadboard 170 (I2C hub) หน้าแถวขา J1 ของ ESP32 |
+| `gateway.py` | `PI_X0, PI_Y0, PI_SO_H, COOLER_H` | ตำแหน่ง Pi 5, ความสูงเสา, ความสูง Active Cooler |
+| `gateway.py` | `USB_PI` | ช่อง USB-C ของ Pi ที่ผนังซ้าย |
 | `gateway.py` | `PCA, MPC, JACK, BH` | ตำแหน่ง PCA9685, MP1584EN, แจ็ค DC, BH1750 |
 | `gateway.py` | `SG`, `SERVO`, `ARM_LEN` | ขนาด SG90, ตำแหน่งขาจับ, ความยาวแขนธง |
 | `band.py` | `R_ARM` | รัศมีโค้งใต้สายรัดแขน (55 mm ใส่ได้แขน R40–R60) |

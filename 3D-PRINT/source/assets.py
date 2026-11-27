@@ -41,8 +41,7 @@ node_dum = [
 arm_local = Rot(90, 0, 0) * GP['gw_flag_arm']          # pivot at origin
 gw_items = [
  ("base", GP['gw_base'], "print", "#c9ced6", "ฐาน (PETG เทาอ่อน)", (0, 0, 0)),
- ("lid", GP['gw_lid'], "print", "#d7dbe2", "ฝา + หน้าต่าง BH1750", (0, 0, 90)),
- ("bar", GP['gw_esp32_bar'], "print", "#7fb2ff", "แท่งกด ESP32 (ชิ้นเดียวกับ Node)", (0, 0, 28)),
+ ("lid", GP['gw_lid'], "print", "#d7dbe2", "ฝา + ตะแกรงลม + หน้าต่าง BH1750", (0, 0, 90)),
  ("bracket", GP['gw_servo_bracket'], "print", "#eef0f3", "ขาจับ SG90", (0, 0, 90)),
  ("post", G.post_in_assembly(GP['gw_rest_post']), "print", "#eef0f3", "เสารองธง", (0, 0, 90)),
  ("plate", Pos(G.JACK['x'], G.YI - 2.6, 0) * GP['gw_dc_plate_11mm'], "print", "#7fb2ff", "แผ่นแจ็ค DC (8/11 mm)", (0, 30, 0)),
@@ -50,8 +49,8 @@ gw_items = [
  ("sled", GP['gw_sensor_sled'], "print", "#7fb2ff", "ถาดเซนเซอร์ ENS160", (0, 0, 45)),
 ]
 gw_dum = [
- ("esp32", GD['esp32'], "board", "#1b1e24", "ESP32-S3 (ตัวเดียวกับ Node, คว่ำ ขาชี้ขึ้น)", (0, 0, 14)),
- ("usb", GD['usb_plug'], "board", "#d9dde3", "หัว USB-C 5V", (-25, 0, 0)),
+ ("pi5", GD['pi5'], "board", "#2f7a4a", "Raspberry Pi 5 + Active Cooler", (0, 0, 22)),
+ ("piusb", GD['pi_usb_plug'], "board", "#f1f2f4", "สาย USB-C 27W", (-30, 0, 0)),
  ("hub", GD['hub'], "board", "#fbfbf6", "Breadboard 170 = I2C hub", (0, 0, 12)),
  ("pca", GD['pca9685'], "board", "#2a4aa8", "PCA9685", (0, 0, 20)),
  ("mp1584", GD['mp1584'], "board", "#1f6b3a", "MP1584EN", (0, 0, 30)),
@@ -59,7 +58,7 @@ gw_dum = [
  ("ens160", GD['ens160'], "board", "#6d3fa8", "ENS160+AHT21", (0, 0, 45)),
  ("bh1750", GD['bh1750'], "board", "#2a4aa8", "BH1750", (0, 0, 90)),
  ("sg90", GD['sg90'], "board", "#3d6fe0", "SG90", (0, 0, 90)),
- ("dupont", GD['esp32_dupont'] + GD['servo_plug'] + GD['ens160_dupont'], "cable", "#3a3a3a", "หัว Dupont", (0, 0, 0)),
+ ("dupont", GD['pi5_gpio_dupont'] + GD['servo_plug'] + GD['ens160_dupont'], "cable", "#3a3a3a", "หัว Dupont", (0, 0, 0)),
 ]
 
 band_items = [

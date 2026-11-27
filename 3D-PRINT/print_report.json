@@ -220,31 +220,12 @@
    50.0
   ],
   "fits_220": true,
-  "volume_cm3": 156.6,
-  "solid_mass_g": 198.9,
-  "overhang_mm2": 1643.0,
-  "bridge_mm2": 749.0,
+  "volume_cm3": 154.7,
+  "solid_mass_g": 196.4,
+  "overhang_mm2": 1764.0,
+  "bridge_mm2": 860.0,
   "watertight": true,
-  "note": "upright; enable bridging (26 mm USB-C opening)"
- },
- {
-  "name": "gw_esp32_bar",
-  "box": "gateway",
-  "material": "PETG",
-  "colour": "any",
-  "qty": 1,
-  "size_mm": [
-   63.5,
-   29.6,
-   2.5
-  ],
-  "fits_220": true,
-  "volume_cm3": 1.8,
-  "solid_mass_g": 2.3,
-  "overhang_mm2": 18.0,
-  "bridge_mm2": 18.0,
-  "watertight": true,
-  "note": "flat; same part as node_esp32_bar"
+  "note": "upright; enable bridging (38 mm front window)"
  },
  {
   "name": "gw_lid",
@@ -258,10 +239,10 @@
    10.5
   ],
   "fits_220": true,
-  "volume_cm3": 86.6,
-  "solid_mass_g": 110.0,
-  "overhang_mm2": 1142.0,
-  "bridge_mm2": 294.0,
+  "volume_cm3": 83.2,
+  "solid_mass_g": 105.7,
+  "overhang_mm2": 1153.0,
+  "bridge_mm2": 305.0,
   "watertight": true,
   "note": "top face DOWN, no supports"
  },

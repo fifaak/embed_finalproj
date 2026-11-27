@@ -41,8 +41,7 @@ spec = [
  ("node_radar_cassette_0deg", NP['node_radar_cassette_0deg'], RX90, "PLA", "any",   1, "node", "wall face down"),
  ("node_radar_cassette_8deg", NP['node_radar_cassette_8deg'], RX90, "PLA", "any",   1, "node", "optional: aims the radar 8 deg down"),
  ("node_imu_plate",           NP['node_imu_plate'],           None, "PLA", "any",   1, "node", "flat"),
- ("gw_base",                  GP['gw_base'],                  None, "PETG", "light grey", 1, "gateway", "upright; enable bridging (26 mm USB-C opening)"),
- ("gw_esp32_bar",             GP['gw_esp32_bar'],             None, "PETG", "any",        1, "gateway", "flat; same part as node_esp32_bar"),
+ ("gw_base",                  GP['gw_base'],                  None, "PETG", "light grey", 1, "gateway", "upright; enable bridging (38 mm front window)"),
  ("gw_lid",                   GP['gw_lid'],                   R180, "PETG", "light grey", 1, "gateway", "top face DOWN, no supports"),
  ("gw_shroud",                GP['gw_shroud'],                R180, "PETG", "light grey", 1, "gateway", "top face down"),
  ("gw_servo_bracket",         GP['gw_servo_bracket'],         None, "PETG", "light grey", 1, "gateway", "base down"),
@@ -82,6 +81,13 @@ for name, part, rot, mat, col, qty, box, note in spec:
 
 json.dump(report, open(os.path.join(OUT, "print_report.json"), "w"), indent=1)
 
+# key Pi 5 airflow numbers for the docs (W1 gap above the fan, W2 open area)
+_slot = 3.0 * 24.0 - (4 - math.pi) * 1.48 ** 2          # one 3 x 24 rounded exhaust slot (left wall), 9 of them
+design = dict(grille_mm2=round(grille_area), exhaust_mm2=round(9 * _slot),
+              fan_gap_mm=round(G.Z_LID - (G.Z_PI1 + G.COOLER_H), 1))
+json.dump(design, open(os.path.join(OUT, "design_numbers.json"), "w"), indent=1)
+print("design numbers", design)
+
 # ---------------- 3MF plates (220 x 220)
 def plate(fname, items):
     sc = trimesh.Scene()
@@ -112,7 +118,7 @@ plate("node_plate2_lid_and_parts_PLA-white.3mf", [("node_lid", 0, 45, 0), ("node
       ("node_mute_cap_3", 86.5, -62.5, 0), ("node_esp32_bar", -38, -35, 0)])
 plate("gw_plate1_base_PETG.3mf", [("gw_base", 0, 0, 0)])
 plate("gw_plate2_lid_PETG.3mf", [("gw_lid", 0, 0, 0)])
-plate("gw_plate3_parts_PETG.3mf", [("gw_shroud", -60, 50, 0), ("gw_servo_bracket", 30, 70, 0), ("gw_dc_plate_8mm", -70, -40, 0), ("gw_dc_plate_11mm", -40, -40, 0), ("gw_sensor_sled", 0, -40, 0), ("gw_esp32_bar", 55, -75, 0)])
+plate("gw_plate3_parts_PETG.3mf", [("gw_shroud", -60, 50, 0), ("gw_servo_bracket", 30, 70, 0), ("gw_dc_plate_8mm", -70, -40, 0), ("gw_dc_plate_11mm", -40, -40, 0), ("gw_sensor_sled", 0, -40, 0)])
 plate("gw_plate4_flag_PLA-orange.3mf", [("gw_flag_arm", 0, 0, 0), ("gw_rest_post", 60, 40, 0)])
 plate("band_plate1_body_PLA-white.3mf", [("band_body", 0, 30, 0), ("band_esp32_bar", 0, -50, 0)])
 plate("band_plate2_skin_PLA-black.3mf", [("band_plate", 0, 0, 0)])
@@ -127,4 +133,4 @@ svg = ExportSVG(unit=Unit.MM)
 svg.add_layer("CUT", line_weight=0.1)
 svg.add_shape(sk, layer="CUT")
 svg.write(os.path.join(OUT, "DXF", "gw_lid_acrylic_3mm.svg"))
-print("exports done in %.0f s" % (time.time() - t0))
+print("exports done in %.0f s, grille %.0f mm2" % (time.time() - t0, grille_area))

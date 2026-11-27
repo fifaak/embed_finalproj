@@ -189,9 +189,9 @@ const ONLID = {node:['lid','cap','ky004','ky016','rtc'], gateway:['lid','bracket
 const FACTS = {
   node:'<span>ขนาด <b>128 × 88 × 64 mm</b></span><span>PLA ขาว</span><span>ชิ้นพิมพ์ <b>8</b> แบบ</span><span>ผนัง 2.2 mm · หน้าต่างเรดาร์ 1.2 mm</span>',
   band:'<span>ขนาด <b>72 × 46 × 24 mm</b></span><span>ตัวบน PLA ขาว · แผ่นแนบผิว PLA ดำ</span><span>ใต้กล่องโค้ง <b>R55</b> ตามต้นแขน</span><span>เซนเซอร์ยื่น <b>1.5 mm</b> ใต้แนวสายรัด</span>',
-  gateway:'<span>ขนาด <b>200 × 140 × 53 mm</b></span><span>PETG เทาอ่อน (หรือ PLA) + ธง PLA ส้ม</span><span>ESP32-S3 <b>ตัวเดียวกับ Node</b></span><span>เหนือขา ESP32 เผื่อสาย <b>22 mm</b></span>'
+  gateway:'<span>ขนาด <b>200 × 140 × 53 mm</b></span><span>PETG เทาอ่อน + ธง PLA ส้ม</span><span>ช่องลมเข้า <b>{{GRILLE}} mm²</b></span><span>เหนือพัดลม Pi <b>{{FANGAP}} mm</b></span>'
 };
-const CAM = {node:[-0.47,-0.62,0.70], gateway:[-0.42,-0.56,0.72], band:[-0.55,-0.66,0.52]};
+const CAM = {node:[-0.47,-0.62,0.70], gateway:[-0.50,-0.66,0.60], band:[-0.55,-0.66,0.52]};
 const st = {box:'node', lid:false, exp:0, expT:0, brd:true, cab:false, flag:0, flagT:0, hi:null, zoom:1, lift:0};
 const FLAGMAX = 70*Math.PI/180;
 const M = {};

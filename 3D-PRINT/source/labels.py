@@ -88,9 +88,9 @@ NODE_ROWS = [
     ("HUB GND", "KY-016 -", "M-F"),
 ]
 GW_ROWS = [
-    ("ESP32 3V3 (J1 front, ANT end)", "HUB 3V3 column", "F-M"),
-    ("ESP32 G (J1, USB end)", "HUB GND column", "F-M"),
-    ("ESP32 8 (SDA) / 9 (SCL)", "HUB SDA / SCL columns", "F-M x2"),
+    ("Pi pin 1 (3V3)", "HUB 3V3 column", "F-M"),
+    ("Pi pin 3 (SDA) / 5 (SCL)", "HUB SDA / SCL columns", "F-M x2"),
+    ("Pi pin 6 (GND)", "HUB GND column", "F-M"),
     ("HUB 3V3/GND/SDA/SCL", "ENS160+AHT21 (sensor room)", "M-F x4, via top notch"),
     ("HUB 3V3/GND/SDA/SCL", "BH1750 (lid), ADDR -> GND", "M-F x4(+1)"),
     ("HUB 3V3/GND/SDA/SCL", "PCA9685 VCC/GND/SDA/SCL", "M-F x4"),
@@ -118,5 +118,5 @@ if __name__ == "__main__":
         page_labels(pdf)
         table_page(pdf, "Sensor Node - wiring card", NODE_ROWS, "3V3, GND and I2C (SDA/SCL) go through the mini breadboard (HUB). Keep wires away from the ESP32 antenna end (marked ANT on the floor).")
         table_page(pdf, "Arm band - wiring card", BAND_ROWS, "Everything is soldered (Dupont plugs work loose on a moving arm). I2C addresses: MAX30102 0x57, MPU6050 0x68. Switch OFF before plugging the ESP32 USB-C; charge only when the band is off the arm.")
-        table_page(pdf, "Gateway - wiring card", GW_ROWS, "Same ESP32 + pin label as the node, powered by its own USB-C (5 V). 12 V / 5 V stay inside the shroud zone (back-right); I2C runs from the HUB (front-left) along the floor tie points. Never power the SG90 from the ESP32.")
+        table_page(pdf, "Gateway - wiring card", GW_ROWS, "Raspberry Pi 5 runs from its own 27 W USB-C supply. 12 V / 5 V stay inside the shroud zone (back-right); I2C runs from the HUB along the middle tie points. Never power the SG90 from a Pi pin.")
     print("labels ok")

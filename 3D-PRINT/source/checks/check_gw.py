@@ -7,7 +7,7 @@ import gateway as G
 t = time.time()
 P, _ = G.build_all(); D = G.dummies()
 asm = {
- 'base': P['gw_base'], 'lid': P['gw_lid'], 'bar': P['gw_esp32_bar'], 'shroud': P['gw_shroud'],
+ 'base': P['gw_base'], 'lid': P['gw_lid'], 'shroud': P['gw_shroud'],
  'sled': P['gw_sensor_sled'], 'bracket': P['gw_servo_bracket'],
  'post': G.post_in_assembly(P['gw_rest_post'][0] if isinstance(P['gw_rest_post'], tuple) else P['gw_rest_post']),
  'plate': Pos(G.JACK['x'], G.YI - 2.6, 0) * P['gw_dc_plate_11mm'],
