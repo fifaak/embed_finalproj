@@ -6,23 +6,20 @@ import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { DemoControls } from "@/components/demo-controls"
 import { useLive } from "@/lib/api"
 import { fmtTimeSec } from "@/lib/format"
 
 const TITLES: Record<string, string> = {
-  "/": "Room overview",
-  "/night": "Night timeline",
-  "/environment": "Environment",
-  "/events": "Alerts & events",
-  "/devices": "Devices & delivery",
+  "/": "ภาพรวมสด (Control Room)",
+  "/devices": "ตรวจเช็กฮาร์ดแวร์ & E4",
 }
 
 export function SiteHeader() {
   const path = usePathname()
-  const { data, error } = useLive()
+  const { error } = useLive()
   const { resolvedTheme, setTheme } = useTheme()
   const [now, setNow] = useState<number | null>(null)
+
   useEffect(() => {
     const first = setTimeout(() => setNow(Date.now()), 0)
     const id = setInterval(() => setNow(Date.now()), 1000)
@@ -37,28 +34,28 @@ export function SiteHeader() {
       <SidebarTrigger className="-ml-1" />
       <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
       <div className="flex min-w-0 items-center gap-1.5 text-sm">
-        <span className="hidden text-muted-foreground sm:inline">Room 1</span>
+        <span className="hidden text-muted-foreground sm:inline">SleepGuardian</span>
         <span className="hidden text-muted-foreground sm:inline">/</span>
         <h1 className="truncate font-medium">{TITLES[path] ?? "SleepGuardian"}</h1>
       </div>
       <div className="ml-auto flex items-center gap-2">
         {error ? (
-          <span className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs">
-            <WifiOff className="size-3.5 text-critical" /> Gateway unreachable
+          <span className="flex items-center gap-1.5 rounded-full border border-critical/30 bg-critical/10 px-2.5 py-1 text-xs text-critical">
+            <WifiOff className="size-3.5" /> เชื่อมต่อ Gateway ไม่ได้
           </span>
         ) : (
-          <span className="hidden items-center gap-2 rounded-full border px-2.5 py-1 text-xs sm:flex">
+          <span className="hidden items-center gap-2 rounded-full border bg-background px-2.5 py-1 text-xs sm:flex">
             <span className="live-dot size-2 rounded-full bg-good" aria-hidden />
-            <span className="text-muted-foreground">Live</span>
+            <span className="text-muted-foreground">สด</span>
             <span className="tabular font-medium">{now ? fmtTimeSec(now) : "--:--:--"}</span>
-            <span className="text-muted-foreground">ICT</span>
+            <span className="text-muted-foreground">น.</span>
           </span>
         )}
-        {data?.system.data_source === "mock" && <DemoControls nodes={data.nodes} />}
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Toggle theme"
+          className="size-8"
+          aria-label="สลับธีม"
           onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
         >
           <Sun className="size-4 dark:hidden" />

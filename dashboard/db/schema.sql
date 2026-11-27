@@ -1,9 +1,10 @@
--- SleepGuardian gateway database (Raspberry Pi 5). The MQTT receiver writes these
--- tables; the dashboard only reads them (plus events.acked_at on acknowledge).
+-- SleepGuardian gateway database (Docker / Raspberry Pi gateway).
+-- The MQTT receiver writes these tables; the Next.js dashboard reads them
+-- (and updates events.acked_at on Acknowledge, which triggers flag_down on ESP32-S3).
 -- Timestamps are epoch milliseconds (UTC).
 PRAGMA journal_mode = WAL;
 
--- Node registry / allow-list (Implementation Guide §8)
+-- Node registry / allow-list
 CREATE TABLE IF NOT EXISTS nodes (
   node_id        TEXT PRIMARY KEY,
   label          TEXT NOT NULL,
@@ -17,10 +18,11 @@ CREATE TABLE IF NOT EXISTS nodes (
   muted          INTEGER NOT NULL DEFAULT 0,
   rssi_dbm       INTEGER,
   free_heap_kb   INTEGER,
-  backlog        INTEGER NOT NULL DEFAULT 0  -- node-reported RAM ring depth
+  backlog        INTEGER NOT NULL DEFAULT 0
 );
 
--- One row per node packet (1 s audio window summary + IMU). PK makes ingest duplicate-safe.
+-- One row per node packet (1 s audio window summary + IMU + mmWave presence).
+-- Primary key (node_id, boot_id, seq) makes ingest strictly duplicate-safe (E4).
 CREATE TABLE IF NOT EXISTS node_telemetry (
   node_id         TEXT NOT NULL,
   boot_id         TEXT NOT NULL,
@@ -33,22 +35,27 @@ CREATE TABLE IF NOT EXISTS node_telemetry (
   p_talking_alarm REAL,
   p_ambient       REAL,
   rms_dbfs        REAL,
+  presence        INTEGER NOT NULL DEFAULT 0,
   ax REAL, ay REAL, az REAL,
   motion_count    INTEGER,
   motion_rms_g    REAL,
-  replayed        INTEGER NOT NULL DEFAULT 0, -- 1 if delivered from store-and-forward backlog
+  replayed        INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (node_id, boot_id, seq)
 );
 CREATE INDEX IF NOT EXISTS idx_tel_node_ts ON node_telemetry (node_id, ts);
 
--- Gateway sensors: BME280, BH1750, SCD41
+-- Room environmental sensors (ENS160 + AHT21 + BH1750, sent from ESP32-S3 or Pi)
+-- Keeps co2_ppm / pressure_hpa nullable for backward compatibility with older datasets.
 CREATE TABLE IF NOT EXISTS gateway_env (
   ts           INTEGER PRIMARY KEY,
   temp_c       REAL,
   rh_pct       REAL,
   pressure_hpa REAL,
   lux          REAL,
-  co2_ppm      INTEGER
+  co2_ppm      INTEGER,
+  eco2_ppm     INTEGER,
+  tvoc_ppb     INTEGER,
+  aqi          INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS events (
@@ -80,12 +87,13 @@ CREATE TABLE IF NOT EXISTS delivery_counters (
   seq_gaps               INTEGER NOT NULL DEFAULT 0
 );
 
--- Uplink queue for ThingSpeak / Telegram (store-and-forward to cloud)
+-- Uplink queue for ThingSpeak / Discord / Telegram / SMTP (store-and-forward)
 CREATE TABLE IF NOT EXISTS uplink_queue (
   id        INTEGER PRIMARY KEY AUTOINCREMENT,
-  target    TEXT NOT NULL CHECK (target IN ('thingspeak','telegram')),
+  target    TEXT NOT NULL CHECK (target IN ('thingspeak','discord','telegram','smtp')),
   created   INTEGER NOT NULL,
   sent_ts   INTEGER,
+  attempts  INTEGER NOT NULL DEFAULT 0,
   payload   TEXT NOT NULL
 );
 
@@ -94,5 +102,3 @@ CREATE TABLE IF NOT EXISTS gateway_state (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
--- keys used by the dashboard: broker_connected, broker_clients, cloud_connected,
--- telegram_reachable, flag_state, flag_since, flag_event_id

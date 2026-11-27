@@ -11,6 +11,7 @@ import type {
   DeliveryStats,
   DevicesReport,
   EnvPoint,
+  HardwareComponent,
   History,
   LiveSnapshot,
   NightBucket,
@@ -18,6 +19,7 @@ import type {
   NodeLive,
   NodePoint,
   Range,
+  RawNodeLog,
   SgEvent,
   SoundClass,
   SystemStatus,
@@ -95,6 +97,16 @@ export class SqliteSource implements DataSource {
         n.node_id as string,
         now - MIN
       )
+      const bootId = String(n.boot_id ?? last?.boot_id ?? "")
+      const deliv = bootId
+        ? this.get(
+            "SELECT COUNT(*) n, MIN(seq) mn, MAX(seq) mx FROM node_telemetry WHERE node_id = ? AND boot_id = ?",
+            n.node_id as string,
+            bootId
+          )
+        : undefined
+      const expected = deliv && Number(deliv.n) > 0 ? Number(deliv.mx) - Number(deliv.mn) + 1 : 0
+      const deliveryPct = expected > 0 ? Math.round((10000 * Number(deliv!.n)) / expected) / 100 : null
       const p = last
         ? { snore: Number(last.p_snore ?? 0), talking_alarm: Number(last.p_talking_alarm ?? 0), ambient: Number(last.p_ambient ?? 0) }
         : null
@@ -109,10 +121,12 @@ export class SqliteSource implements DataSource {
         seq: Number(n.last_seq ?? last?.seq ?? 0),
         fw_version: String(n.fw_version ?? "?"),
         model_version: String(n.model_version ?? "?"),
-        rssi_dbm: num(n.rssi_dbm),
+        rssi_dbm: n.rssi_dbm != null && Number(n.rssi_dbm) > -120 ? Number(n.rssi_dbm) : null,
         uptime_s: n.boot_ts ? Math.floor((now - Number(n.boot_ts)) / 1000) : 0,
         free_heap_kb: num(n.free_heap_kb),
         backlog: Number(n.backlog ?? 0),
+        presence: last ? !!Number(last.presence ?? 0) : false,
+        delivery_pct: deliveryPct,
         sound:
           last && !muted && last.label && p && status !== "offline"
             ? {
@@ -163,18 +177,29 @@ export class SqliteSource implements DataSource {
         rejected: Number(c.rej ?? 0),
         acks: Number(c.acks ?? 0),
       },
-      cloud_sent: { thingspeak: sent("thingspeak"), telegram: sent("telegram") },
+      cloud_mode: {
+        thingspeak: s.cloud_mode ?? "unconfigured",
+        telegram: s.notify_mode ?? "unconfigured",
+      },
+      cloud_sent: {
+        thingspeak: sent("thingspeak"),
+        telegram: sent("discord") + sent("telegram") + sent("smtp"),
+      },
       broker: {
-        connected: s.broker_connected !== "0",
+        connected: s.broker_connected === "1",
         clients: Number(s.broker_clients ?? nodes.filter((n) => n.status !== "offline").length),
       },
       cloud: {
-        connected: s.cloud_connected !== "0",
+        connected: s.cloud_connected === "1",
         queue_depth: q("thingspeak"),
         last_push: lastSent("thingspeak"),
-        interval_s: 15,
+        interval_s: 20,
       },
-      telegram: { reachable: s.telegram_reachable !== "0", queued: q("telegram"), last_sent: lastSent("telegram") },
+      telegram: {
+        reachable: s.telegram_reachable === "1",
+        queued: q("discord") + q("telegram") + q("smtp"),
+        last_sent: lastSent("discord") ?? lastSent("telegram") ?? lastSent("smtp"),
+      },
       flag: {
         state: s.flag_state === "raised" ? "raised" : "down",
         since: s.flag_since ? new Date(Number(s.flag_since)).toISOString() : new Date(now).toISOString(),
@@ -212,7 +237,9 @@ export class SqliteSource implements DataSource {
         rh_pct: num(env?.rh_pct),
         pressure_hpa: num(env?.pressure_hpa),
         lux: num(env?.lux),
-        co2_ppm: num(env?.co2_ppm),
+        co2_ppm: num(env?.eco2_ppm ?? env?.co2_ppm),
+        tvoc_ppb: num(env?.tvoc_ppb),
+        aqi: num(env?.aqi),
       },
       nodes,
       system: this.system(now, nodes),
@@ -238,7 +265,7 @@ export class SqliteSource implements DataSource {
     const envRows = new Map(
       this.all(
         `SELECT (ts / ?) * ? AS b, AVG(temp_c) temp_c, AVG(rh_pct) rh_pct, AVG(pressure_hpa) pressure_hpa,
-                AVG(lux) lux, AVG(co2_ppm) co2_ppm FROM gateway_env WHERE ts >= ? GROUP BY b`,
+                AVG(lux) lux, AVG(COALESCE(eco2_ppm, co2_ppm)) co2_ppm, AVG(tvoc_ppb) tvoc_ppb FROM gateway_env WHERE ts >= ? GROUP BY b`,
         step, step, start
       ).map((r) => [Number(r.b), r])
     )
@@ -248,7 +275,15 @@ export class SqliteSource implements DataSource {
     const nodes: Record<string, NodePoint[]> = Object.fromEntries(nodeIds.map((id) => [id, []]))
     for (let t = start; t <= now; t += step) {
       const e = envRows.get(t)
-      env.push({ t, temp_c: r1(e?.temp_c, 2), rh_pct: r1(e?.rh_pct), pressure_hpa: r1(e?.pressure_hpa), lux: r1(e?.lux), co2_ppm: e ? Math.round(Number(e.co2_ppm)) : null })
+      env.push({
+        t,
+        temp_c: r1(e?.temp_c, 2),
+        rh_pct: r1(e?.rh_pct),
+        pressure_hpa: r1(e?.pressure_hpa),
+        lux: r1(e?.lux),
+        co2_ppm: e?.co2_ppm != null ? Math.round(Number(e.co2_ppm)) : null,
+        tvoc_ppb: e?.tvoc_ppb != null ? Math.round(Number(e.tvoc_ppb)) : null,
+      })
       for (const id of nodeIds) {
         const r = nb[id].get(t)
         const allMuted = r && Number(r.n_muted) === Number(r.n)
@@ -271,7 +306,7 @@ export class SqliteSource implements DataSource {
     const nb = this.nodeBuckets(nodeId, win.start, win.end, MIN)
     const envRows = new Map(
       this.all(
-        "SELECT (ts / 60000) * 60000 b, AVG(co2_ppm) co2, AVG(lux) lux FROM gateway_env WHERE ts >= ? AND ts < ? GROUP BY b",
+        "SELECT (ts / 60000) * 60000 b, AVG(COALESCE(eco2_ppm, co2_ppm)) co2, AVG(lux) lux FROM gateway_env WHERE ts >= ? AND ts < ? GROUP BY b",
         win.start, win.end
       ).map((r) => [Number(r.b), r])
     )
@@ -337,6 +372,105 @@ export class SqliteSource implements DataSource {
         packets_per_min: Array.from({ length: 30 }, (_, i) => pm.get(minuteStart + i * MIN) ?? 0),
       }
     })
-    return { now: new Date(now).toISOString(), nodes, delivery, system: this.system(now, nodes) }
+    const s = this.state()
+    const primary = nodes.find((n) => n.kind === "physical") ?? nodes[0]
+    const nodeOnline = primary?.status === "online"
+    let hw: Record<string, string> = {}
+    if (primary && s[`hw:${primary.node_id}`]) {
+      try {
+        hw = JSON.parse(s[`hw:${primary.node_id}`]) as Record<string, string>
+      } catch {
+        hw = {}
+      }
+    }
+    const mapHw = (key: string, fallbackOk = false): { status: HardwareComponent["status"]; detail: string } => {
+      if (!nodeOnline) return { status: "offline", detail: "ESP32-S3 ออฟไลน์" }
+      const v = hw[key]
+      if (v === "ok") return { status: "working", detail: "ตรวจพบและทำงานปกติ" }
+      if (v === "muted") return { status: "muted", detail: "ปิดไมค์อยู่ (สวิตช์ Mute)" }
+      if (v === "direct_pwm") return { status: "working", detail: "ใช้ขา GPIO14 PWM ตรง" }
+      if (v === "ready") return { status: "ready", detail: "พร้อมรับสัญญาณดิจิทัล" }
+      if (v === "unavailable") return { status: "unavailable", detail: "ไม่พบบนบัส I²C / ยังไม่ได้ต่อสาย" }
+      return fallbackOk
+        ? { status: "working", detail: "ทำงานปกติ" }
+        : { status: "unavailable", detail: "ยังไม่พบข้อมูลอุปกรณ์ (แฟลชเฟิร์มแวร์ล่าสุด)" }
+    }
+
+    const hardware: HardwareComponent[] = [
+      {
+        id: "esp32-s3",
+        name: "ESP32-S3 N16R8",
+        role: "ไมโครคอนโทรลเลอร์หลัก + Edge AI + FreeRTOS",
+        bus: "USB / Wi-Fi",
+        status: nodeOnline ? "working" : "offline",
+        detail: nodeOnline
+          ? `ออนไลน์ · RAM ว่าง ${primary?.free_heap_kb ?? "—"} KB · seq ${primary?.seq ?? 0}`
+          : primary ? `ออฟไลน์ (พบล่าสุด seq ${primary.seq})` : "ยังไม่เคยเชื่อมต่อ",
+      },
+      { id: "inmp441", name: "INMP441", role: "ไมโครโฟนดิจิทัล I²S (L/R→GND, ช่องซ้าย)", bus: "I²S · SD15/SCK16/WS17", ...mapHw("inmp441", !!primary?.sound) },
+      { id: "mpu6050", name: "MPU-6050 IMU", role: "ตรวจจับแรงสั่น/ขยับตัว (AD0→3.3V)", bus: "I²C 0x69 · GPIO2/1", ...mapHw("mpu6050") },
+      { id: "max30102", name: "MAX30102 (HW-058)", role: "เซนเซอร์ชีพจร/แสงอินฟราเรด (Optical)", bus: "I²C 0x57 · GPIO2/1", ...mapHw("max30102") },
+      { id: "bh1750", name: "BH1750", role: "วัดความสว่างในห้อง (ADDR→GND)", bus: "I²C 0x23 · GPIO2/1", ...mapHw("bh1750") },
+      { id: "ds3231", name: "DS3231 RTC", role: "นาฬิกาเวลาจริง (เก็บเวลาแม้ไฟดับ)", bus: "I²C 0x68 · GPIO2/1", ...mapHw("ds3231") },
+      { id: "at24c32", name: "AT24C32 EEPROM", role: "หน่วยความจำบนโมดูล RTC (ลัด A0→0x56)", bus: "I²C 0x56 · GPIO2/1", ...mapHw("at24c32") },
+      { id: "ens160", name: "ENS160", role: "วัดคุณภาพอากาศ eCO₂ / TVOC (เสริม)", bus: "I²C 0x53 · GPIO2/1", ...mapHw("ens160") },
+      { id: "aht21", name: "AHT21", role: "วัดอุณหภูมิ/ความชื้น (เสริม)", bus: "I²C 0x38 · GPIO2/1", ...mapHw("aht21") },
+      { id: "pca9685", name: "PCA9685", role: "บอร์ดขับ PWM 50 Hz สำหรับเซอร์โว", bus: "I²C 0x40 · GPIO2/1", ...mapHw("pca9685") },
+      { id: "sg90", name: "SG90 Flag Servo", role: "แอคชูเอเตอร์ยกธงแจ้งเตือน (0°–70°)", bus: "PCA9685 CH0 / GPIO14", ...mapHw("sg90") },
+      { id: "ky004", name: "KY-004 ปุ่ม Mute", role: "ปุ่มปิดไมโครโฟนแบบ Interrupt (E2 / M7)", bus: "GPIO10 · FALLING ISR", ...mapHw("ky004") },
+      { id: "ky016", name: "KY-016 RGB LED", role: "ไฟแสดงสถานะระบบ (เขียว/ส้ม/เหลือง/แดง)", bus: "GPIO11/12/13 PWM", ...mapHw("ky016") },
+    ]
+
+    const raw_node_logs: RawNodeLog[] = this.all(
+      `SELECT received_ts AS ts, node_id, boot_id, seq, label, rms_dbfs,
+              p_ambient, p_snore, p_talking_alarm, ax, ay, az,
+              motion_count, motion_rms_g, presence, muted, replayed
+         FROM node_telemetry
+        ORDER BY received_ts DESC
+        LIMIT 60`
+    ).map((r) => ({
+      ts: Number(r.ts),
+      node_id: String(r.node_id),
+      boot_id: String(r.boot_id),
+      seq: Number(r.seq),
+      label: (r.label as SoundClass) ?? null,
+      rms_dbfs: r1(r.rms_dbfs, 1),
+      p_ambient: r1(r.p_ambient, 3),
+      p_snore: r1(r.p_snore, 3),
+      p_talking_alarm: r1(r.p_talking_alarm, 3),
+      ax: r1(r.ax, 3),
+      ay: r1(r.ay, 3),
+      az: r1(r.az, 3),
+      motion_count: num(r.motion_count),
+      motion_rms_g: r1(r.motion_rms_g, 3),
+      presence: Number(r.presence ?? 0),
+      muted: Number(r.muted ?? 0),
+      replayed: Number(r.replayed ?? 0),
+    }))
+
+    const raw_env_logs: EnvPoint[] = this.all(
+      `SELECT ts, temp_c, rh_pct, pressure_hpa, lux, COALESCE(eco2_ppm, co2_ppm) AS co2_ppm, tvoc_ppb
+         FROM gateway_env
+        ORDER BY ts DESC
+        LIMIT 60`
+    ).map((r) => ({
+      t: Number(r.ts),
+      temp_c: r1(r.temp_c, 2),
+      rh_pct: r1(r.rh_pct, 1),
+      pressure_hpa: r1(r.pressure_hpa, 1),
+      lux: r1(r.lux, 1),
+      co2_ppm: r.co2_ppm != null ? Math.round(Number(r.co2_ppm)) : null,
+      tvoc_ppb: r.tvoc_ppb != null ? Math.round(Number(r.tvoc_ppb)) : null,
+    }))
+
+    return {
+      now: new Date(now).toISOString(),
+      nodes,
+      delivery,
+      system: this.system(now, nodes),
+      hardware,
+      raw_node_logs,
+      raw_env_logs,
+    }
   }
 }

@@ -1,0 +1,33 @@
+{
+  "model_version": "sg-mlp24-esc50-v1",
+  "train_real_windows": 333,
+  "train_synthetic_windows": 333,
+  "val_real_windows": 116,
+  "test_real_windows": 114,
+  "val_macro_f1": 0.7757,
+  "test_acc": 0.7193,
+  "test_macro_f1": 0.7194,
+  "classes": [
+    "ambient",
+    "snore",
+    "talking_alarm"
+  ],
+  "confusion_matrix": [
+    [
+      25,
+      8,
+      7
+    ],
+    [
+      4,
+      30,
+      1
+    ],
+    [
+      8,
+      4,
+      27
+    ]
+  ],
+  "classification_report": "               precision    recall  f1-score   support\n\n      ambient      0.676     0.625     0.649        40\n        snore      0.714     0.857     0.779        35\ntalking_alarm      0.771     0.692     0.730        39\n\n     accuracy                          0.719       114\n    macro avg      0.720     0.725     0.719       114\n weighted avg      0.720     0.719     0.717       114\n"
+}

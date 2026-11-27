@@ -1,0 +1,19 @@
+SleepGuardian On-Device Audio MLP Benchmark (100% Real ESC-50 Fold 5)
+Train split: 333 real (50%) + 333 synthetic (50%) = 666 windows
+Val split (100% real Fold 4): 116 windows | Macro-F1=0.776
+Test split (100% real Fold 5): 114 windows | Acc=71.9% | Macro-F1=0.719
+
+               precision    recall  f1-score   support
+
+      ambient      0.676     0.625     0.649        40
+        snore      0.714     0.857     0.779        35
+talking_alarm      0.771     0.692     0.730        39
+
+     accuracy                          0.719       114
+    macro avg      0.720     0.725     0.719       114
+ weighted avg      0.720     0.719     0.717       114
+
+Confusion Matrix:
+[[25  8  7]
+ [ 4 30  1]
+ [ 8  4 27]]

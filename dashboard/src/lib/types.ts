@@ -42,8 +42,10 @@ export interface NodeLive {
     motion_count_1m: number
     rms_g: number
   } | null
-  /** Records waiting in the node RAM ring buffer (store-and-forward, max 120). */
+  /** Records waiting in the node RAM ring buffer (store-and-forward, max 600). */
   backlog: number
+  /** mmWave 24 GHz presence (true = person present in room/bed). */
+  presence?: boolean
   /** % of expected seq numbers received since boot (gateway-computed) */
   delivery_pct?: number | null
 }
@@ -55,6 +57,8 @@ export interface GatewayEnv {
   pressure_hpa: number | null
   lux: number | null
   co2_ppm: number | null
+  tvoc_ppb?: number | null
+  aqi?: number | null
 }
 
 export type FlagState = "down" | "raised"
@@ -123,6 +127,7 @@ export interface EnvPoint {
   pressure_hpa: number | null
   lux: number | null
   co2_ppm: number | null
+  tvoc_ppb?: number | null
 }
 
 export interface NodePoint {
@@ -187,11 +192,43 @@ export interface DeliveryStats {
   packets_per_min: number[] // last 30 minutes
 }
 
+export interface HardwareComponent {
+  id: string
+  name: string
+  role: string
+  bus: string
+  status: "working" | "unavailable" | "muted" | "ready" | "offline"
+  detail: string
+}
+
+export interface RawNodeLog {
+  ts: number
+  node_id: string
+  boot_id: string
+  seq: number
+  label: SoundClass | null
+  rms_dbfs: number | null
+  p_ambient: number | null
+  p_snore: number | null
+  p_talking_alarm: number | null
+  ax: number | null
+  ay: number | null
+  az: number | null
+  motion_count: number | null
+  motion_rms_g: number | null
+  presence: number
+  muted: number
+  replayed: number
+}
+
 export interface DevicesReport {
   now: string
   nodes: NodeLive[]
   delivery: DeliveryStats[]
   system: SystemStatus
+  hardware?: HardwareComponent[]
+  raw_node_logs?: RawNodeLog[]
+  raw_env_logs?: EnvPoint[]
 }
 
 export type Scenario =

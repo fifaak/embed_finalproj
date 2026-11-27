@@ -1,0 +1,9 @@
+# E5 MQTT Topic ACL (enable together with password_file in mosquitto.conf)
+user node-01
+topic write sg/v1/node/node-01/telemetry
+topic write sg/v1/node/node-01/status
+topic read  sg/v1/node/node-01/ack
+topic read  sg/v1/node/node-01/cmd
+
+user gateway
+topic readwrite sg/v1/#

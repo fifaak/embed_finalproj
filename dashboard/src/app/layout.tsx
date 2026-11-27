@@ -13,23 +13,25 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const thai = IBM_Plex_Sans_Thai({ variable: "--font-thai", subsets: ["thai"], weight: ["400", "500", "600"] })
 
 export const metadata: Metadata = {
-  title: "SleepGuardian · Room monitor",
-  description: "Local dashboard for the SleepGuardian dorm room monitor (ESP32-S3 nodes → Raspberry Pi 5 gateway).",
+  title: "SleepGuardian · ระบบเฝ้าระวังสภาพห้องนอน",
+  description: "แดชบอร์ดเครือข่ายภายในสำหรับ SleepGuardian (ESP32-S3 → Docker MQTT Gateway)",
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${thai.variable} antialiased`}>
+    <html lang="th" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${thai.variable} antialiased`}>
       <body>
         <ThemeProvider>
           <TooltipProvider delayDuration={150}>
             <SidebarProvider
-              style={{ "--sidebar-width": "calc(var(--spacing) * 64)", "--header-height": "calc(var(--spacing) * 14)" } as React.CSSProperties}
+              style={{ "--sidebar-width": "calc(var(--spacing) * 60)", "--header-height": "calc(var(--spacing) * 14)" } as React.CSSProperties}
             >
               <AppSidebar />
               <SidebarInset>
                 <SiteHeader />
-                <main className="@container/main flex flex-1 flex-col gap-4 px-4 py-4 md:gap-6 lg:px-6">{children}</main>
+                <main className="@container/main flex flex-1 flex-col gap-4 px-4 py-4 md:gap-5 lg:px-6">
+                  {children}
+                </main>
               </SidebarInset>
             </SidebarProvider>
             <Toaster position="bottom-right" />

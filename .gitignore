@@ -7,3 +7,11 @@ node_modules/
 *.db-shm
 __pycache__/
 .DS_Store
+
+ml/data/
+
+# Firmware & local runtime
+.pio/
+firmware/include/secrets.h
+data/
+!.env.example

@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Activity, BellRing, Cpu, LayoutDashboard, MoonStar, Thermometer, ShieldCheck } from "lucide-react"
+import { Activity, Cpu, LayoutDashboard, MoonStar, ShieldCheck } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -17,11 +17,8 @@ import {
 import { useLive } from "@/lib/api"
 
 const NAV = [
-  { href: "/", label: "Overview", icon: LayoutDashboard },
-  { href: "/night", label: "Night timeline", icon: MoonStar },
-  { href: "/environment", label: "Environment", icon: Thermometer },
-  { href: "/events", label: "Alerts & events", icon: BellRing, badge: true },
-  { href: "/devices", label: "Devices & delivery", icon: Cpu },
+  { href: "/", label: "ภาพรวมสด", icon: LayoutDashboard, badge: true },
+  { href: "/devices", label: "ตรวจเช็กฮาร์ดแวร์ & E4", icon: Cpu },
 ]
 
 export function AppSidebar() {
@@ -39,7 +36,7 @@ export function AppSidebar() {
                 </div>
                 <div className="grid flex-1 text-left leading-tight">
                   <span className="truncate font-semibold">SleepGuardian</span>
-                  <span className="truncate text-xs text-muted-foreground">Team G31 · Pi 5 gateway</span>
+                  <span className="truncate text-xs text-muted-foreground">กลุ่ม G31 · ESP32-S3 + Docker</span>
                 </div>
               </Link>
             </SidebarMenuButton>
@@ -48,7 +45,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Monitor</SidebarGroupLabel>
+          <SidebarGroupLabel>เมนูหลัก</SidebarGroupLabel>
           <SidebarMenu>
             {NAV.map((n) => (
               <SidebarMenuItem key={n.href}>
@@ -70,11 +67,11 @@ export function AppSidebar() {
         <div className="flex items-start gap-2 rounded-lg border bg-card/50 p-3 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-good" />
           <p>
-            Raw audio never leaves the node. Only class labels, confidence and RMS level are stored. Not a medical device.
+            เสียงดิบถูกประมวลผลและลบทิ้งบน ESP32-S3 ทันที ไม่ส่งออกนอกบอร์ด ไม่ใช่อุปกรณ์ทางการแพทย์ (M7)
           </p>
         </div>
         <div className="flex items-center gap-2 px-2 pb-1 text-[11px] text-muted-foreground group-data-[collapsible=icon]:hidden">
-          <Activity className="size-3" /> LAN only · source: {data?.system.data_source ?? "…"}
+          <Activity className="size-3" /> LAN · SQLite WAL (Real)
         </div>
       </SidebarFooter>
     </Sidebar>

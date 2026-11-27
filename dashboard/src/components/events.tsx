@@ -22,7 +22,7 @@ export function AckButton({ ev, size = "sm" }: { ev: SgEvent; size?: "sm" | "xs"
   if (ev.acked_at)
     return (
       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-        <Check className="size-3.5 text-good" /> Acked {ago(ev.acked_at)}
+        <Check className="size-3.5 text-good" /> รับทราบแล้ว {ago(ev.acked_at)}
       </span>
     )
   return (
@@ -35,15 +35,15 @@ export function AckButton({ ev, size = "sm" }: { ev: SgEvent; size?: "sm" | "xs"
         setBusy(true)
         try {
           await ackEvent(ev.id)
-          toast.success("Alert acknowledged", { description: ev.servo === "raised" ? "Flag servo returns to down position" : undefined })
+          toast.success("รับทราบการแจ้งเตือนแล้ว", { description: ev.servo === "raised" ? "สั่งลดธง SG90 ลงสู่ตำแหน่งปกติแล้ว" : undefined })
         } catch {
-          toast.error("Could not acknowledge")
+          toast.error("ไม่สามารถบันทึกรับทราบได้")
         } finally {
           setBusy(false)
         }
       }}
     >
-      <Check className="size-3.5" /> Acknowledge
+      <Check className="size-3.5" /> รับทราบ
     </Button>
   )
 }
@@ -66,7 +66,7 @@ export function EventFeed({ events, limit = 8, compact = false }: { events: SgEv
     return (
       <div className="flex flex-col items-center gap-2 py-10 text-center text-sm text-muted-foreground">
         <Info className="size-5" />
-        No events yet. Sound alerts appear here after p(talking_alarm) ≥ 0.80 for two windows.
+        ยังไม่มีเหตุการณ์ แจ้งเตือนจะปรากฏเมื่อตรวจพบเสียงพูด/ปลุก (p ≥ 0.80) ต่อเนื่องตามเกณฑ์
       </div>
     )
   return (
@@ -88,11 +88,11 @@ export function EventFeed({ events, limit = 8, compact = false }: { events: SgEv
               {!compact && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{ev.detail}</p>}
               <div className={cn("mt-1 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground", compact && "mt-0.5")}>
                 <span className="tabular">{compact ? fmtTimeSec(ev.ts) : fmtDateTime(ev.ts)}</span>
-                {compact && ev.telegram === "sent" && <span className="flex items-center gap-1"><Send className="size-3" /> Telegram</span>}
+                {compact && ev.telegram === "sent" && <span className="flex items-center gap-1"><Send className="size-3" /> Discord</span>}
                 {!compact && ev.telegram !== "not_applicable" && (
                   <span className="flex items-center gap-1"><Send className="size-3" /> {TELEGRAM_LABEL[ev.telegram]}</span>
                 )}
-                {!compact && ev.servo === "raised" && <span className="flex items-center gap-1"><Flag className="size-3" /> Flag raised</span>}
+                {!compact && ev.servo === "raised" && <span className="flex items-center gap-1"><Flag className="size-3" /> ยกธงแล้ว</span>}
               </div>
             </div>
             {!compact && <div className="shrink-0"><AckButton ev={ev} size="xs" /></div>}
