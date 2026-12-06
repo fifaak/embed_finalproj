@@ -125,14 +125,20 @@ def plot_latency():
         ax.scatter([r["mean"]], [y], color="#0f172a", edgecolor="#ffffff", marker="D", s=34, zorder=5)
 
         if r["note_side"] == "right":
-            ax.text(max(r["max"], bar_left + bar_w) + 22, y, r["note"], va="center", ha="left",
-                    fontsize=8.2, fontweight="bold", color=r["color"])
+            tx = max(r["max"], bar_left + bar_w) + 22
+            if tx < 72:
+                tx = 72
+            ax.text(tx, y, r["note"], va="center", ha="left",
+                    fontsize=8.2, fontweight="bold", color=r["color"],
+                    bbox=dict(facecolor="#ffffff", edgecolor="none", pad=0.8, alpha=0.92), zorder=6)
         elif r["note_side"] == "above":
             ax.text(r["p50"] + 65, y + 0.27, r["note"], va="bottom", ha="left",
-                    fontsize=8.2, fontweight="bold", color=r["color"])
+                    fontsize=8.2, fontweight="bold", color=r["color"],
+                    bbox=dict(facecolor="#ffffff", edgecolor="none", pad=0.6, alpha=0.92), zorder=6)
         else:
             ax.text(r["min"] - 24, y, r["note"], va="center", ha="right",
-                    fontsize=8.2, fontweight="bold", color=r["color"])
+                    fontsize=8.2, fontweight="bold", color=r["color"],
+                    bbox=dict(facecolor="#ffffff", edgecolor="none", pad=0.6, alpha=0.92), zorder=6)
 
     ax.set_yticks(y_pos)
     ax.set_yticklabels([r["label"] for r in rows], fontsize=8.4, fontweight="bold")
@@ -204,7 +210,7 @@ def plot_reliability_and_resources():
             counterclock=False,
             wedgeprops=dict(width=0.28, edgecolor="#ffffff", linewidth=1.2),
         )
-        ax_d.text(0, 0, center_txt, ha="center", va="center", fontsize=7.5, fontweight="bold", color=col)
+        ax_d.text(0, 0, center_txt, ha="center", va="center", fontsize=8.0, fontweight="bold", color=col)
         ax_d.set_xlabel(title, fontsize=8.3, fontweight="bold", color="#52525b", labelpad=2)
         ax_d.set_aspect("equal")
 
@@ -215,7 +221,7 @@ def plot_reliability_and_resources():
 # 3. Cost Comparison Bar Chart vs 4 Commercial Products
 # ---------------------------------------------------------------------------
 def plot_cost_comparison():
-    fig, ax = plt.subplots(figsize=(11.6, 1.95))
+    fig, ax = plt.subplots(figsize=(12.2, 2.05))
     items = [
         ("SleepGuardian G31 (ของเรา)", 2400, "#2563eb", "~฿2,400 — ครบทั้ง eCO2/TVOC + On-MCU Audio AI + ธง SG90 ออฟไลน์ + Privacy"),
         ("Qingping Air Monitor Lite", 2600, "#d4d4d8", "~฿2,600 (วัดเฉพาะ CO2/PM2.5/T/RH · ไม่มี Audio AI / แอคชูเอเตอร์)"),
@@ -229,13 +235,13 @@ def plot_cost_comparison():
     for yi, (name, price, col, desc) in zip(y, items):
         is_ours = "SleepGuardian" in name
         ax.text(price + 90, yi, desc, va="center", ha="left",
-                fontsize=8.4, fontweight="bold" if is_ours else "normal",
+                fontsize=8.5, fontweight="bold" if is_ours else "normal",
                 color="#2563eb" if is_ours else "#52525b")
 
     ax.set_yticks(y)
     ax.set_yticklabels([x[0] for x in items], fontsize=8.8, fontweight="bold")
     ax.get_yticklabels()[-1].set_color("#2563eb")
-    ax.set_xlim(0, 10800)
+    ax.set_xlim(0, 9600)
     ax.set_xticks([0, 2000, 4000, 6000])
     ax.set_xticklabels(["฿0", "฿2,000", "฿4,000", "฿6,000"], fontsize=8.3)
     ax.set_title("เปรียบเทียบต้นทุนโดยประมาณ (บาท) และความสามารถหลักเทียบผลิตภัณฑ์เชิงพาณิชย์", fontsize=10.2, fontweight="bold", loc="left", pad=6, color="#18181b")
@@ -287,8 +293,9 @@ def plot_ai_performance():
     for bars in (b1, b2, b3):
         for bar in bars:
             h = bar.get_height()
-            ax2.text(bar.get_x() + bar.get_width()/2, h + 1.8, f"{h:.0f}%",
-                     ha="center", va="bottom", fontsize=7.4, fontweight="bold", color="#27272a")
+            ax2.text(bar.get_x() + bar.get_width()/2, h + 2.2, f"{h:.0f}%",
+                     ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#27272a",
+                     bbox=dict(facecolor="#ffffff", edgecolor="none", pad=0.5, alpha=0.92), zorder=6)
 
     ax2.axhline(ml["test_macro_f1"] * 100, color="#2563eb", linestyle="--", linewidth=1.2, zorder=2,
                 label=f"Macro-F1 = {ml['test_macro_f1']*100:.1f}%")

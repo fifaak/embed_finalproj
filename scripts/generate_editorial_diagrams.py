@@ -217,20 +217,20 @@ def build_arch_editorial():
         )
 
     # Nodes (x, y) — generous spacing, zero boxes
-    parts.append(node_el("mic", 95, 95, "INMP441 I²S", "16 kHz · 0 B Raw"))
-    parts.append(node_el("brain", 275, 95, "On-MCU TinyML", "20→24→3 · 2.3 KB"))
-    parts.append(node_el("activity", 275, 245, "I²C Sensors", "MPU · MAX · RTC"))
+    parts.append(node_el("mic", 95, 95, "INMP441 I²S", "16 kHz · 0 B Raw", scale=1.52))
+    parts.append(node_el("brain", 275, 95, "On-MCU TinyML", "20→24→3 · 2.3 KB", scale=1.52))
+    parts.append(node_el("activity", 275, 245, "I²C Sensors", "MPU · MAX · RTC", scale=1.52))
 
-    parts.append(node_el("wifi", 455, 170, "Local MQTT :1883", "QoS 1 · p50 3.45 ms"))
+    parts.append(node_el("wifi", 455, 170, "Local MQTT :1883", "QoS 1 · p50 3.45 ms", scale=1.52))
 
-    parts.append(node_el("gitbranch", 670, 145, "GW Fusion & Policy", "20/30s · Dedup · PSRAM"))
-    parts.append(node_el("wind", 670, 275, "AHT21 + ENS160", "eCO₂ · TVOC · T/RH"))
+    parts.append(node_el("gitbranch", 670, 145, "GW Fusion & Policy", "20/30s · Dedup · PSRAM", scale=1.52))
+    parts.append(node_el("wind", 670, 275, "AHT21 + ENS160", "eCO₂ · TVOC · T/RH", scale=1.52))
 
-    parts.append(node_el("flag", 885, 80, "SG90 + Buzzer", "0°↔70° · 600ms cut"))
-    parts.append(node_el("layout", 885, 195, "Web SPA & 3D", ":80 gzip · :3000"))
-    parts.append(node_el("cloud", 885, 300, "Cloud & Alert", "ThingSpeak TLS · Discord"))
+    parts.append(node_el("flag", 885, 80, "SG90 + Buzzer", "0°↔70° · 600ms cut", scale=1.52))
+    parts.append(node_el("layout", 885, 195, "Web SPA & 3D", ":80 gzip · :3000", scale=1.52))
+    parts.append(node_el("cloud", 885, 300, "Cloud & Alert", "ThingSpeak TLS · Discord", scale=1.52))
 
-    parts.append(node_el("shield", 1045, 170, "Closed-Loop", "100% Offline Ready"))
+    parts.append(node_el("shield", 1045, 170, "Closed-Loop", "100% Offline Ready", scale=1.52))
 
     # Curved connectors
     parts.append(curve_arrow(140, 74, 225, 74))
@@ -304,20 +304,20 @@ def build_embedded_editorial():
         )
 
         # 3-icon horizontal mini-flow
-        xs = [x0 + 42, x0 + 162, x0 + 282]
-        fy = y0 + 96
+        xs = [x0 + 44, x0 + 162, x0 + 280]
+        fy = y0 + 100
         for i, (ico, lbl) in enumerate(steps):
-            parts.append(icon_el(ico, xs[i], fy - 12, scale=1.22, color=ACCENT, sw=1.75))
+            parts.append(icon_el(ico, xs[i], fy - 12, scale=1.34, color=ACCENT, sw=1.75))
             parts.append(
-                f'<text x="{xs[i]}" y="{fy + 22}" text-anchor="middle" font-family="{FONT}" '
-                f'font-size="11.5" font-weight="600" fill="{INK}">{esc(lbl)}</text>'
+                f'<text x="{xs[i]}" y="{fy + 26}" text-anchor="middle" font-family="{FONT}" '
+                f'font-size="11.8" font-weight="600" fill="{INK}">{esc(lbl)}</text>'
             )
             if i < 2:
-                parts.append(curve_arrow(xs[i] + 28, fy - 12, xs[i + 1] - 28, fy - 12))
+                parts.append(curve_arrow(xs[i] + 30, fy - 12, xs[i + 1] - 30, fy - 12))
 
         # Bottom crisp metric line
         parts.append(
-            f'<text x="{x0}" y="{y0 + 158}" font-family="{FONT}" font-size="11.5" '
+            f'<text x="{x0}" y="{y0 + 166}" font-family="{FONT}" font-size="11.8" '
             f'font-weight="500" fill="{MUTED}">{esc(metric)}</text>'
         )
 
@@ -387,8 +387,42 @@ def build_ml_logic_editorial():
     render_png(out)
 
 
+# ---------------------------------------------------------------------------
+# 4. Slide 2: Problem -> Edge Solution Visual (Replaces repetitive 3D photo)
+# ---------------------------------------------------------------------------
+def build_problem_editorial():
+    w, h = 500, 320
+    parts = []
+    parts.append(
+        f'<text x="12" y="18" font-family="{FONT}" font-size="10.5" font-weight="700" '
+        f'letter-spacing="0.8" fill="{ACCENT}">HOW SLEEPGUARDIAN SOLVES IT</text>'
+    )
+    # Left inputs (2 invisible sleep killers)
+    parts.append(node_el("mic", 78, 92, "เสียงรบกวน", "กรน · คุย · นาฬิกา", scale=1.35, title_size=12.8, sub_size=10.8, color="#dc2626"))
+    parts.append(node_el("wind", 78, 240, "อากาศอับในห้อง", "eCO₂ >1,000 ppm", scale=1.35, title_size=12.8, sub_size=10.8, color="#dc2626"))
+
+    # Center: Edge MCU Fusion
+    parts.append(node_el("cpu", 252, 166, "Dual ESP32-S3", "TinyML · 0 B Raw", scale=1.48, title_size=13.2, sub_size=11.0))
+
+    # Right outputs (Closed-loop responses)
+    parts.append(node_el("flag", 422, 92, "เตือนกายภาพ", "ธง SG90 + Buzzer", scale=1.35, title_size=12.8, sub_size=10.8))
+    parts.append(node_el("layout", 422, 240, "3D & Discord", "ดูสด :80/:3000", scale=1.35, title_size=12.8, sub_size=10.8))
+
+    # Curved connectors
+    parts.append(curve_arrow(124, 78, 204, 138))
+    parts.append(curve_arrow(124, 224, 204, 158))
+    parts.append(curve_arrow(300, 138, 376, 78))
+    parts.append(curve_arrow(300, 158, 376, 224))
+
+    svg = svg_wrap(w, h, "\n  ".join(parts))
+    out = os.path.join(OUT_DIR, "diagram_problem_editorial.svg")
+    open(out, "w", encoding="utf-8").write(svg)
+    render_png(out)
+
+
 if __name__ == "__main__":
     build_arch_editorial()
     build_embedded_editorial()
     build_ml_logic_editorial()
-    print("All 3 editorial SVG/PNG diagrams generated!")
+    build_problem_editorial()
+    print("All 4 editorial SVG/PNG diagrams generated!")
