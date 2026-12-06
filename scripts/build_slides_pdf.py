@@ -137,6 +137,26 @@ SLIDES_HTML = """<!doctype html>
     font-size: 10.5pt;
   }
   .slide.dark code { background: #334155; color: #e2e8f0; }
+  .photo-tile {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .photo-tile img {
+    width: 100%;
+    height: 3.45in;
+    object-fit: cover;
+    display: block;
+  }
+  .photo-tile .cap {
+    padding: 0.1in 0.12in;
+    font-size: 10.5pt;
+    color: #1e293b;
+    line-height: 1.35;
+  }
   .footer {
     display: flex;
     justify-content: space-between;
@@ -178,7 +198,7 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>GitHub: https://github.com/fifaak/embed_finalproj</span>
-    <span>Slide 1 / 12 · 0:00</span>
+    <span>Slide 1 / 13 · 0:00</span>
   </div>
 </section>
 
@@ -211,7 +231,7 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 2 / 12</span>
+    <span>Slide 2 / 13</span>
   </div>
 </section>
 
@@ -289,7 +309,7 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 3 / 12</span>
+    <span>Slide 3 / 13</span>
   </div>
 </section>
 
@@ -315,7 +335,7 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 4 / 12</span>
+    <span>Slide 4 / 13</span>
   </div>
 </section>
 
@@ -361,7 +381,7 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 5 / 12</span>
+    <span>Slide 5 / 13</span>
   </div>
 </section>
 
@@ -393,7 +413,7 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 6 / 12</span>
+    <span>Slide 6 / 13</span>
   </div>
 </section>
 
@@ -434,7 +454,7 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 7 / 12</span>
+    <span>Slide 7 / 13</span>
   </div>
 </section>
 
@@ -473,7 +493,7 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 8 / 12</span>
+    <span>Slide 8 / 13</span>
   </div>
 </section>
 
@@ -508,7 +528,7 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 9 / 12</span>
+    <span>Slide 9 / 13</span>
   </div>
 </section>
 
@@ -546,7 +566,7 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 10 / 12</span>
+    <span>Slide 10 / 13</span>
   </div>
 </section>
 
@@ -577,11 +597,44 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>SleepGuardian G31 · Source: docs/metrics/benchmark_results.json</span>
-    <span>Slide 11 / 12</span>
+    <span>Slide 11 / 13</span>
   </div>
 </section>
 
-<!-- SLIDE 12: LESSONS LEARNED & CONCLUSION -->
+<!-- SLIDE 12: TEAMWORK & BUILD GALLERY -->
+<section class="slide">
+  <div class="top-bar">
+    <span class="pill green">TEAM G31 IN ACTION · HARDWARE &amp; COLLABORATION</span>
+    <span class="speaker">Team G31 (putterlovemom2)</span>
+  </div>
+  <h2>เบื้องหลังการทำงานจริง: ประกอบวงจร ทดสอบบอร์ดคู่ และกล่อง 3D</h2>
+  <div class="content">
+    <div class="grid-4">
+      <div class="photo-tile">
+        <img src="assets/team_pm_planning.jpg" alt="Project Management"/>
+        <div class="cap"><strong>Planning &amp; Tracking</strong><br/>วางแผน timeline และจัดลำดับงาน</div>
+      </div>
+      <div class="photo-tile">
+        <img src="assets/team_hardware_wiring.jpg" alt="Hardware Wiring"/>
+        <div class="cap"><strong>Sensor Node Assembly</strong><br/>ต่อวงจร ESP32-S3 และเซ็นเซอร์ I²C/I²S</div>
+      </div>
+      <div class="photo-tile">
+        <img src="assets/team_firmware_session.jpg" alt="Firmware &amp; ML"/>
+        <div class="cap"><strong>Firmware &amp; ML Session</strong><br/>พัฒนาโค้ด โมเดล AI และเตรียม SG90</div>
+      </div>
+      <div class="photo-tile">
+        <img src="assets/team_bench_integration.jpg" alt="Live Integration"/>
+        <div class="cap"><strong>Dual-Board Bench Test</strong><br/>ทดสอบบอร์ดคู่ มัลติมิเตอร์ และกล่อง 3D</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
+    <span>Slide 12 / 13</span>
+  </div>
+</section>
+
+<!-- SLIDE 13: LESSONS LEARNED & CONCLUSION -->
 <section class="slide dark">
   <div class="top-bar">
     <span class="pill">DISCUSSION, LESSONS LEARNED &amp; CONCLUSION</span>
@@ -611,7 +664,7 @@ SLIDES_HTML = """<!doctype html>
   </div>
   <div class="footer">
     <span>Team G31 (putterlovemom2) · Chulalongkorn University CEDT 2026</span>
-    <span>Slide 12 / 12</span>
+    <span>Slide 13 / 13</span>
   </div>
 </section>
 

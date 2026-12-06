@@ -133,7 +133,29 @@ def main():
         check=True,
     )
     body_html = proc.stdout.decode("utf-8")
+    TEAM_GALLERY = """
+<div class="photo-grid">
+  <div class="photo-card">
+    <img src="assets/team_pm_planning.jpg" alt="Project Planning"/>
+    <div class="photo-cap"><strong>PM &amp; Milestone Tracking</strong><br/>Task prioritization &amp; test plan</div>
+  </div>
+  <div class="photo-card">
+    <img src="assets/team_hardware_wiring.jpg" alt="Hardware Wiring"/>
+    <div class="photo-cap"><strong>Sensor Node Wiring</strong><br/>ESP32-S3 I²C/I²S breadboard build</div>
+  </div>
+  <div class="photo-card">
+    <img src="assets/team_firmware_session.jpg" alt="Firmware &amp; ML Session"/>
+    <div class="photo-cap"><strong>Firmware &amp; ML Integration</strong><br/>Code debugging &amp; SG90 bench prep</div>
+  </div>
+  <div class="photo-card">
+    <img src="assets/team_bench_integration.jpg" alt="Dual ESP32-S3 Bench Test"/>
+    <div class="photo-cap"><strong>Live Dual-Board Bench Test</strong><br/>3D enclosure, multimeter &amp; verify</div>
+  </div>
+</div>
+<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">Figure 2: Team G31 collaborative workflow across project planning, circuit wiring, firmware/ML integration, and dual ESP32-S3 bench verification.</div>
+"""
     body_html = body_html.replace("<!--ARCH_SVG_PLACEHOLDER-->", ARCH_SVG)
+    body_html = body_html.replace('<h3 id="62-ai-tool-declaration-brief-section-46">', TEAM_GALLERY + '\n<h3 id="62-ai-tool-declaration-brief-section-46">')
     # Clean inline LaTeX ($n$) that pandoc wraps as \(n\)
     body_html = body_html.replace(r"\(n\)", "<em>n</em>")
 
@@ -315,6 +337,32 @@ def main():
     color: #475569;
     margin-top: 5px;
     font-style: italic;
+  }}
+  .photo-grid {{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 8px 0 10px 0;
+    break-inside: avoid;
+  }}
+  .photo-card {{
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #fff;
+  }}
+  .photo-card img {{
+    width: 100%;
+    height: 118px;
+    object-fit: cover;
+    display: block;
+  }}
+  .photo-cap {{
+    font-size: 7.4pt;
+    color: #475569;
+    padding: 4px 5px;
+    text-align: center;
+    line-height: 1.25;
   }}
   hr {{
     border: none;
