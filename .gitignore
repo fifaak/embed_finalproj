@@ -13,5 +13,6 @@ ml/data/
 # Firmware & local runtime
 .pio/
 firmware/include/secrets.h
+*.PRIVATE.md
 /data/
 !.env.example
