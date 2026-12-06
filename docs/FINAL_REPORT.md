@@ -2,7 +2,11 @@
 
 **Course:** 2110366 / CEDT Embedded Systems Final Project 2026 — Smart Devices  
 **Institution:** Department of Computer Engineering, Faculty of Engineering, Chulalongkorn University  
-**Team:** G31 (`putterlovemom2`) — Pogus, Atom, Ger, Fifa  
+**Team:** G31 (`putterlovemom2`)
+- **6833211521** — นายภัทรดนัย อัคราช (Pattaradanai Akkharat)
+- **6833028021** — นายจิรณินท์ พิริยะวัฒน์
+- **6833072621** — นายณภัทร ศรวิชัย
+- **6833249421** — นายศรวัสย์ ศรีสาคร (Sorawat Srisakorn)  
 **Repository:** https://github.com/fifaak/embed_finalproj  
 **Date:** December 2026  
 
@@ -166,12 +170,12 @@ Building a Dual ESP32-S3 system surfaced several instructive low-level hardware 
 
 ### 6.1 Member Roles and Contributions
 
-| Member | Role | Core Responsibilities |
-| :--- | :--- | :--- |
-| **Pogus** | System Architect & Integration | Dual ESP32-S3 architecture, MQTT/HTTP JSON contract, Node–Gateway–Cloud integration, ThingSpeak TLS & Discord setup |
-| **Atom** | Embedded Developer (Node & Gateway) | ESP32-S3 FreeRTOS firmware (`main.cpp`, `gateway_main.cpp`), `KY-004` ISR (E2), register-level I²C drivers (E8), on-MCU MLP AI (`sg-mlp24-esc50-v1`, E7), E4 PSRAM ring & dedup |
-| **Ger** | UI/UX & Dashboard Developer | Embedded SPA (`gateway_web.h`), interactive 3D room & hardware explorer (`sleepguardian-3d.html`), Next.js 16 + Three.js Thai dashboard (`dashboard/`) |
-| **Fifa** | Project Manager & Test Lead | Project timeline, user scope & privacy design, live hardware wiring & debugging, quantitative benchmark suite (`scripts/run_benchmark.py`), rubric verification & final report |
+| Student ID | Name | Role | Core Responsibilities & Contributions |
+| :--- | :--- | :--- | :--- |
+| **6833211521** | **นายภัทรดนัย อัคราช** | Project Manager & Test Lead | รวบรวมความต้องการของ stakeholder, จัดลำดับความสำคัญ (priority), บริหาร timeline และทรัพยากรภายใต้ข้อจำกัดให้โปรเจกต์สำเร็จครบทุกเกณฑ์ (M1–M8, E1–E8), วางแผนการทดสอบและเก็บผล quantitative metrics (`scripts/run_benchmark.py`) รวมถึงจัดทำรายงานสรุป |
+| **6833028021** | **นายจิรณินท์ พิริยะวัฒน์** | Embedded Hardware Assembly & Wiring | ต่อวงจรและประกอบบอร์ดฮาร์ดแวร์จริงทั้งฝั่ง Sensor Node (ESP32-S3 #1) และ Gateway (ESP32-S3 #2), เชื่อมต่อเซ็นเซอร์ I²C/I²S/UART และแอคชูเอเตอร์ SG90/Buzzer/RGB LED รวมถึงตรวจเช็กหน้างานให้ระบบทำงานได้จริง |
+| **6833072621** | **นายณภัทร ศรวิชัย** | System Architect, Circuit Blueprint & On-Device ML | รับผิดชอบการเชื่อมต่อวงจรไฟฟ้า วางแผน Blueprint และออกแบบสถาปัตยกรรม/แนวทางการดำเนินงานของระบบ (Node–Gateway–Cloud) รวมถึงพัฒนาโมเดล Machine Learning (`sg-mlp24-esc50-v1`) สำหรับวิเคราะห์และประมวลผลข้อมูลเสียงบน MCU เพื่อนำไปทดสอบและประเมินผลในสถานการณ์จริง |
+| **6833249421** | **นายศรวัสย์ ศรีสาคร** | Enclosure, Mechanical Integration & 3D Visualization | ออกแบบกล่องและการติดตั้งอุปกรณ์ (Enclosure & Mechanical Integration) รวมถึงสร้างโมเดล 3D ของทั้ง Sensor Node และ Gateway (`3D-PRINT/`, `3d-model/sleepguardian-3d.html`) ตามข้อกำหนดบอร์ด เพื่อให้ประกอบและเปิดแก้สายง่าย เสียบพอร์ตครบ ระบายความร้อนได้ดี และเซ็นเซอร์อ่านค่าผ่านผนังกล่องได้ถูกต้อง พร้อมสำหรับทดสอบและ demo |
 
 - **Public Git Repository:** https://github.com/fifaak/embed_finalproj (zero credentials committed; verified via `.gitignore` excluding `secrets.h` and `.env`).
 
