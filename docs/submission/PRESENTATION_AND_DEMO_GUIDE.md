@@ -9,18 +9,21 @@
 
 ---
 
-## 1. 10-Minute Presentation Timeline (12 Slides, 4 Speakers)
+## 1. 10-Minute Presentation Timeline (14 Slides, 4 Speakers)
+
+> ตรงตามลำดับหน้าของไฟล์ [G31_SleepGuardian_Slides.pdf](G31_SleepGuardian_Slides.pdf) (14 สไลด์)
 
 | Time | Slide | Topic | Speaker | Key Points to Emphasize |
 | :---: | :---: | :--- | :--- | :--- |
-| **0:00–1:15** | **1–2** | Cover, Problem & Scope | **ภัทรดนัย** (PM) | Dorm sleep disturbance pain point (CO₂, heat, noise/alarms); non-medical scope; **privacy-by-design** (no raw audio stored/uploaded + physical mute switch). |
-| **1:15–2:45** | **3–4** | Dual ESP32-S3 Architecture & Proposal Evolution | **ณภัทร** (Architect/ML) | Zero-Docker Dual ESP32-S3 design (SoftAP `:1883` + STA TLS `:8883/:443`); explain **Proposal → Final changes** cleanly (Pi 5 → ESP32-S3 #2, BME280+SCD41 → ENS160+AHT21, PCA9685 → Direct `GPIO 2` PWM, Telegram → Discord). |
-| **2:45–4:00** | **5** | Hardware Integration & Wiring | **จิรณินท์** (HW) | 6+ distinct sensors across 2 boards (M1): Node (`INMP441`, `MPU-6050`, `MAX30102`, `DS3231`, opt. `HLK-LD2410C`, `KY-004` ISR) + Gateway (`AHT21 0x38`, `ENS160 0x53`, **SG90 on `GPIO 2`** + 5 V rail, Buzzer `GPIO 1`, RGB `4/5/6`). Safety rules (M7). |
-| **4:00–5:15** | **6** | Enclosure, Mechanical & 3D Model | **ศรวัสย์** (Mech/3D) | Two custom enclosures (bedside Node + desk Gateway): airflow slots for ENS160/AHT21, USB/DC port cutouts, SG90 alert flag slot (`0°–70°`), easy lid maintenance, interactive Three.js 3D twin (`/3d` & `:3000`). |
-| **5:15–6:45** | **7–8** | Embedded Depth (10/10) & On-MCU AI | **ณภัทร** (Architect/ML) | **E1** (5 pinned FreeRTOS tasks), **E2** (`KY-004` `GPIO15` ISR), **E4** (600-slot PSRAM ring + commit-before-ACK + 64-bit dedup), **E5** (CA-verified TLS + allowlist), **E7** (`sg-mlp24-esc50-v1`, 579 params, 71.9% ESC-50 Fold 5), **E8** (register-level I²C drivers + stuck-LOW bus recovery). |
-| **6:45–8:45** | **9–10** | **LIVE DEMO (2 Minutes)** | **จิรณินท์ + ศรวัสย์ + ภัทรดนัย** | Follow the 5-step Live Demo Runbook below (live sensors → hardware mute ISR → SG90 flag + Buzzer + Discord → 3-node scalability). |
-| **8:45–9:40** | **11** | Quantitative Metrics & Comparison | **ภัทรดนัย** (Test Lead) | Real measured numbers: `3.45 ms` gateway commit-to-ACK p50, `0.0%` loss across 3 concurrent nodes, `10/10` dup drops, `20/20` backlog replay in `1.98 s`, `958 ms` SG90 cycle, vs Withings/Eve/Qingping (~฿2,400 vs ~฿5,000+). |
-| **9:40–10:00** | **12** | Lessons Learned, Roles & Conclusion | **ภัทรดนัย** (PM) | Key hardware fixes (I²C `endTransmission(true)`, dedicated LEDC Timer 3, stuck-LOW recovery), team summary, GitHub repo, thank you & Q&A. |
+| **0:00–0:50** | **1–2** | Cover, Problem & Privacy Scope | **ภัทรดนัย** (PM) | Dorm sleep disturbance pain point (CO₂, heat, noise/alarms); non-medical scope; **privacy-by-design** (no raw audio stored/uploaded + physical mute switch). |
+| **0:50–1:25** | **3** | **3D Dorm Bedroom Placement (Digital Twin)** | **ศรวัสย์** (Mech/3D) | Show 4 views of the interactive Three.js 3D bedroom (`/3d` & `:3000`): **Box 1** on bedside nightstand (mic/Mute reach), **Box 2** on study desk (ENS160 airflow + visible SG90 flag), end-to-end 3D dataflow, and X-ray internals. |
+| **1:25–2:45** | **4–5** | Dual ESP32-S3 Architecture & Proposal Evolution | **ณภัทร** (Architect/ML) | Zero-Docker Dual ESP32-S3 design (SoftAP `:1883` + STA TLS `:8883/:443`); explain **Proposal → Final changes** cleanly (Pi 5 → ESP32-S3 #2, BME280+SCD41 → ENS160+AHT21, PCA9685 → Direct `GPIO 2` PWM, Telegram → Discord). |
+| **2:45–4:00** | **6** | Hardware Integration & Wiring | **จิรณินท์** (HW) | 6+ distinct sensors across 2 boards (M1): Node (`INMP441`, `MPU-6050`, `MAX30102`, `DS3231`, opt. `HLK-LD2410C`, `KY-004` ISR) + Gateway (`AHT21 0x38`, `ENS160 0x53`, **SG90 on `GPIO 2`** + 5 V rail, Buzzer `GPIO 1`, RGB `4/5/6`). Safety rules (M7). |
+| **4:00–5:15** | **7** | Enclosure, Mechanical & Physical Build | **ศรวัสย์** (Mech/3D) | Custom 3D-printed enclosures (bedside Node + desk Gateway): airflow slots for ENS160/AHT21, USB/DC port cutouts, SG90 alert flag slot (`0°–70°`), easy lid maintenance, bench integration. |
+| **5:15–6:45** | **8–9** | Embedded Depth (10/10) & On-MCU AI | **ณภัทร** (Architect/ML) | **E1** (5 pinned FreeRTOS tasks), **E2** (`KY-004` `GPIO15` ISR), **E4** (600-slot PSRAM ring + commit-before-ACK + 64-bit dedup), **E5** (CA-verified TLS + allowlist), **E7** (`sg-mlp24-esc50-v1`, 579 params, 71.9% ESC-50 Fold 5), **E8** (register-level I²C drivers + stuck-LOW bus recovery). |
+| **6:45–8:45** | **10–11** | **LIVE DEMO (2 Minutes) & Live Dashboard** | **จิรณินท์ + ศรวัสย์ + ภัทรดนัย** | Follow the 5-step Live Demo Runbook below (live sensors → hardware mute ISR → SG90 flag + Buzzer + Discord → 3-node scalability). |
+| **8:45–9:40** | **12** | Quantitative Metrics & Comparison Charts | **ภัทรดนัย** (Test Lead) | Real measured numbers & charts: `3.45 ms` gateway commit-to-ACK p50, `0.0%` loss across 3 concurrent nodes, `10/10` dup drops, `20/20` backlog replay in `1.98 s`, `958 ms` SG90 cycle, vs Withings/Eve/Qingping (~฿2,400 vs ~฿5,000+). |
+| **9:40–10:00** | **13–14** | Teamwork Gallery, Lessons Learned & Conclusion | **ภัทรดนัย** (PM) | Real teamwork photos, key hardware fixes (I²C `endTransmission(true)`, dedicated LEDC Timer 3, stuck-LOW recovery), GitHub repo, thank you & Q&A. |
 
 ---
 
