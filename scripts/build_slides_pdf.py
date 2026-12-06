@@ -448,33 +448,25 @@ SLIDES_HTML = f"""<!doctype html>
     <div class="card" style="padding:7px 10px;margin-bottom:0.12in;">
       <img src="assets/charts/diagram_ai_model_arch.png" style="width:100%;height:2.42in;object-fit:contain;display:block;"/>
     </div>
-    <div style="display:grid;grid-template-columns:1.35fr 0.95fr;gap:0.16in;align-items:stretch;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.12in;">
-        <div class="card blue" style="padding:0.1in 0.13in;">
-          <h3 style="font-size:10.8pt;">{ICO_MIC}Dataset &amp; Zero Data Leakage</h3>
-          <ul style="font-size:9.3pt;line-height:1.38;">
-            <li><strong>Train (666 เฟรม):</strong> 50% เสียงจริง ESC-50 (Folds 1–3) + 50% เสียงสังเคราะห์ (1 วิ @ 16 kHz)</li>
-            <li><strong>Val (Fold 4 จริง 100%, 116 เฟรม):</strong> Macro-F1 = <strong>0.776</strong></li>
-            <li><strong>Test (Fold 5 จริง 100%, 114 เฟรม):</strong> <strong>71.9% Acc / 0.719 F1</strong> (เทียบเดาสุ่ม 33.3%)</li>
+    <div style="display:grid;grid-template-columns:1.05fr 1.25fr;gap:0.16in;align-items:stretch;">
+      <div style="display:flex;flex-direction:column;gap:0.1in;">
+        <div class="card blue" style="padding:0.09in 0.13in;">
+          <h3 style="font-size:10.5pt;">{ICO_MIC}Dataset &amp; Zero Data Leakage</h3>
+          <ul style="font-size:9.1pt;line-height:1.35;">
+            <li><strong>Train (666 เฟรม):</strong> 50% ESC-50 จริง (Folds 1–3) + 50% สังเคราะห์ (1 วิ @ 16 kHz)</li>
+            <li><strong>Val (Fold 4 จริง 100%):</strong> Macro-F1 = <strong>0.776</strong> · <strong>Test (Fold 5 จริง 100%, n=114):</strong> <strong>71.9% Acc / 0.719 F1</strong></li>
           </ul>
         </div>
-        <div class="card orange" style="padding:0.1in 0.13in;">
-          <h3 style="font-size:10.8pt;color:#c2410c;">{ICO_BELL}Closed-Loop Policy (M4)</h3>
-          <ul style="font-size:9.3pt;line-height:1.38;">
-            <li><strong><code>ambient</code>:</strong> ไฟเขียว · ธง SG90 พักที่ <code>0°</code></li>
-            <li><strong><code>snore</code> (≥0.70):</strong> บันทึก marker ไทม์ไลน์ (cooldown 300 วิ · <strong>ไม่ยกธง</strong>)</li>
-            <li><strong><code>talking_alarm</code> (≥20/30 วิ, conf ≥0.80):</strong> Temporal Voting ลด False Alarm ≈ 0% → <strong>ยกธง 70° + Buzzer + Discord</strong></li>
+        <div class="card orange" style="padding:0.09in 0.13in;flex:1;">
+          <h3 style="font-size:10.5pt;color:#c2410c;">{ICO_BELL}Closed-Loop Policy (M4 — ลด False Alarm ≈ 0%)</h3>
+          <ul style="font-size:9.1pt;line-height:1.35;">
+            <li><strong><code>snore</code> (≥0.70):</strong> Recall 85.7% (พลาดเป็นปลุกแค่ 1/35) · บันทึก marker ไทม์ไลน์ (<strong>ไม่ยกธง</strong>)</li>
+            <li><strong><code>talking_alarm</code> (≥20/30 วิ, conf ≥0.80):</strong> Temporal Voting → <strong>ยกธง SG90 70° + Buzzer + Discord</strong></li>
           </ul>
         </div>
       </div>
-      <div class="photo-tile" style="padding:6px 8px;flex-direction:row;align-items:center;gap:10px;">
-        <img src="assets/charts/confusion_matrix_real_benchmark.png" style="width:2.35in;height:2.02in;object-fit:contain;background:#fff;flex-shrink:0;"/>
-        <div style="font-size:8.8pt;color:#334155;line-height:1.38;">
-          <strong style="color:#0f172a;font-size:9.3pt;">Confusion Matrix (ESC-50 Fold 5):</strong><br/>
-          • <code>snore</code> Recall <strong>85.7%</strong> (30/35) — พลาดเป็น <code>talking_alarm</code> แค่ <strong>1 เฟรม</strong>!<br/>
-          • <code>talking_alarm</code> Precision <strong>77.1%</strong> · F1 <strong>0.730</strong><br/>
-          • ขนาดเพียง <strong>2.3 KB</strong> รันสดบน ESP32-S3
-        </div>
+      <div class="card" style="padding:6px 8px;display:flex;align-items:center;justify-content:center;">
+        <img src="assets/charts/mpl_ai_performance.png" style="width:100%;height:2.18in;object-fit:contain;display:block;"/>
       </div>
     </div>
   </div>
@@ -579,100 +571,27 @@ SLIDES_HTML = f"""<!doctype html>
   <div class="footer"><span>IV.1 Test Plan (Normal + Edge + Failure = 3 pts) + III.2–3 Field Testing &amp; Robustness</span><span>สไลด์ 10 / 12 · 7:55–8:40</span></div>
 </section>
 
-<!-- ==================== SLIDE 11: IV.2-3 QUANTITATIVE METRICS & COST CHARTS ==================== -->
+<!-- ==================== SLIDE 11: IV.2-3 QUANTITATIVE METRICS & COST CHARTS (MATPLOTLIB) ==================== -->
 <section class="slide">
   <div class="top-bar">
     <div class="brand-left">{LOGO_SM}<span class="pill">IV.2–3 ผลการวัดเชิงปริมาณจริง &amp; การวิเคราะห์เปรียบเทียบ (7 คะแนน)</span></div>
     <span class="speaker">ผู้บรรยาย: นายภัทรดนัย อัคราช (8:40–9:30)</span>
   </div>
-  <h2>กราฟผลทดสอบจริง (Repeated + Variation) และความคุ้มค่าเทียบคู่แข่ง</h2>
+  <h2>กราฟ Matplotlib จากผลทดสอบจริง (Repeated + Variation) และความคุ้มค่าเทียบคู่แข่ง</h2>
   <div class="content">
-    <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:0.18in;margin-bottom:0.13in;">
-      <div class="card blue" style="padding:0.12in 0.15in;">
-        <h3 style="font-size:11.5pt;margin-bottom:4px;">การกระจายตัวของความหน่วงจริง (Min / p50 / p95 / Max)</h3>
-        <svg viewBox="0 0 520 198" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
-          <line x1="168" y1="8" x2="168" y2="168" stroke="#94a3b8" stroke-width="1"/>
-          <line x1="238" y1="8" x2="238" y2="168" stroke="#e2e8f0" stroke-dasharray="3 3"/>
-          <line x1="308" y1="8" x2="308" y2="168" stroke="#e2e8f0" stroke-dasharray="3 3"/>
-          <line x1="378" y1="8" x2="378" y2="168" stroke="#e2e8f0" stroke-dasharray="3 3"/>
-          <line x1="448" y1="8" x2="448" y2="168" stroke="#e2e8f0" stroke-dasharray="3 3"/>
-          <text x="168" y="182" text-anchor="middle" font-size="9" fill="#64748b">0</text>
-          <text x="238" y="182" text-anchor="middle" font-size="9" fill="#64748b">300</text>
-          <text x="308" y="182" text-anchor="middle" font-size="9" fill="#64748b">600</text>
-          <text x="378" y="182" text-anchor="middle" font-size="9" fill="#64748b">900</text>
-          <text x="448" y="182" text-anchor="middle" font-size="9" fill="#64748b">1200 ms</text>
-          <text x="160" y="28" text-anchor="end" font-size="10" font-weight="700" fill="#1e293b">GW Commit→ACK (n=71)</text>
-          <rect x="168" y="16" width="5" height="16" rx="2" fill="#059669"/>
-          <text x="180" y="28" font-size="9.5" font-weight="700" fill="#047857">p50 3.45 ms · p95 3.72 ms (เป้า &lt;50ms)</text>
-          <text x="160" y="60" text-anchor="end" font-size="10" font-weight="700" fill="#1e293b">E4 Replay/pkt (n=20)</text>
-          <rect x="168" y="48" width="12" height="16" rx="2" fill="#0284c7"/>
-          <text x="187" y="60" font-size="9.5" font-weight="700" fill="#0369a1">p50 37.99 ms (20/20 ใน 1.98 วิ)</text>
-          <text x="160" y="92" text-anchor="end" font-size="10" font-weight="700" fill="#1e293b">3-Node RTT 20Hz (n=60)</text>
-          <line x1="173" y1="88" x2="303" y2="88" stroke="#64748b" stroke-width="2.2"/>
-          <rect x="178" y="80" width="53" height="16" rx="3" fill="#2563eb"/>
-          <line x1="184" y1="80" x2="184" y2="96" stroke="#fff" stroke-width="2.2"/>
-          <text x="311" y="92" font-size="9.2" font-weight="700" fill="#1e40af">p50 68.2 · p95 268.5 ms</text>
-          <text x="160" y="124" text-anchor="end" font-size="10" font-weight="700" fill="#1e293b">HTTP Dashboard (n=10)</text>
-          <line x1="212" y1="120" x2="452" y2="120" stroke="#64748b" stroke-width="2.2"/>
-          <rect x="226" y="112" width="76" height="16" rx="3" fill="#6366f1"/>
-          <line x1="246" y1="112" x2="246" y2="128" stroke="#fff" stroke-width="2.2"/>
-          <text x="310" y="110" font-size="9" font-weight="700" fill="#4338ca">p50 332.5 ms (max 1,217)</text>
-          <text x="160" y="156" text-anchor="end" font-size="10" font-weight="700" fill="#1e293b">SG90 Cycle GPIO2 (n=4)</text>
-          <rect x="328" y="144" width="128" height="16" rx="3" fill="#ea580c"/>
-          <line x1="392" y1="144" x2="392" y2="160" stroke="#fff" stroke-width="2.5"/>
-          <text x="172" y="156" font-size="8.7" font-weight="700" fill="#9a3412">958±269 ms (รวม 600ms release)</text>
-        </svg>
+    <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:0.16in;margin-bottom:0.12in;">
+      <div class="card blue" style="padding:0.08in 0.1in;display:flex;align-items:center;justify-content:center;">
+        <img src="assets/charts/mpl_latency_distribution.png" style="width:100%;height:3.18in;object-fit:contain;display:block;"/>
       </div>
-      <div class="card green" style="padding:0.12in 0.15in;">
-        <h3 style="font-size:11.5pt;margin-bottom:4px;color:#047857;">อัตราความสำเร็จ E4/AI &amp; ทรัพยากร ESP32-S3</h3>
-        <svg viewBox="0 0 410 198" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
-          <text x="4" y="18" font-size="9.5" fill="#1e293b">3-Node Delivery (60/60)</text>
-          <rect x="148" y="7" width="205" height="13" rx="6" fill="#e2e8f0"/><rect x="148" y="7" width="205" height="13" rx="6" fill="#059669"/>
-          <text x="360" y="18" font-size="9.5" font-weight="700" fill="#047857">100%</text>
-          <text x="4" y="40" font-size="9.5" fill="#1e293b">E4 Duplicate Drop (10/10)</text>
-          <rect x="148" y="29" width="205" height="13" rx="6" fill="#e2e8f0"/><rect x="148" y="29" width="205" height="13" rx="6" fill="#059669"/>
-          <text x="360" y="40" font-size="9.5" font-weight="700" fill="#047857">100%</text>
-          <text x="4" y="62" font-size="9.5" fill="#1e293b">E4 Backlog Replay (20/20)</text>
-          <rect x="148" y="51" width="205" height="13" rx="6" fill="#e2e8f0"/><rect x="148" y="51" width="205" height="13" rx="6" fill="#0284c7"/>
-          <text x="360" y="62" font-size="9.5" font-weight="700" fill="#0369a1">100%</text>
-          <text x="4" y="84" font-size="9.5" fill="#1e293b">AI ESC-50 Fold 5 F1</text>
-          <rect x="148" y="73" width="205" height="13" rx="6" fill="#e2e8f0"/><rect x="148" y="73" width="147" height="13" rx="6" fill="#ea580c"/>
-          <text x="360" y="84" font-size="9.5" font-weight="700" fill="#c2410c">71.9%</text>
-          <line x1="4" y1="98" x2="404" y2="98" stroke="#cbd5e1"/>
-          <circle cx="68" cy="144" r="28" fill="none" stroke="#e2e8f0" stroke-width="9"/>
-          <circle cx="68" cy="144" r="28" fill="none" stroke="#2563eb" stroke-width="9" stroke-dasharray="25.2 176" transform="rotate(-90 68 144)"/>
-          <text x="68" y="148" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">14.3%</text>
-          <text x="68" y="188" text-anchor="middle" font-size="9" fill="#475569">GW RAM Used</text>
-          <circle cx="205" cy="144" r="28" fill="none" stroke="#e2e8f0" stroke-width="9"/>
-          <circle cx="205" cy="144" r="28" fill="none" stroke="#4f46e5" stroke-width="9" stroke-dasharray="59 176" transform="rotate(-90 205 144)"/>
-          <text x="205" y="148" text-anchor="middle" font-size="11" font-weight="800" fill="#3730a3">33.5%</text>
-          <text x="205" y="188" text-anchor="middle" font-size="9" fill="#475569">GW Flash Used</text>
-          <circle cx="342" cy="144" r="28" fill="none" stroke="#e2e8f0" stroke-width="9"/>
-          <circle cx="342" cy="144" r="28" fill="none" stroke="#059669" stroke-width="9" stroke-dasharray="167 176" transform="rotate(-90 342 144)"/>
-          <text x="342" y="148" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">8.2 MB</text>
-          <text x="342" y="188" text-anchor="middle" font-size="9" fill="#475569">PSRAM Heap ว่าง</text>
-        </svg>
+      <div class="card green" style="padding:0.08in 0.1in;display:flex;align-items:center;justify-content:center;">
+        <img src="assets/charts/mpl_reliability_and_resources.png" style="width:100%;height:3.18in;object-fit:contain;display:block;"/>
       </div>
     </div>
-    <div class="card orange" style="padding:0.11in 0.16in;">
-      <svg viewBox="0 0 920 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
-        <text x="0" y="14" font-size="11" font-weight="700" fill="#9a3412">เปรียบเทียบต้นทุน (บาท) &amp; วิเคราะห์ Variance: ค่า max RTT/HTTP เกิดช่วง TLS handshake แต่ PSRAM Ring กันข้อมูลหายได้ 100%</text>
-        <text x="192" y="38" text-anchor="end" font-size="10.5" font-weight="700" fill="#047857">SleepGuardian G31 (ของเรา)</text>
-        <rect x="200" y="25" width="216" height="17" rx="4" fill="#059669"/>
-        <text x="424" y="38" font-size="10" font-weight="700" fill="#047857">~฿2,400 — ครบทั้ง eCO₂/TVOC + On-MCU Audio AI + ธง SG90 ออฟไลน์ + Privacy</text>
-        <text x="192" y="61" text-anchor="end" font-size="10" fill="#334155">Qingping / Eve Room</text>
-        <rect x="200" y="49" width="288" height="15" rx="4" fill="#94a3b8"/>
-        <text x="496" y="60" font-size="9.5" fill="#475569">~฿2,600–3,800 (วัดเฉพาะอากาศ ไม่มี Audio AI หรือแอคชูเอเตอร์)</text>
-        <text x="192" y="84" text-anchor="end" font-size="10" fill="#334155">Amazon Halo Rise</text>
-        <rect x="200" y="72" width="450" height="15" rx="4" fill="#64748b"/>
-        <text x="658" y="83" font-size="9.5" fill="#475569">~฿5,000 (พึ่ง Cloud / ไม่วัด CO₂)</text>
-        <text x="192" y="106" text-anchor="end" font-size="10" fill="#334155">Withings Sleep Analyzer</text>
-        <rect x="200" y="94" width="495" height="15" rx="4" fill="#475569"/>
-        <text x="703" y="105" font-size="9.5" fill="#475569">~฿5,500 (ระบบปิด / ไม่วัดอากาศ)</text>
-      </svg>
+    <div class="card orange" style="padding:0.06in 0.12in;">
+      <img src="assets/charts/mpl_cost_comparison.png" style="width:100%;height:1.78in;object-fit:contain;display:block;"/>
     </div>
   </div>
-  <div class="footer"><span>IV.2 Quantitative Metrics (4 pts) + IV.3 Analysis &amp; Comparison (3 pts) · docs/metrics/benchmark_results.json</span><span>สไลด์ 11 / 12 · 8:40–9:30</span></div>
+  <div class="footer"><span>IV.2 Quantitative Metrics (4 pts) + IV.3 Comparison (3 pts) · Matplotlib 300 DPI จาก benchmark_results.json</span><span>สไลด์ 11 / 12 · 8:40–9:30</span></div>
 </section>
 
 <!-- ==================== SLIDE 12: LESSONS, M1-M8 SUMMARY, TEAMWORK & Q&A ==================== -->

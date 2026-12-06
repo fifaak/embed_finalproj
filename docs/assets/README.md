@@ -33,6 +33,10 @@
 | `charts/chart_latency_and_resources.svg` / `.png` | SVG & 2x PNG | กราฟ Whisker ความหน่วงจริง (Min/p50/p95/Max) + แท่งอัตราความสำเร็จ E4/AI + โดนัทหน่วยความจำ ESP32-S3 |
 | `charts/chart_cost_comparison.svg` / `.png` | SVG & 2x PNG | กราฟแท่งเปรียบเทียบต้นทุน (~฿2,400) และฟีเจอร์เทียบคู่แข่งเชิงพาณิชย์ 4 รุ่น |
 | `charts/confusion_matrix_real_benchmark.png` | PNG | Confusion Matrix บนชุดเสียงจริง ESC-50 Fold 5 (n=114, Acc 71.9%, Macro-F1 0.719) |
+| `charts/mpl_latency_distribution.png` | Matplotlib 300 DPI | กราฟ Matplotlib แสดงช่วงความหน่วงจริง (Min/p50/Mean/p95/Max) จาก `benchmark_results.json` |
+| `charts/mpl_reliability_and_resources.png` | Matplotlib 300 DPI | กราฟ Matplotlib อัตราความสำเร็จ E4/AI + Donut การใช้ RAM/Flash/PSRAM บน ESP32-S3 |
+| `charts/mpl_cost_comparison.png` | Matplotlib 300 DPI | กราฟแท่ง Matplotlib เปรียบเทียบต้นทุนและฟีเจอร์เทียบคู่แข่ง 4 รุ่น |
+| `charts/mpl_ai_performance.png` | Matplotlib 300 DPI | กราฟ Matplotlib 2 พาเนล: Confusion Matrix + Grouped Bar Precision/Recall/F1 รายคลาส |
 
 ---
 
