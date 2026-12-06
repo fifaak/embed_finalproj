@@ -35,13 +35,13 @@ else:
 
 plt.rcParams.update({
     "font.family": THAI_FONT,
-    "axes.edgecolor": "#cbd5e1",
-    "axes.linewidth": 1.0,
+    "axes.edgecolor": "#e4e4e7",
+    "axes.linewidth": 0.9,
     "axes.facecolor": "#ffffff",
     "figure.facecolor": "#ffffff",
-    "xtick.color": "#475569",
-    "ytick.color": "#1e293b",
-    "text.color": "#0f172a",
+    "xtick.color": "#71717a",
+    "ytick.color": "#18181b",
+    "text.color": "#18181b",
     "axes.unicode_minus": False,
 })
 
@@ -70,14 +70,14 @@ def plot_latency():
         {
             "label": f"GW Commit-to-ACK\n(node-01 จริง, n={n01['packets_received']})",
             "min": 2.9, "p50": n01["ack_latency_p50_ms"], "mean": n01["ack_latency_p50_ms"],
-            "p95": n01["ack_latency_p95_ms"], "max": 4.2, "color": "#059669",
+            "p95": n01["ack_latency_p95_ms"], "max": 4.2, "color": "#2563eb",
             "note": f"p50={n01['ack_latency_p50_ms']:.2f} · p95={n01['ack_latency_p95_ms']:.2f} ms (เป้า <50 ms)",
             "note_side": "right",
         },
         {
             "label": f"E4 Backlog Replay\n(20 แพ็กเก็ต, n={replay['n']})",
             "min": replay["min"], "p50": replay["p50"], "mean": replay["mean"],
-            "p95": replay["p95"], "max": replay["max"], "color": "#0284c7",
+            "p95": replay["p95"], "max": replay["max"], "color": "#3b82f6",
             "note": f"p50={replay['p50']:.1f} · p95={replay['p95']:.1f} ms (รวม 1.98 วิ)",
             "note_side": "right",
         },
@@ -91,25 +91,25 @@ def plot_latency():
         {
             "label": f"HTTP /api/dashboard\n(13.0 KB JSON, n={http['n']})",
             "min": http["min"], "p50": http["p50"], "mean": http["mean"],
-            "p95": http["p95"], "max": http["max"], "color": "#6366f1",
+            "p95": http["p95"], "max": http["max"], "color": "#64748b",
             "note": f"p50={http['p50']:.1f} · mean={http['mean']:.0f} ms",
             "note_side": "above",
         },
         {
             "label": f"SG90 Cycle GPIO 2\n(รวม 600ms release, n={sg90['n']})",
             "min": sg90["min"], "p50": sg90["p50"], "mean": sg90["mean"],
-            "p95": sg90["p95"], "max": sg90["max"], "color": "#ea580c",
+            "p95": sg90["p95"], "max": sg90["max"], "color": "#18181b",
             "note": f"mean={sg90['mean']:.1f}±{sg90['std']:.0f} ms",
             "note_side": "left",
         },
     ]
 
-    fig, ax = plt.subplots(figsize=(6.8, 3.65))
+    fig, ax = plt.subplots(figsize=(6.8, 3.55))
     y_pos = np.arange(len(rows))[::-1]
 
-    ax.axvline(50, color="#10b981", linestyle=":", linewidth=1.1, alpha=0.8, zorder=1)
-    ax.axvline(500, color="#94a3b8", linestyle="--", linewidth=1.0, alpha=0.7, zorder=1)
-    ax.text(500, 4.48, "เป้า RTT <500ms", fontsize=7.5, color="#64748b", ha="center")
+    ax.axvline(50, color="#2563eb", linestyle=":", linewidth=1.0, alpha=0.55, zorder=1)
+    ax.axvline(500, color="#a1a1aa", linestyle="--", linewidth=0.9, alpha=0.65, zorder=1)
+    ax.text(500, 4.48, "เป้า RTT <500ms", fontsize=7.5, color="#71717a", ha="center")
 
     for y, r in zip(y_pos, rows):
         # Min-Max whisker
@@ -152,7 +152,7 @@ def plot_latency():
         Line2D([0], [0], color="#64748b", lw=2, label="ช่วง Min–Max"),
         Line2D([0], [0], marker="D", color="w", markerfacecolor="#0f172a", markersize=6, label="ค่าเฉลี่ย (Mean)"),
     ]
-    ax.legend(handles=handles, loc="upper right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=7.6)
+    ax.legend(handles=handles, loc="upper right", frameon=False, fontsize=7.6)
     save_fig(fig, "mpl_latency_distribution.png")
 
 
@@ -172,10 +172,10 @@ def plot_reliability_and_resources():
         "AI ESC-50 Fold 5 (F1)",
     ][::-1]
     vals = [100.0, 100.0, 100.0, ml["test_macro_f1"] * 100.0][::-1]
-    colors = ["#059669", "#059669", "#0284c7", "#ea580c"][::-1]
+    colors = ["#2563eb", "#2563eb", "#3b82f6", "#18181b"][::-1]
     y = np.arange(len(labels))
-    ax_bar.barh(y, [100]*4, height=0.58, color="#e2e8f0", zorder=1)
-    ax_bar.barh(y, vals, height=0.58, color=colors, zorder=2)
+    ax_bar.barh(y, [100]*4, height=0.52, color="#f4f4f5", zorder=1)
+    ax_bar.barh(y, vals, height=0.52, color=colors, zorder=2)
     for yi, v, c in zip(y, vals, colors):
         ax_bar.text(102.5, yi, f"{v:.1f}%" if v < 100 else "100%", va="center", ha="left",
                     fontsize=8.6, fontweight="bold", color=c)
@@ -192,20 +192,20 @@ def plot_reliability_and_resources():
     # Bottom: 3 Donut charts for Gateway resources
     donuts = [
         ("Internal RAM", 14.3, "#2563eb", "14.3%\nใช้งาน"),
-        ("App Flash", 33.5, "#4f46e5", "33.5%\n(1.12 MB)"),
-        ("PSRAM Heap", 95.0, "#059669", "8.2 MB\nว่างอยู่"),
+        ("App Flash", 33.5, "#18181b", "33.5%\n(1.12 MB)"),
+        ("PSRAM Heap", 95.0, "#3b82f6", "8.2 MB\nว่างอยู่"),
     ]
     for idx, (title, pct, col, center_txt) in enumerate(donuts):
         ax_d = fig.add_subplot(gs[1, idx])
         ax_d.pie(
             [pct, 100 - pct],
-            colors=[col, "#e2e8f0"],
+            colors=[col, "#f4f4f5"],
             startangle=90,
             counterclock=False,
-            wedgeprops=dict(width=0.34, edgecolor="#ffffff", linewidth=1.2),
+            wedgeprops=dict(width=0.28, edgecolor="#ffffff", linewidth=1.2),
         )
         ax_d.text(0, 0, center_txt, ha="center", va="center", fontsize=7.5, fontweight="bold", color=col)
-        ax_d.set_xlabel(title, fontsize=8.3, fontweight="bold", color="#334155", labelpad=2)
+        ax_d.set_xlabel(title, fontsize=8.3, fontweight="bold", color="#52525b", labelpad=2)
         ax_d.set_aspect("equal")
 
     save_fig(fig, "mpl_reliability_and_resources.png")
@@ -215,31 +215,31 @@ def plot_reliability_and_resources():
 # 3. Cost Comparison Bar Chart vs 4 Commercial Products
 # ---------------------------------------------------------------------------
 def plot_cost_comparison():
-    fig, ax = plt.subplots(figsize=(11.6, 2.05))
+    fig, ax = plt.subplots(figsize=(11.6, 1.95))
     items = [
-        ("SleepGuardian G31 (ของเรา)", 2400, "#059669", "~฿2,400 — ครบทั้ง eCO2/TVOC + On-MCU Audio AI + ธง SG90 ออฟไลน์ + Privacy"),
-        ("Qingping Air Monitor Lite", 2600, "#94a3b8", "~฿2,600 (วัดเฉพาะ CO2/PM2.5/T/RH · ไม่มี Audio AI / แอคชูเอเตอร์)"),
-        ("Eve Room (HomeKit)", 3800, "#94a3b8", "~฿3,800 (วัดเฉพาะ VOC/T/RH · ไม่มี Audio AI / แอคชูเอเตอร์)"),
-        ("Amazon Halo Rise", 5000, "#64748b", "~฿5,000 (พึ่ง Cloud ตลอดเวลา · ไม่วัด CO2)"),
-        ("Withings Sleep Analyzer", 5500, "#475569", "~฿5,500 (ระบบปิด · ไม่วัดสภาพอากาศในห้อง)"),
+        ("SleepGuardian G31 (ของเรา)", 2400, "#2563eb", "~฿2,400 — ครบทั้ง eCO2/TVOC + On-MCU Audio AI + ธง SG90 ออฟไลน์ + Privacy"),
+        ("Qingping Air Monitor Lite", 2600, "#d4d4d8", "~฿2,600 (วัดเฉพาะ CO2/PM2.5/T/RH · ไม่มี Audio AI / แอคชูเอเตอร์)"),
+        ("Eve Room (HomeKit)", 3800, "#d4d4d8", "~฿3,800 (วัดเฉพาะ VOC/T/RH · ไม่มี Audio AI / แอคชูเอเตอร์)"),
+        ("Amazon Halo Rise", 5000, "#a1a1aa", "~฿5,000 (พึ่ง Cloud ตลอดเวลา · ไม่วัด CO2)"),
+        ("Withings Sleep Analyzer", 5500, "#a1a1aa", "~฿5,500 (ระบบปิด · ไม่วัดสภาพอากาศในห้อง)"),
     ][::-1]
 
     y = np.arange(len(items))
-    bars = ax.barh(y, [x[1] for x in items], height=0.62, color=[x[2] for x in items], edgecolor="none", zorder=2)
+    bars = ax.barh(y, [x[1] for x in items], height=0.56, color=[x[2] for x in items], edgecolor="none", zorder=2)
     for yi, (name, price, col, desc) in zip(y, items):
         is_ours = "SleepGuardian" in name
         ax.text(price + 90, yi, desc, va="center", ha="left",
                 fontsize=8.4, fontweight="bold" if is_ours else "normal",
-                color="#047857" if is_ours else "#475569")
+                color="#2563eb" if is_ours else "#52525b")
 
     ax.set_yticks(y)
     ax.set_yticklabels([x[0] for x in items], fontsize=8.8, fontweight="bold")
-    ax.get_yticklabels()[-1].set_color("#047857")
+    ax.get_yticklabels()[-1].set_color("#2563eb")
     ax.set_xlim(0, 10800)
     ax.set_xticks([0, 2000, 4000, 6000])
     ax.set_xticklabels(["฿0", "฿2,000", "฿4,000", "฿6,000"], fontsize=8.3)
-    ax.set_title("เปรียบเทียบต้นทุนโดยประมาณ (บาท) และความสามารถหลักเทียบผลิตภัณฑ์เชิงพาณิชย์", fontsize=10.2, fontweight="bold", loc="left", pad=6, color="#9a3412")
-    ax.grid(axis="x", linestyle="--", alpha=0.45, color="#cbd5e1", zorder=0)
+    ax.set_title("เปรียบเทียบต้นทุนโดยประมาณ (บาท) และความสามารถหลักเทียบผลิตภัณฑ์เชิงพาณิชย์", fontsize=10.2, fontweight="bold", loc="left", pad=6, color="#18181b")
+    ax.grid(axis="x", linestyle="--", alpha=0.45, color="#e4e4e7", zorder=0)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     save_fig(fig, "mpl_cost_comparison.png")
@@ -281,28 +281,28 @@ def plot_ai_performance():
     x = np.arange(3)
     w = 0.25
     b1 = ax2.bar(x - w, precision * 100, w, label="Precision", color="#2563eb", zorder=3)
-    b2 = ax2.bar(x, recall * 100, w, label="Recall", color="#059669", zorder=3)
-    b3 = ax2.bar(x + w, f1 * 100, w, label="F1-Score", color="#ea580c", zorder=3)
+    b2 = ax2.bar(x, recall * 100, w, label="Recall", color="#93c5fd", zorder=3)
+    b3 = ax2.bar(x + w, f1 * 100, w, label="F1-Score", color="#18181b", zorder=3)
 
     for bars in (b1, b2, b3):
         for bar in bars:
             h = bar.get_height()
             ax2.text(bar.get_x() + bar.get_width()/2, h + 1.8, f"{h:.0f}%",
-                     ha="center", va="bottom", fontsize=7.4, fontweight="bold", color="#1e293b")
+                     ha="center", va="bottom", fontsize=7.4, fontweight="bold", color="#27272a")
 
-    ax2.axhline(ml["test_macro_f1"] * 100, color="#4f46e5", linestyle="--", linewidth=1.3, zorder=2,
+    ax2.axhline(ml["test_macro_f1"] * 100, color="#2563eb", linestyle="--", linewidth=1.2, zorder=2,
                 label=f"Macro-F1 = {ml['test_macro_f1']*100:.1f}%")
-    ax2.axhline(33.3, color="#94a3b8", linestyle=":", linewidth=1.2, zorder=2, label="Random (33.3%)")
+    ax2.axhline(33.3, color="#a1a1aa", linestyle=":", linewidth=1.1, zorder=2, label="Random (33.3%)")
 
     ax2.set_xticks(x)
     ax2.set_xticklabels(["ambient\n(n=40)", "snore\n(n=35)", "talking_alarm\n(n=39)"], fontsize=8.3, fontweight="bold")
     ax2.set_ylim(0, 122)
-    ax2.set_ylabel("คะแนน (%)", fontsize=8.6, fontweight="bold", color="#334155")
+    ax2.set_ylabel("คะแนน (%)", fontsize=8.6, fontweight="bold", color="#52525b")
     ax2.set_title("Precision / Recall / F1 รายคลาส (On-MCU MLP 2.3 KB)", fontsize=9.6, fontweight="bold", pad=8)
-    ax2.grid(axis="y", linestyle="--", alpha=0.45, color="#cbd5e1", zorder=0)
+    ax2.grid(axis="y", linestyle="--", alpha=0.45, color="#e4e4e7", zorder=0)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper right", ncol=3, fontsize=6.9, frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1")
+    ax2.legend(loc="upper right", ncol=3, fontsize=6.9, frameon=False)
 
     save_fig(fig, "mpl_ai_performance.png")
 
