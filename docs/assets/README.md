@@ -31,6 +31,7 @@
 | `charts/diagram_architecture_th.svg` / `.png` | SVG & 2x PNG | แผนภาพสถาปัตยกรรม Dual ESP32-S3 ไร้ Docker ภาษาไทย (Node → Gateway → SG90/Dashboard/Cloud TLS) |
 | `charts/chart_latency_and_resources.svg` / `.png` | SVG & 2x PNG | กราฟ Whisker ความหน่วงจริง (Min/p50/p95/Max) + แท่งอัตราความสำเร็จ E4/AI + โดนัทหน่วยความจำ ESP32-S3 |
 | `charts/chart_cost_comparison.svg` / `.png` | SVG & 2x PNG | กราฟแท่งเปรียบเทียบต้นทุน (~฿2,400) และฟีเจอร์เทียบคู่แข่งเชิงพาณิชย์ 4 รุ่น |
+| `charts/confusion_matrix_real_benchmark.png` | PNG | Confusion Matrix บนชุดเสียงจริง ESC-50 Fold 5 (n=114, Acc 71.9%, Macro-F1 0.719) |
 
 ---
 

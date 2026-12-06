@@ -8,9 +8,9 @@
 | ไฟล์ | คำอธิบาย |
 | :--- | :--- |
 | [`submission/G31_SleepGuardian_Final_Report.pdf`](submission/G31_SleepGuardian_Final_Report.pdf) | **รายงานฉบับสมบูรณ์ (PDF 8 หน้า — เนื้อหา 6 หน้า ≤ 10 หน้า)** ภาษาไทยหลัก พร้อมรูป 3D, กราฟผลวัดจริง, แดชบอร์ด และรูปทีม |
-| [`submission/G31_SleepGuardian_Slides.pdf`](submission/G31_SleepGuardian_Slides.pdf) | **สไลด์พรีเซนต์ 10 นาที (PDF 16:9, 14 สไลด์)** ภาษาไทยหลัก ครบทั้ง 3D ห้องนอน, กราฟ Benchmark, แดชบอร์ด และรูปทีม |
+| [`submission/G31_SleepGuardian_Slides.pdf`](submission/G31_SleepGuardian_Slides.pdf) | **สไลด์พรีเซนต์ 10 นาที (PDF 16:9, 12 สไลด์เรียงตามเกณฑ์ 70 คะแนน)** ภาษาไทยหลัก ครบทั้ง 3D ห้องนอน, JSON Contract, Confusion Matrix, Test Plan, กราฟ Benchmark และรูปทีม |
 | [`submission/FINAL_REPORT.md`](submission/FINAL_REPORT.md) | ต้นฉบับ Markdown ของรายงานฉบับสมบูรณ์ (ใช้เรนเดอร์ PDF ด้วย `scripts/build_report_pdf.py`) |
-| [`submission/PRESENTATION_AND_DEMO_GUIDE.md`](submission/PRESENTATION_AND_DEMO_GUIDE.md) | สคริปต์แบ่งเวลาพูด 10 นาที (14 สไลด์, 4 คน) + คู่มือ Live Demo 5 ขั้นตอน + สคริปต์คลิป 3–5 นาที + เตรียมตอบ Q&A รายคน |
+| [`submission/PRESENTATION_AND_DEMO_GUIDE.md`](submission/PRESENTATION_AND_DEMO_GUIDE.md) | สคริปต์แบ่งเวลาพูด 10 นาที (12 สไลด์, 4 คน) + คู่มือ Live Demo 5 ขั้นตอน + สคริปต์คลิป 3–5 นาที + เตรียมตอบ Q&A รายคน |
 | [`submission/html/`](submission/html/) | ไฟล์ HTML ต้นทางที่สคริปต์สร้างขึ้นก่อนแปลงเป็น PDF |
 
 ---
