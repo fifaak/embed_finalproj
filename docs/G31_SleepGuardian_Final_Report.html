@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>SleepGuardian G31 — Final Report</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 15mm 15mm 16mm 15mm;
+    @bottom-right {
+      content: "SleepGuardian G31 · CEDT Embedded Systems 2026  |  Page " counter(page);
+      font-size: 8.5pt;
+      color: #64748b;
+      font-family: 'Sukhumvit Set', 'Thonburi', -apple-system, sans-serif;
+    }
+  }
+  @page :first {
+    margin: 18mm 18mm 18mm 18mm;
+    @bottom-right { content: none; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Sukhumvit Set', 'Thonburi', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 9.4pt;
+    line-height: 1.46;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  /* Dedicated Cover Page (excluded from 10-page limit per Section 4.5 #2) */
+  .cover {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 256mm;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 26mm 18mm 18mm 18mm;
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 35%, #f8fafc 100%);
+  }
+  .cover-badge {
+    display: inline-block;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .cover h1 {
+    font-size: 25pt;
+    line-height: 1.18;
+    margin: 0 0 10px 0;
+    color: #0f172a;
+    border: none;
+  }
+  .cover-sub {
+    font-size: 12.5pt;
+    color: #334155;
+    margin: 0 0 22px 0;
+    line-height: 1.45;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 18px 0 24px 0;
+  }
+  .kpi {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #1d4ed8;
+    border-radius: 8px;
+    padding: 10px 10px;
+  }
+  .kpi.green { border-top-color: #047857; }
+  .kpi.orange { border-top-color: #c2410c; }
+  .kpi.indigo { border-top-color: #4f46e5; }
+  .kpi-val { font-size: 14pt; font-weight: 800; color: #0f172a; }
+  .kpi-lbl { font-size: 8pt; color: #475569; margin-top: 2px; }
+
+  .team-card {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 10px;
+  }
+  .team-card h3 {
+    margin: 0 0 8px 0;
+    font-size: 10.5pt;
+    color: #1e3a8a;
+  }
+  .team-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.2pt;
+  }
+  .team-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .team-table tr:last-child td { border-bottom: none; }
+  .cover-footer {
+    border-top: 1px solid #cbd5e1;
+    padding-top: 12px;
+    font-size: 9pt;
+    color: #475569;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Body typography */
+  h2 {
+    font-size: 13pt;
+    color: #0f172a;
+    border-bottom: 1.8px solid #1d4ed8;
+    padding-bottom: 3px;
+    margin: 16px 0 8px 0;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 10.6pt;
+    color: #1e3a8a;
+    margin: 11px 0 5px 0;
+    break-after: avoid;
+  }
+  p { margin: 0 0 7px 0; text-align: justify; }
+  ul, ol { margin: 0 0 8px 0; padding-left: 18px; }
+  li { margin-bottom: 3.5px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 8.2pt;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 11px 0;
+    font-size: 8.3pt;
+    line-height: 1.35;
+    break-inside: avoid;
+  }
+  th {
+    background: #1e293b;
+    color: #fff;
+    text-align: left;
+    padding: 5px 6px;
+    font-weight: 700;
+  }
+  td {
+    border: 1px solid #cbd5e1;
+    padding: 4.5px 6px;
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  .diagram-box {
+    margin: 8px 0 12px 0;
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+  .diagram-caption {
+    text-align: center;
+    font-size: 8.3pt;
+    color: #475569;
+    margin-top: 5px;
+    font-style: italic;
+  }
+  hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 10px 0;
+  }
+  a { color: #1d4ed8; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="cover-badge">CEDT EMBEDDED SYSTEMS FINAL PROJECT 2026 · SMART DEVICES</div>
+    <h1>SleepGuardian (Team G31)</h1>
+    <p class="cover-sub">
+      Privacy-First Edge-AI Dormitory Sleep Environment Monitor<br/>
+      Dual ESP32-S3 Zero-Docker Architecture with On-MCU Audio Classification, Offline Closed-Loop Actuation, and CA-Verified TLS Cloud Telemetry
+    </p>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val">3.45 ms</div>
+        <div class="kpi-lbl">Gateway Commit-to-ACK p50 Latency (E4)</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-val">0.0% Loss</div>
+        <div class="kpi-lbl">3 Concurrent Nodes · 60/60 Stress ACKs</div>
+      </div>
+      <div class="kpi orange">
+        <div class="kpi-val">71.9% F1</div>
+        <div class="kpi-lbl">On-MCU MLP Audio AI (579 params, E7)</div>
+      </div>
+      <div class="kpi indigo">
+        <div class="kpi-val">10 / 10</div>
+        <div class="kpi-lbl">Embedded Depth (E1, E2, E4, E5, E7 + E8)</div>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <h3>Team G31 (putterlovemom2) — Members &amp; Roles</h3>
+      <table class="team-table">
+        <tr><td><strong>6833211521</strong></td><td>นายภัทรดนัย อัคราช</td><td>Project Manager &amp; Test Lead</td></tr>
+        <tr><td><strong>6833028021</strong></td><td>นายจิรณินท์ พิริยะวัฒน์</td><td>Embedded Hardware Assembly &amp; Wiring</td></tr>
+        <tr><td><strong>6833072621</strong></td><td>นายณภัทร ศรวิชัย</td><td>System Architect, Circuit Blueprint &amp; On-Device ML</td></tr>
+        <tr><td><strong>6833249421</strong></td><td>นายศรวัสย์ ศรีสาคร</td><td>Enclosure, Mechanical Integration &amp; 3D Modeling</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <div>
+      <strong>Department of Computer Engineering, Faculty of Engineering</strong><br/>
+      Chulalongkorn University · Course 2110366 / CEDT Embedded Systems
+    </div>
+    <div style="text-align:right;">
+      <strong>GitHub:</strong> https://github.com/fifaak/embed_finalproj<br/>
+      <strong>Submission:</strong> December 2026
+    </div>
+  </div>
+</section>
+
+<main>
+<h2 id="1-introduction-and-problem-statement">1. Introduction and
+Problem Statement</h2>
+<p>University students living in dormitories and rented rooms frequently
+experience fragmented rest caused by environmental disturbances—elevated
+CO₂ from poorly ventilated air-conditioned rooms, warm or humid air,
+ambient light, corridor talking, roommate snoring, and unattended
+alarms. Although individual consumer gadgets exist, environmental
+telemetry and acoustic disturbance logs are scattered across
+incompatible ecosystems, and residents typically only realize their room
+environment degraded after waking up fatigued.</p>
+<p><strong>Problem Statement:</strong> Dormitory residents lack an
+affordable, unified, privacy-preserving embedded monitoring system that
+continuously measures bedroom climate, classifies acoustic disturbances
+locally without ever recording or uploading speech, alerts residents
+immediately even during campus Wi-Fi outages, and correlates room
+conditions with disturbance events on a single timeline.</p>
+<p><strong>Target Users &amp; Scope:</strong> Our target users are
+dormitory students (starting with a single consenting student room,
+scaling cleanly to multiple rooms/nodes). Because bedrooms are private
+spaces, we enforce two strict boundaries:</p>
+<ol type="1">
+<li><strong>Non-medical scope:</strong> SleepGuardian performs
+room-environment monitoring and 3-class acoustic disturbance
+classification (<code>snore</code>, <code>talking_alarm</code>,
+<code>ambient</code>); it does <strong>not</strong> perform clinical
+sleep staging or medical diagnosis.</li>
+<li><strong>Privacy by design:</strong> Raw 16 kHz PCM audio never
+leaves the Sensor Node's SRAM—after on-MCU feature extraction and
+inference, the buffer is immediately zeroed (<code>memset</code>), and a
+physical hardware mute button (<code>KY-004</code> on
+<code>GPIO 15</code>) stops the I²S DMA peripheral completely.</li>
+</ol>
+<hr />
+<h2 id="2-related-work-and-comparison-with-similar-solutions">2. Related
+Work and Comparison with Similar Solutions</h2>
+<p>To position SleepGuardian against commercial and academic
+alternatives, we evaluated four representative sleep and room-monitoring
+products:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">System</th>
+<th style="text-align: left;">Sensing Modalities</th>
+<th style="text-align: center;">On-Device Audio AI</th>
+<th style="text-align: center;">Local Physical Actuator</th>
+<th style="text-align: center;">Works Offline (No Internet)</th>
+<th style="text-align: center;">Raw Audio Privacy</th>
+<th style="text-align: center;">Approx. Cost (THB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Withings Sleep Analyzer</strong>
+[1]</td>
+<td style="text-align: left;">Pneumatic mat (HR, breathing, snore)</td>
+<td style="text-align: center;">Cloud / companion app</td>
+<td style="text-align: center;">None</td>
+<td style="text-align: center;">Partial (syncs via cloud)</td>
+<td style="text-align: center;">Proprietary</td>
+<td style="text-align: center;">~฿5,500</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Qingping Air Monitor Lite</strong>
+[2]</td>
+<td style="text-align: left;">CO₂, PM2.5, Temp, RH</td>
+<td style="text-align: center;">None</td>
+<td style="text-align: center;">None (screen only)</td>
+<td style="text-align: center;">Local display only</td>
+<td style="text-align: center;">N/A</td>
+<td style="text-align: center;">~฿2,600</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Eve Room (HomeKit)</strong>
+[3]</td>
+<td style="text-align: left;">VOC, Temp, RH</td>
+<td style="text-align: center;">None</td>
+<td style="text-align: center;">None</td>
+<td style="text-align: center;">Local Thread/BLE</td>
+<td style="text-align: center;">N/A</td>
+<td style="text-align: center;">~฿3,800</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Amazon Halo Rise</strong> [4]</td>
+<td style="text-align: left;">mmWave radar, Temp, RH, Light</td>
+<td style="text-align: center;">Cloud-dependent</td>
+<td style="text-align: center;">Wake light</td>
+<td style="text-align: center;">No (cloud required)</td>
+<td style="text-align: center;">Cloud service</td>
+<td style="text-align: center;">~฿5,000</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SleepGuardian G31
+(Ours)</strong></td>
+<td style="text-align: left;"><strong>Audio AI, IMU, PPG, RTC, mmWave,
+eCO₂/TVOC/AQI, Temp, RH (+Light)</strong></td>
+<td style="text-align: center;"><strong>Yes (ESP32-S3 MLP, 579
+params)</strong></td>
+<td style="text-align: center;"><strong>Yes (SG90 Flag + Buzzer +
+RGB)</strong></td>
+<td style="text-align: center;"><strong>Full (SoftAP + PSRAM/LittleFS +
+LAN UI)</strong></td>
+<td style="text-align: center;"><strong>Strict (RAM wiped, hardware
+mute)</strong></td>
+<td style="text-align: center;"><strong>~฿2,400</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Commercial air-quality monitors lack acoustic disturbance awareness
+and physical closed-loop actuation, while commercial sleep trackers omit
+bedroom CO₂/TVOC sensing, require cloud subscriptions, or rely on
+wearables that students find uncomfortable overnight. SleepGuardian
+bridges this gap using a <strong>Dual ESP32-S3 Zero-Docker
+architecture</strong> that eliminates the cost and setup complexity of a
+single-board Linux computer while retaining full local persistence, an
+embedded MQTT broker, an embedded web/3D dashboard, and CA-verified TLS
+cloud uplinks.</p>
+<hr />
+<h2 id="3-system-architecture-and-engineering-design">3. System
+Architecture and Engineering Design</h2>
+<h3 id="31-dual-esp32-s3-architecture-and-data-flow">3.1 Dual ESP32-S3
+Architecture and Data Flow</h3>
+
+<div class="diagram-box">
+<svg viewBox="0 0 880 355" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c2410c"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+  </defs>
+
+  <!-- Board 1: Sensor Node -->
+  <rect x="12" y="16" width="250" height="218" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+  <rect x="12" y="16" width="250" height="32" rx="10" fill="#1d4ed8"/>
+  <rect x="12" y="34" width="250" height="14" fill="#1d4ed8"/>
+  <text x="137" y="37" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">BOARD 1: SENSOR NODE (ESP32-S3)</text>
+  <text x="24" y="66" fill="#0f172a" font-size="10.5" font-weight="600">• INMP441 I²S Mic → MLP Audio AI (E7)</text>
+  <text x="34" y="80" fill="#475569" font-size="9.5">16 kHz PCM wiped immediately in RAM (M7)</text>
+  <text x="24" y="98" fill="#0f172a" font-size="10.5">• MPU-6050 IMU (0x69) + MAX30102 (0x57)</text>
+  <text x="24" y="116" fill="#0f172a" font-size="10.5">• DS3231 RTC (0x68) + AT24C32 (0x56)</text>
+  <text x="24" y="134" fill="#0f172a" font-size="10.5">• HLK-LD2410C mmWave (UART, opt. 5V)</text>
+  <text x="24" y="152" fill="#0f172a" font-size="10.5">• KY-004 Hardware Mute ISR (GPIO15) [E2]</text>
+  <text x="24" y="170" fill="#0f172a" font-size="10.5">• KY-016 Status RGB LED (GPIO11-13)</text>
+  <rect x="24" y="182" width="226" height="40" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="137" y="198" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="700">5 Pinned FreeRTOS Tasks (E1)</text>
+  <text x="137" y="213" text-anchor="middle" fill="#1e40af" font-size="9.5">600-Slot PSRAM Ring (10 min offline E4)</text>
+
+  <!-- Arrow Node <-> Gateway -->
+  <line x1="264" y1="86" x2="352" y2="86" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <text x="308" y="70" text-anchor="middle" fill="#1e40af" font-size="9.5" font-weight="700">SoftAP Wi-Fi</text>
+  <text x="308" y="81" text-anchor="middle" fill="#334155" font-size="8.8">MQTT :1883 (1 Hz)</text>
+  <line x1="354" y1="120" x2="266" y2="120" stroke="#047857" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arrGreen)"/>
+  <text x="310" y="135" text-anchor="middle" fill="#047857" font-size="9" font-weight="700">Commit-before-ACK</text>
+  <text x="310" y="146" text-anchor="middle" fill="#475569" font-size="8.5">p50 = 3.45 ms (E4)</text>
+
+  <!-- Board 2: Gateway -->
+  <rect x="356" y="16" width="268" height="218" rx="10" fill="#f0fdf4" stroke="#047857" stroke-width="1.8"/>
+  <rect x="356" y="16" width="268" height="32" rx="10" fill="#047857"/>
+  <rect x="356" y="34" width="268" height="14" fill="#047857"/>
+  <text x="490" y="37" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">BOARD 2: GATEWAY (ESP32-S3)</text>
+  <text x="368" y="66" fill="#0f172a" font-size="10.5" font-weight="600">• WIFI_AP_STA + PicoMQTT Broker (:1883)</text>
+  <text x="368" y="84" fill="#0f172a" font-size="10.5">• Room I²C (SDA=8, SCL=9) [M1/E8]:</text>
+  <text x="378" y="99" fill="#065f46" font-size="9.8" font-weight="600">AHT21 (0x38: °C/%RH) + ENS160 (0x53: eCO₂/TVOC)</text>
+  <text x="368" y="117" fill="#0f172a" font-size="10.5">• 64-bit Sliding Dedup + Allowlist (E4/E5)</text>
+  <text x="368" y="135" fill="#0f172a" font-size="10.5">• Policy Engine: 20/30s alarm → Actuator (M4)</text>
+  <text x="368" y="153" fill="#0f172a" font-size="10.5">• PSRAM Rings + LittleFS /events.json</text>
+  <text x="368" y="171" fill="#0f172a" font-size="10.5">• Embedded Web + 3D SPA (HTTP :80)</text>
+  <rect x="368" y="182" width="244" height="40" rx="6" fill="#dcfce7" stroke="#86efac"/>
+  <text x="490" y="198" text-anchor="middle" fill="#065f46" font-size="10" font-weight="700">Zero-Docker Standalone Edge</text>
+  <text x="490" y="213" text-anchor="middle" fill="#047857" font-size="9.5">48-Slot Cloud Outbox · 8,196 KB Free Heap</text>
+
+  <!-- Arrows to Cloud & Alerts -->
+  <line x1="626" y1="74" x2="686" y2="74" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="656" y="61" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="700">TLS :8883</text>
+  <text x="656" y="70" text-anchor="middle" fill="#64748b" font-size="8">DigiCert G2</text>
+
+  <line x1="626" y1="158" x2="686" y2="158" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="656" y="145" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="700">HTTPS :443</text>
+  <text x="656" y="154" text-anchor="middle" fill="#64748b" font-size="8">GlobalSign</text>
+
+  <!-- ThingSpeak -->
+  <rect x="690" y="26" width="178" height="84" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="779" y="48" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">ThingSpeak Cloud (M5)</text>
+  <text x="779" y="66" text-anchor="middle" fill="#475569" font-size="9.5">CA-Verified MQTT TLS (E5)</text>
+  <text x="779" y="81" text-anchor="middle" fill="#475569" font-size="9.5">Raw Room + Node Telemetry</text>
+  <text x="779" y="96" text-anchor="middle" fill="#047857" font-size="9" font-weight="600">20 s Cadence · No Raw Audio</text>
+
+  <!-- Discord -->
+  <rect x="690" y="122" width="178" height="80" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+  <text x="779" y="144" text-anchor="middle" fill="#312e81" font-size="11.5" font-weight="700">Discord Bot Alerts (M6)</text>
+  <text x="779" y="162" text-anchor="middle" fill="#4338ca" font-size="9.5">CA-Verified HTTPS POST (E5)</text>
+  <text x="779" y="177" text-anchor="middle" fill="#475569" font-size="9.5">Sustained Alarm + Event ID</text>
+  <text x="779" y="192" text-anchor="middle" fill="#4338ca" font-size="9" font-weight="600">600 s Cooldown Guard</text>
+
+  <!-- Local Actuator Box (Bottom Left/Center) -->
+  <line x1="435" y1="236" x2="435" y2="270" stroke="#c2410c" stroke-width="2" marker-end="url(#arrOrange)"/>
+  <text x="355" y="258" text-anchor="middle" fill="#c2410c" font-size="9.2" font-weight="700">Offline Closed Loop (M2/M4)</text>
+
+  <rect x="245" y="274" width="320" height="68" rx="9" fill="#fff7ed" stroke="#c2410c" stroke-width="1.6"/>
+  <text x="405" y="294" text-anchor="middle" fill="#9a3412" font-size="11" font-weight="700">LOCAL PHYSICAL ACTUATOR &amp; FEEDBACK</text>
+  <text x="405" y="311" text-anchor="middle" fill="#0f172a" font-size="10">SG90 Alert Flag: GPIO 2 (LEDC Ch 6, 50 Hz, 0°↔70°, 600 ms release)</text>
+  <text x="405" y="328" text-anchor="middle" fill="#475569" font-size="9.5">Active Buzzer (GPIO 1, 2.4 kHz) + Status RGB LED (GPIO 4/5/6)</text>
+
+  <!-- Dashboards Box (Bottom Right) -->
+  <line x1="560" y1="236" x2="660" y2="272" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="588" y="274" width="280" height="68" rx="9" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="728" y="294" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">INTERACTIVE DASHBOARDS (M5)</text>
+  <text x="728" y="311" text-anchor="middle" fill="#334155" font-size="9.8">Built-in ESP32 SPA &amp; 3D Explorer (:80, / &amp; /3d)</text>
+  <text x="728" y="328" text-anchor="middle" fill="#475569" font-size="9.5">Next.js 16 + Three.js Thai Room UI (:3000 via /api/dashboard)</text>
+</svg>
+<div class="diagram-caption">Figure 1: SleepGuardian G31 Dual ESP32-S3 Zero-Docker Architecture, Closed-Loop Local Actuation, and CA-Verified Cloud Data Flow.</div>
+</div>
+
+
+<p><strong>Proposal-to-Final Hardware Refinements (per Brief Section
+4.4):</strong></p>
+<ol type="1">
+<li><strong>Gateway Compute (Raspberry Pi 5 → ESP32-S3 N16R8):</strong>
+Replacing the Pi 5 + Docker stack with a second ESP32-S3 running
+<code>WIFI_AP_STA</code>, <code>PicoMQTT::Server</code>,
+<code>LittleFS</code>, and <code>WebServer</code> cut BOM cost by
+~฿3,000, reduced boot time to &lt;3 s, and removed all OS/Docker failure
+modes while preserving every protocol and cloud feature. An optional
+Next.js 16 + Three.js LAN dashboard (<code>:3000</code>) consumes the
+Gateway's <code>/api/dashboard</code> endpoint alongside the Gateway's
+built-in SPA (<code>:80</code>).</li>
+<li><strong>Gateway Climate Sensors (BME280 + SCD41 → ENS160 +
+AHT21):</strong> Replaced the costly SCD41 + BME280 pair with the
+compact <code>ENS160 + AHT21</code> dual-sensor module
+(<code>0x53</code> + <code>0x38</code>, providing Temp, RH, eCO₂, TVOC,
+and AQI with live temperature/humidity compensation), with optional
+<code>BH1750</code> (<code>0x23</code>) lux support ready in
+firmware.</li>
+<li><strong>Actuator Drive (PCA9685 → Direct LEDC PWM on GPIO
+2):</strong> During integration testing, our PCA9685 breakout module
+held <code>SDA (GPIO 8)</code> permanently <code>LOW</code>, blocking
+the shared I²C bus. We moved SG90 actuation directly to <strong>ESP32-S3
+LEDC Channel 6 (dedicated Timer 3, 50 Hz, 14-bit resolution) on
+<code>GPIO 2</code></strong>, powered from the 5 V rail of the expansion
+board (fed by a 9 V DC battery supply). This completely isolated servo
+current from USB power and restored clean I²C operation on
+<code>GPIO 8/9</code>.</li>
+<li><strong>Notification Channel (Telegram → Discord Bot API):</strong>
+Migrated remote alert delivery to Discord REST API over CA-verified
+HTTPS (<code>GlobalSign Root CA</code>) for direct team channel
+visibility; ThingSpeak remains our primary cloud time-series platform
+over CA-verified MQTT TLS (<code>:8883</code>).</li>
+</ol>
+<h3 id="32-hardware-bom-and-verified-pin-map">3.2 Hardware BOM and
+Verified Pin Map</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Board</th>
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;">Interface / Pins</th>
+<th style="text-align: left;">Role &amp; Rubric Item</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
+<td style="text-align: left;">ESP32-S3 DevKitC-1 N16R8</td>
+<td style="text-align: left;">16 MB Flash, 8 MB Octal PSRAM</td>
+<td style="text-align: left;">Sensor Node MCU (E1, E2, E4, E7, E8)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
+<td style="text-align: left;"><strong>INMP441</strong> Digital MEMS
+Mic</td>
+<td style="text-align: left;">I²S: <code>SCK=GPIO6</code>,
+<code>WS=GPIO4</code>, <code>SD=GPIO5</code></td>
+<td style="text-align: left;"><strong>Sensor 1:</strong> 16 kHz audio
+for on-MCU AI (M1, M4, E7)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
+<td style="text-align: left;"><strong>MPU-6050</strong> 6-Axis IMU</td>
+<td style="text-align: left;">I²C <code>0x69</code>
+(<code>AD0→3.3V</code>), <code>SDA=2, SCL=1</code></td>
+<td style="text-align: left;"><strong>Sensor 2:</strong> Bed motion
+intensity &amp; burst count (M1, E8)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
+<td style="text-align: left;"><strong>MAX30102</strong> Optical PPG</td>
+<td style="text-align: left;">I²C <code>0x57</code>
+(<code>PartID=0x15</code>), <code>SDA=2, SCL=1</code></td>
+<td style="text-align: left;"><strong>Sensor 3:</strong> Optical PPG
+bedside presence/HR (M1, E8)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
+<td style="text-align: left;"><strong>DS3231</strong> RTC + AT24C32</td>
+<td style="text-align: left;">I²C <code>0x68</code> / <code>0x56</code>,
+<code>SDA=2, SCL=1</code></td>
+<td style="text-align: left;">Hardware timekeeping synced via Gateway
+ACK (E8)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
+<td style="text-align: left;"><strong>HLK-LD2410C</strong> 24 GHz
+mmWave</td>
+<td style="text-align: left;">UART <code>RX=18, TX=21</code>,
+<code>OUT=GPIO10</code></td>
+<td style="text-align: left;"><strong>Sensor 4 (Optional 5V):</strong>
+Non-contact bed presence</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
+<td style="text-align: left;"><strong>KY-004</strong> Tactile Mute +
+<strong>KY-016</strong> RGB</td>
+<td style="text-align: left;"><code>GPIO15</code> (<code>FALLING</code>
+ISR) · <code>GPIO11/12/13</code></td>
+<td style="text-align: left;">Hardware privacy mute interrupt (E2, M7) +
+status LED</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
+<td style="text-align: left;">ESP32-S3 DevKitC-1 N16R8</td>
+<td style="text-align: left;"><code>WIFI_AP_STA</code>, LittleFS + 8 MB
+PSRAM</td>
+<td style="text-align: left;">Standalone Gateway + Broker + Web/3D
+UI</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
+<td style="text-align: left;"><strong>AHT21</strong> Temp &amp;
+Humidity</td>
+<td style="text-align: left;">I²C <code>0x38</code>,
+<code>SDA=GPIO8</code>, <code>SCL=GPIO9</code></td>
+<td style="text-align: left;"><strong>Sensor 5:</strong> Room
+temperature (°C) &amp; RH (%) (M1, E8)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
+<td style="text-align: left;"><strong>ENS160</strong> Air Quality</td>
+<td style="text-align: left;">I²C <code>0x53</code>,
+<code>SDA=GPIO8</code>, <code>SCL=GPIO9</code></td>
+<td style="text-align: left;"><strong>Sensor 6:</strong> eCO₂ (ppm),
+TVOC (ppb), AQI (M1, E8)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
+<td style="text-align: left;"><strong>SG90</strong> Micro Servo +
+Flag</td>
+<td style="text-align: left;"><code>GPIO 2</code> (LEDC Ch 6, Timer 3,
+50 Hz) + 5 V rail</td>
+<td style="text-align: left;"><strong>Physical Actuator (M2):</strong>
+Alert flag <code>0° ↔︎ 70°</code> + 600 ms safe PWM release (M7)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
+<td style="text-align: left;">Active Buzzer + Status RGB LED</td>
+<td style="text-align: left;"><code>GPIO 1</code> (LEDC Ch 4, 2.4 kHz) ·
+<code>GPIO 4/5/6</code></td>
+<td style="text-align: left;">Local audible + visual alarm feedback</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-embedded-engineering-depth-ii--1010-points">3.3 Embedded
+Engineering Depth (II′ — 10/10 Points)</h3>
+<ul>
+<li><strong>E1 — FreeRTOS Multitasking:</strong> Board 1 runs <strong>5
+pinned FreeRTOS tasks</strong> synchronized via queues
+(<code>qAudio</code>, <code>qMotion</code>), mutexes (<code>mI2c</code>,
+<code>mRing</code>), and event flags: <code>control</code> (Core 0, P6 —
+mute ISR + LED), <code>audio</code> (Core 1, P5 — dedicated core for 16
+kHz I²S DMA + AI inference so networking never causes audio drops),
+<code>motion</code> (Core 0, P4 — IMU/I²C), <code>packer</code> (Core 0,
+P3 — 1 Hz packet assembly into 600-slot PSRAM ring), and
+<code>net</code> (Core 0, P2 — Wi-Fi SoftAP + MQTT + ACK). Board 2 runs
+<code>gw_env</code> (Core 0, P3 — 5 s I²C polling &amp; ThingSpeak
+enqueuing) and <code>gw_uplink</code> (Core 0, P2 — STA Wi-Fi, NTP, and
+CA-verified TLS outbox draining) alongside Core 1's MQTT broker &amp;
+HTTP server.</li>
+<li><strong>E2 — Interrupt-Driven I/O:</strong> The <code>KY-004</code>
+mute switch on <code>GPIO 15</code> uses an <code>IRAM_ATTR</code>
+<code>FALLING</code>-edge hardware ISR (<code>muteIsr</code>) with 200
+ms debounce that executes <strong>zero blocking I/O</strong>, calling
+only <code>vTaskNotifyGiveFromISR()</code> to wake
+<code>control_task</code> immediately (latency &lt;1 ms) to stop I²S
+capture and switch the LED solid red.</li>
+<li><strong>E4 — Reliable Communication &amp;
+Store-and-Forward:</strong> Every 1 Hz telemetry packet carries
+<code>(node_id, boot_id, seq)</code>. Board 1 buffers up to <strong>600
+packets (10 minutes)</strong> in PSRAM and only advances its read cursor
+upon receiving <code>sg/v1/node/&lt;id&gt;/ack</code> with
+<code>status="committed"</code>. Board 2 enforces
+<strong>commit-before-ACK</strong> into its PSRAM/LittleFS store using a
+64-bit sliding deduplication bitmap (<code>seen_mask</code>) that drops
+duplicates idempotently while accepting out-of-order packets. Board 2
+also maintains a 48-slot cloud outbox and LittleFS
+<code>/events.json</code> persistence across reboots.</li>
+<li><strong>E5 — Security:</strong> Cloud uplinks enforce <strong>TLS
+1.2+ with pinned Root CA certificates</strong>
+(<code>tls_roots.h</code>: DigiCert Global Root G2 for ThingSpeak
+<code>:8883</code>, GlobalSign Root CA for Discord <code>:443</code>).
+Board 2 validates every incoming node against a strict allowlist
+(<code>kAllowedNodes</code>) and rejects any payload containing
+<code>waveform</code>, <code>pcm</code>, or <code>raw_audio</code> keys.
+All credentials reside in gitignored <code>secrets.h</code> /
+<code>.env</code> files (<code>secrets.h.example</code> provided).</li>
+<li><strong>E7 — On-Device AI on MCU:</strong> Model
+<code>sg-mlp24-esc50-v1</code> runs directly on Board 1's ESP32-S3 Core
+1. Every 1-second frame (16,000 samples @ 16 kHz) is converted into a
+20-dimensional DSP feature vector (6 time/spectral descriptors + 14
+log-Goertzel filterbank energies spanning 120–3600 Hz), normalized via
+<code>StandardScaler</code>, and classified by a 2-layer MLP
+(<code>20 → 24 ReLU → 3 Softmax</code>, <strong>579 float32 parameters ≈
+2.3 KB weights</strong>). Trained on 50% real ESC-50 (Folds 1–3) + 50%
+synthetic room audio, it achieves <strong>71.9% accuracy / 0.719
+macro-F1</strong> on the held-out real ESC-50 Fold 5 benchmark, driving
+Board 2's closed-loop policy engine (<code>≥20/30 s talking_alarm</code>
+@ conf <code>≥0.80</code> raises the SG90 flag, triggers buzzer +
+Discord alert, with 600 s cooldown).</li>
+<li><strong>E8 — Low-Level Register-Level I²C Drivers (Backup
+Depth):</strong> Custom bare-Wire register drivers were written for
+<code>MPU-6050</code> (<code>PWR_MGMT_1/2</code> wake + direct 6-byte
+<code>0x3B</code> burst), <code>MAX30102</code>
+(<code>PartID 0xFF</code> verification), <code>DS3231</code> BCD time
+sync, <code>AHT21</code> (<code>0xBE</code> init + <code>0xAC</code>
+20-bit trigger/unpack), <code>ENS160</code> (<code>0x10</code> mode +
+<code>0x13</code> T/RH compensation + <code>0x21</code> AQI/TVOC/eCO₂),
+and <code>BH1750</code> (<code>0x20</code> one-time high-res), plus a
+raw-GPIO I²C bus idle check and 9-clock bus recovery routine.</li>
+</ul>
+<h3 id="34-telemetry--ack-json-contract">3.4 Telemetry &amp; ACK JSON
+Contract</h3>
+<ul>
+<li><strong>Node → Gateway
+(<code>sg/v1/node/&lt;id&gt;/telemetry</code>, 1 Hz):</strong>
+<code>{"schema":"sg.telemetry.v1","node_id":"node-01","boot_id":"06e4f1c4","seq":1831,"ts_ms":1796559901565,"replayed":false,"muted":false,"presence":false,"label":"ambient","p_snore":0.04,"p_talking_alarm":0.02,"p_ambient":0.94,"rms_dbfs":-44.2,"motion_count":0,"motion_rms_g":0.008,"rssi":-21,"free_heap_kb":8303,"hw":{...}}</code></li>
+<li><strong>Gateway → Node
+(<code>sg/v1/node/&lt;id&gt;/ack</code>):</strong>
+<code>{"boot_id":"06e4f1c4","seq":1831,"status":"committed","dup":false,"gw_ts_ms":1796559901568}</code></li>
+</ul>
+<h3 id="35-safety-compliance-m7">3.5 Safety Compliance (M7)</h3>
+<p>All electronics operate strictly at <strong>3.3 V logic</strong> and
+<strong>5 V DC</strong> for the SG90 actuator (zero mains 220 V AC
+wiring; no liquids; no unprotected Li-ion cells). The SG90 alert flag is
+software-clamped to <code>[0°, 70°]</code>, automatically de-energizes
+PWM after <strong>600 ms</strong> (<code>GW_SERVO_RELEASE_MS</code>) to
+eliminate stall torque/heating, and can be manually lowered at any time
+via the dashboard or <code>POST /api/flag</code>.</p>
+<hr />
+<h2 id="4-testing-quantitative-metrics-and-analysis">4. Testing,
+Quantitative Metrics, and Analysis</h2>
+<h3
+id="41-test-plan-and-procedures-normal-edge-and-failure-conditions">4.1
+Test Plan and Procedures (Normal, Edge, and Failure Conditions)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">ID</th>
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">Test Procedure</th>
+<th style="text-align: left;">Expected Outcome</th>
+<th style="text-align: center;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>T1</strong></td>
+<td style="text-align: left;">Normal</td>
+<td style="text-align: left;">Stream live audio/IMU on
+<code>node-01</code> + live AHT21/ENS160 on Board 2; inspect embedded
+<code>:80</code> and Next.js <code>:3000</code> dashboards</td>
+<td style="text-align: left;">Live readings update every 1–5 s;
+ThingSpeak TLS &amp; Discord HTTPS succeed</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T2</strong></td>
+<td style="text-align: left;">Normal (M2/M4)</td>
+<td style="text-align: left;">Trigger <code>POST /api/flag</code>
+(<code>up</code>/<code>down</code>) and sustained alarm policy
+(<code>20/30 s</code>)</td>
+<td style="text-align: left;">SG90 rotates <code>0° ↔︎ 70°</code>,
+releases PWM after 600 ms, RGB LED + 2.4 kHz buzzer fire</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T3</strong></td>
+<td style="text-align: left;">Edge (Scalability)</td>
+<td style="text-align: left;">Run <code>scripts/run_benchmark.py</code>:
+connect <code>node-sim-01</code> &amp; <code>node-sim-02</code> at 20 Hz
+each while physical <code>node-01</code> streams live (3 concurrent
+nodes)</td>
+<td style="text-align: left;">Gateway tracks all 3 nodes independently
+with 0% loss and clean per-node stats</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T4</strong></td>
+<td style="text-align: left;">Edge (Security/M7)</td>
+<td style="text-align: left;">Publish from unauthorized
+<code>node-sim-03</code> and inject
+<code>"raw_audio":"forbidden_pcm"</code> key</td>
+<td style="text-align: left;">Gateway rejects unknown node and rejects
+raw-audio payload without committing</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T5</strong></td>
+<td style="text-align: left;">Failure (E4 Dedup/OOO)</td>
+<td style="text-align: left;">Re-inject 10 duplicate
+<code>(boot_id, seq)</code> frames; send <code>seq=32</code> before
+<code>seq=31</code>; burst-replay 20 buffered frames
+(<code>replayed=true</code>)</td>
+<td style="text-align: left;">10/10 flagged <code>dup=true</code> &amp;
+dropped; <code>seq=31</code> recovered via 64-bit mask; 20/20
+committed</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T6</strong></td>
+<td style="text-align: left;">Failure (I²C Bus Fault)</td>
+<td style="text-align: left;">Faulty PCA9685 pulls
+<code>SDA (GPIO 8)</code> permanently <code>LOW</code> on boot</td>
+<td style="text-align: left;">Bus idle check detects
+<code>SDA=LOW!</code>, runs 9-clock recovery, skips scan so
+Wi-Fi/MQTT/SG90 still boot</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T7</strong></td>
+<td style="text-align: left;">Failure (Hardware Mute)</td>
+<td style="text-align: left;">Press <code>KY-004</code>
+(<code>GPIO 15</code>) during live audio streaming</td>
+<td style="text-align: left;">ISR fires immediately; I²S stops, LED
+turns solid red, dashboard shows <code>muted=true</code></td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+</tbody>
+</table>
+<h3
+id="42-quantitative-performance-metrics-real-hardware-measurements">4.2
+Quantitative Performance Metrics (Real Hardware Measurements)</h3>
+<p>All metrics below were collected directly from our live Dual ESP32-S3
+deployment on <strong>6 Dec 2026</strong> via <a
+href="../scripts/run_benchmark.py"><code>scripts/run_benchmark.py</code></a>
+(full raw JSON in <a
+href="metrics/benchmark_results.json"><code>docs/metrics/benchmark_results.json</code></a>):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: left;">Measurement Method</th>
+<th style="text-align: center;">Trials (<span
+class="math inline"><em>n</em></span>)</th>
+<th style="text-align: center;">Mean ± SD</th>
+<th style="text-align: center;">Min / p50 / p95 / Max</th>
+<th style="text-align: center;">Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Gateway Internal Commit-to-ACK
+Latency</strong> (<code>node-01</code> physical)</td>
+<td style="text-align: left;"><code>esp_timer_get_time()</code> delta
+from MQTT RX to PSRAM commit + ACK publish</td>
+<td style="text-align: center;">71</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">p50
+<strong><code>3.45 ms</code></strong> · p95
+<strong><code>3.72 ms</code></strong></td>
+<td style="text-align: center;">&lt;50 ms</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>End-to-End Multi-Node RTT</strong>
+(<code>node-sim-01/02</code> + live <code>node-01</code>, 20 Hz
+stress)</td>
+<td style="text-align: left;">Client <code>perf_counter()</code> from
+MQTT publish to <code>status=committed</code> ACK</td>
+<td style="text-align: center;">60</td>
+<td
+style="text-align: center;"><strong><code>112.69 ± 114.31 ms</code></strong></td>
+<td style="text-align: center;"><code>20.35</code> /
+<strong><code>68.23</code></strong> / <code>268.52</code> /
+<code>580.52 ms</code></td>
+<td style="text-align: center;">&lt;500 ms p95</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Multi-Node Packet Delivery
+Rate</strong> (3 concurrent nodes)</td>
+<td style="text-align: left;">Committed ACKs / 60 stress frames across 2
+simulated + 1 physical node</td>
+<td style="text-align: center;">60</td>
+<td style="text-align: center;"><strong>100.0% (<code>0.0%</code>
+loss)</strong></td>
+<td style="text-align: center;">60 / 60 committed in
+<code>5.644 s</code></td>
+<td style="text-align: center;">≥99%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>E4 Backlog Burst Replay</strong>
+(20 buffered frames)</td>
+<td style="text-align: left;">Time to drain &amp; commit 20
+<code>replayed=true</code> frames after reconnect</td>
+<td style="text-align: center;">20</td>
+<td style="text-align: center;"><strong>20/20 in
+<code>1,979.7 ms</code></strong></td>
+<td style="text-align: center;">p50
+<strong><code>37.99 ms</code></strong> / packet</td>
+<td style="text-align: center;">0 duplicates</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SG90 Physical Actuator Cycle
+Time</strong> (<code>GPIO 2</code> PWM)</td>
+<td style="text-align: left;">End-to-end <code>POST /api/flag</code>
+(<code>up</code>/<code>down</code> × 4) including 600 ms safe PWM
+release + buzzer</td>
+<td style="text-align: center;">4</td>
+<td
+style="text-align: center;"><strong><code>958.13 ± 269.10 ms</code></strong></td>
+<td style="text-align: center;"><code>684.91</code> /
+<code>1,220.2</code> / <code>1,234.15</code> /
+<code>1,234.15 ms</code></td>
+<td style="text-align: center;">&lt;2 s</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Embedded HTTP
+<code>/api/dashboard</code> Latency</strong> (<code>13,017 B</code>
+JSON)</td>
+<td style="text-align: left;">Repeated HTTP GETs over iPhone Hotspot LAN
+(<code>172.20.10.3:80</code>)</td>
+<td style="text-align: center;">10</td>
+<td
+style="text-align: center;"><strong><code>430.43 ± 285.93 ms</code></strong></td>
+<td style="text-align: center;"><code>189.91</code> /
+<strong><code>332.50</code></strong> / <code>1,217.09</code> /
+<code>1,217.09 ms</code></td>
+<td style="text-align: center;">&lt;1 s p50</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>On-Device Audio AI Model
+(<code>sg-mlp24-esc50-v1</code>)</strong></td>
+<td style="text-align: left;">Held-out ESC-50 Fold 5 evaluation +
+ESP32-S3 firmware footprint</td>
+<td style="text-align: center;">Fold 5</td>
+<td style="text-align: center;"><strong>71.9% Acc / 0.719
+F1</strong></td>
+<td style="text-align: center;">579 params (~2.3 KB), Gateway RAM 14.3%
+/ Flash 33.5%</td>
+<td style="text-align: center;">≥70%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Live Cloud &amp; Room Telemetry
+Verification</strong></td>
+<td style="text-align: left;">Direct readback from
+<code>/api/dashboard</code> on Board 2</td>
+<td style="text-align: center;">Live</td>
+<td style="text-align: center;"><strong>AHT21:</strong>
+<code>25.75 °C, 68.6% RH</code></td>
+<td style="text-align: center;"><strong>ENS160:</strong>
+<code>517 ppm eCO₂, 81 ppb TVOC, AQI 2</code> · ThingSpeak TLS + Discord
+HTTPS verified</td>
+<td style="text-align: center;">Live TLS</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-analysis-and-comparison">4.3 Analysis and Comparison</h3>
+<ol type="1">
+<li><strong>Against Project Objectives:</strong> Every core engineering
+objective was met or exceeded. Gateway-side commit-before-ACK completed
+in <strong>3.45 ms (p50)</strong>—well under our 50 ms budget—and
+sustained <strong>3 concurrent nodes</strong> (1 physical + 2 simulated
+at 20× nominal rate) with <strong>0.0% packet loss</strong> and
+<strong>8,196 KB free PSRAM/heap headroom</strong>. E4 duplicate
+injection (10/10 dropped), out-of-order recovery, backlog burst replay
+(20/20 in 1.98 s), and M7 raw-audio rejection all passed 100%.</li>
+<li><strong>Against Commercial Solutions:</strong> Unlike Withings Sleep
+(~฿5,500) or Amazon Halo Rise (~฿5,000), SleepGuardian delivers combined
+air-quality (<code>eCO₂</code>, <code>TVOC</code>, <code>Temp</code>,
+<code>RH</code>) and privacy-preserving on-MCU audio classification for
+<strong>~฿2,400</strong>, continues logging and physically raising the
+SG90 alert flag when the Internet is disconnected, and exposes open
+JSON/MQTT interfaces rather than a closed vendor cloud.</li>
+<li><strong>Observed Variance:</strong> End-to-end Wi-Fi RTT
+(<code>68.23 ms</code> p50 vs <code>268.52 ms</code> p95) and HTTP
+<code>/api/dashboard</code> latency (<code>332.5 ms</code> p50 vs
+<code>1,217 ms</code> max) exhibit occasional spikes when
+<code>uplink_task</code> performs a blocking TLS handshake to ThingSpeak
+(<code>:8883</code>) on the shared single-radio Wi-Fi interface; local
+sensing and SoftAP packet buffering absorb this completely without
+dropping data.</li>
+</ol>
+<hr />
+<h2 id="5-discussion-engineering-challenges-and-conclusion">5.
+Discussion, Engineering Challenges, and Conclusion</h2>
+<p>Building a Dual ESP32-S3 system surfaced several instructive
+low-level hardware bugs that strengthened our final design:</p>
+<ul>
+<li><strong>ESP32-S3 Arduino <code>Wire</code> Repeated-Start
+Bug:</strong> <code>Wire.endTransmission(false)</code> triggered
+<code>i2cWriteReadNonStop Error 263</code> on Board 1's MAX30102/DS3231;
+switching to <code>endTransmission(true)</code> resolved all bus errors
+cleanly.</li>
+<li><strong>Pin &amp; Timer Conflicts:</strong>
+<code>MPU-6050 INT</code> initially collided with
+<code>INMP441 WS</code> on <code>GPIO 4</code> (resolved by moving to
+clean I²C polling while keeping <code>KY-004</code> on
+<code>GPIO 15</code> as our dedicated hardware ISR), and Board 2's SG90
+LEDC channel initially shared Timer 1 with the 5 kHz RGB LED (resolved
+by assigning SG90 to dedicated <strong>LEDC Channel 6 / Timer 3</strong>
+on <code>GPIO 2</code>).</li>
+<li><strong>Stuck-LOW I²C Bus Protection:</strong> When a faulty PCA9685
+pulled <code>SDA (GPIO 8)</code> permanently low, the boot-time I²C scan
+hung Wi-Fi startup. Adding a pre-<code>Wire.begin()</code> GPIO idle
+check + 9-clock recovery + direct <code>GPIO 2</code> PWM servo drive
+made the Gateway resilient to I²C bus faults.</li>
+<li><strong>Single-Socket HTTP Coalescing:</strong> Concurrent browser
+<code>fetch()</code> bursts previously overwhelmed the ESP32
+<code>WebServer</code>. Consolidating all dashboard state into a single
+<code>/api/dashboard</code> endpoint (~13 KB) with 1 s server-side
+coalescing in Next.js eliminated dropped updates.</li>
+</ul>
+<p><strong>Conclusion:</strong> SleepGuardian demonstrates that a
+dual-microcontroller ESP32-S3 architecture can deliver end-to-end
+reliable IoT sensing, on-device TinyML audio classification, physical
+closed-loop actuation, CA-verified TLS cloud integration, and
+interactive 2D/3D dashboards—without requiring a Raspberry Pi, Docker,
+or raw-audio cloud uploads.</p>
+<hr />
+<h2 id="6-team-roles-git-repository-and-ai-tool-declaration">6. Team
+Roles, Git Repository, and AI Tool Declaration</h2>
+<h3 id="61-member-roles-and-contributions">6.1 Member Roles and
+Contributions</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Student ID</th>
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">Role</th>
+<th style="text-align: left;">Core Responsibilities &amp;
+Contributions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>6833211521</strong></td>
+<td style="text-align: left;"><strong>นายภัทรดนัย อัคราช</strong></td>
+<td style="text-align: left;">Project Manager &amp; Test Lead</td>
+<td style="text-align: left;">รวบรวมความต้องการของ stakeholder,
+จัดลำดับความสำคัญ (priority), บริหาร timeline
+และทรัพยากรภายใต้ข้อจำกัดให้โปรเจกต์สำเร็จครบทุกเกณฑ์ (M1–M8, E1–E8),
+วางแผนการทดสอบและเก็บผล quantitative metrics
+(<code>scripts/run_benchmark.py</code>) รวมถึงจัดทำรายงานสรุป</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>6833028021</strong></td>
+<td style="text-align: left;"><strong>นายจิรณินท์ พิริยะวัฒน์</strong></td>
+<td style="text-align: left;">Embedded Hardware Assembly &amp;
+Wiring</td>
+<td style="text-align: left;">ต่อวงจรและประกอบบอร์ดฮาร์ดแวร์จริงทั้งฝั่ง Sensor
+Node (ESP32-S3 #1) และ Gateway (ESP32-S3 #2), เชื่อมต่อเซ็นเซอร์ I²C/I²S/UART
+และแอคชูเอเตอร์ SG90/Buzzer/RGB LED
+รวมถึงตรวจเช็กหน้างานให้ระบบทำงานได้จริง</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>6833072621</strong></td>
+<td style="text-align: left;"><strong>นายณภัทร ศรวิชัย</strong></td>
+<td style="text-align: left;">System Architect, Circuit Blueprint &amp;
+On-Device ML</td>
+<td style="text-align: left;">รับผิดชอบการเชื่อมต่อวงจรไฟฟ้า วางแผน Blueprint
+และออกแบบสถาปัตยกรรม/แนวทางการดำเนินงานของระบบ (Node–Gateway–Cloud)
+รวมถึงพัฒนาโมเดล Machine Learning (<code>sg-mlp24-esc50-v1</code>)
+สำหรับวิเคราะห์และประมวลผลข้อมูลเสียงบน MCU
+เพื่อนำไปทดสอบและประเมินผลในสถานการณ์จริง</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>6833249421</strong></td>
+<td style="text-align: left;"><strong>นายศรวัสย์ ศรีสาคร</strong></td>
+<td style="text-align: left;">Enclosure, Mechanical Integration &amp; 3D
+Visualization</td>
+<td style="text-align: left;">ออกแบบกล่องและการติดตั้งอุปกรณ์ (Enclosure &amp;
+Mechanical Integration) รวมถึงสร้างโมเดล 3D ของทั้ง Sensor Node และ Gateway
+(<code>3D-PRINT/</code>, <code>3d-model/sleepguardian-3d.html</code>)
+ตามข้อกำหนดบอร์ด เพื่อให้ประกอบและเปิดแก้สายง่าย เสียบพอร์ตครบ ระบายความร้อนได้ดี
+และเซ็นเซอร์อ่านค่าผ่านผนังกล่องได้ถูกต้อง พร้อมสำหรับทดสอบและ demo</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Public Git Repository:</strong> <a
+href="https://github.com/fifaak/embed_finalproj">https://github.com/fifaak/embed_finalproj</a>
+(zero credentials committed; verified via <code>.gitignore</code>
+excluding <code>secrets.h</code> and <code>.env</code>).</li>
+</ul>
+<h3 id="62-ai-tool-declaration-brief-section-46">6.2 AI Tool Declaration
+(Brief Section 4.6)</h3>
+<p>In accordance with Section 4.6 of the course brief, we declare our
+use of <strong>Google Antigravity (AI coding assistant)</strong> during
+development for: (1) accelerating firmware scaffolding and debugging
+(<code>gateway_main.cpp</code>, <code>gateway_web.h</code>,
+<code>dashboard/src/lib/data/gateway.ts</code>), (2) generating the
+pure-Python live benchmark harness
+(<code>scripts/run_benchmark.py</code>), and (3) assisting with
+documentation formatting and architecture diagrams. All hardware wiring,
+pin allocation, protocol design, live debugging, measurements, and final
+integration were executed, tested, and verified on physical ESP32-S3
+hardware by our team, and every member can explain their respective
+modules during Q&amp;A.</p>
+<hr />
+<h2 id="references">References</h2>
+<ol type="1">
+<li>Withings, <em>Sleep Analyzer Technical Specifications</em>, <a
+href="https://www.withings.com/sleep-analyzer">https://www.withings.com/sleep-analyzer</a></li>
+<li>Qingping Technology, <em>Qingping Air Monitor Lite Product
+Specifications</em>, <a
+href="https://www.qingping.co">https://www.qingping.co</a></li>
+<li>Eve Systems, <em>Eve Room — Indoor Air Quality Monitor</em>, <a
+href="https://www.evehome.com/en/eve-room">https://www.evehome.com/en/eve-room</a></li>
+<li>Amazon, <em>Halo Rise Bedside Sleep Tracker Overview</em>,
+2022.</li>
+<li>K. J. Piczak, "ESC: Dataset for Environmental Sound Classification,"
+<em>Proc. 23rd ACM International Conference on Multimedia</em>, pp.
+1015–1018, 2015.</li>
+<li>Espressif Systems, <em>ESP32-S3 Technical Reference Manual</em>,
+v1.5, 2024.</li>
+<li>MathWorks, <em>ThingSpeak MQTT API Documentation (TLS Port
+8883)</em>, <a
+href="https://www.mathworks.com/help/thingspeak/mqtt-api.html">https://www.mathworks.com/help/thingspeak/mqtt-api.html</a></li>
+</ol>
+
+</main>
+
+</body>
+</html>
