@@ -433,6 +433,50 @@ PSRAM/LittleFS + เว็บ LAN)</strong></td>
 SleepGuardian จึงอุดช่องว่างดังกล่าวด้วยสถาปัตยกรรม <strong>Dual ESP32-S3 แบบไร้
 Docker (Zero-Docker)</strong> ที่ลดต้นทุนและความซับซ้อนลง
 แต่ยังคงความน่าเชื่อถือระดับวิศวกรรมครบทุกด้าน</p>
+
+<div class="diagram-box" style="padding:8px 10px;">
+<svg viewBox="0 0 860 170" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+  <text x="12" y="18" font-size="11" font-weight="700" fill="#0f172a">เปรียบเทียบต้นทุนโดยประมาณ (บาท) และความสามารถหลักเทียบกับผลิตภัณฑ์ในท้องตลาด</text>
+  <!-- Gridlines -->
+  <line x1="190" y1="28" x2="190" y2="148" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="350" y1="28" x2="350" y2="148" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <line x1="510" y1="28" x2="510" y2="148" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <line x1="670" y1="28" x2="670" y2="148" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <text x="190" y="162" text-anchor="middle" font-size="8.5" fill="#64748b">฿0</text>
+  <text x="350" y="162" text-anchor="middle" font-size="8.5" fill="#64748b">฿2,000</text>
+  <text x="510" y="162" text-anchor="middle" font-size="8.5" fill="#64748b">฿4,000</text>
+  <text x="670" y="162" text-anchor="middle" font-size="8.5" fill="#64748b">฿6,000</text>
+
+  <!-- Bars (scale: ฿6,000 = 480px -> 0.08 px/THB) -->
+  <!-- SleepGuardian 2400 = 192px -->
+  <text x="182" y="47" text-anchor="end" font-size="9.5" font-weight="700" fill="#047857">SleepGuardian G31 (ของเรา)</text>
+  <rect x="190" y="34" width="192" height="17" rx="4" fill="#059669"/>
+  <text x="390" y="47" font-size="9" font-weight="700" fill="#047857">~฿2,400  [eCO₂ + On-MCU AI + SG90 ออฟไลน์ + Privacy]</text>
+
+  <!-- Qingping 2600 = 208px -->
+  <text x="182" y="71" text-anchor="end" font-size="9.2" fill="#334155">Qingping Air Monitor Lite</text>
+  <rect x="190" y="58" width="208" height="16" rx="4" fill="#94a3b8"/>
+  <text x="406" y="70" font-size="8.8" fill="#475569">~฿2,600  (ไม่มี Audio AI / ไม่มีแอคชูเอเตอร์)</text>
+
+  <!-- Eve Room 3800 = 304px -->
+  <text x="182" y="95" text-anchor="end" font-size="9.2" fill="#334155">Eve Room (HomeKit)</text>
+  <rect x="190" y="82" width="304" height="16" rx="4" fill="#94a3b8"/>
+  <text x="502" y="94" font-size="8.8" fill="#475569">~฿3,800  (วัดเฉพาะ VOC/Temp/RH)</text>
+
+  <!-- Halo Rise 5000 = 400px -->
+  <text x="182" y="119" text-anchor="end" font-size="9.2" fill="#334155">Amazon Halo Rise</text>
+  <rect x="190" y="106" width="400" height="16" rx="4" fill="#64748b"/>
+  <text x="598" y="118" font-size="8.8" fill="#475569">~฿5,000  (พึ่ง Cloud / ไม่วัด CO₂)</text>
+
+  <!-- Withings 5500 = 440px -->
+  <text x="182" y="143" text-anchor="end" font-size="9.2" fill="#334155">Withings Sleep Analyzer</text>
+  <rect x="190" y="130" width="440" height="16" rx="4" fill="#475569"/>
+  <text x="638" y="142" font-size="8.8" fill="#475569">~฿5,500  (ระบบปิด / ไม่วัดอากาศ)</text>
+</svg>
+<div class="diagram-caption">รูปที่ 1: กราฟเปรียบเทียบต้นทุนและขีดความสามารถของ SleepGuardian G31 เทียบกับผลิตภัณฑ์เชิงพาณิชย์ 4 รุ่น</div>
+</div>
+
+
 <hr />
 <h2
 id="3-การออกแบบสถาปัตยกรรมและวิศวกรรมระบบ-system-architecture--design">3.
@@ -517,7 +561,7 @@ Dual ESP32-S3 และการไหลของข้อมูล</h3>
   <text x="728" y="311" text-anchor="middle" fill="#334155" font-size="9.5">ESP32 Embedded SPA &amp; 3D (:80, / และ /3d)</text>
   <text x="728" y="328" text-anchor="middle" fill="#475569" font-size="9.2">Next.js 16 + Three.js ห้อง 3 มิติ (:3000)</text>
 </svg>
-<div class="diagram-caption">รูปที่ 1: สถาปัตยกรรม Dual ESP32-S3 แบบไร้ Docker การทำงานปิดวงจรแบบออฟไลน์ และการส่งข้อมูล TLS ขึ้นคลาวด์ของ SleepGuardian G31</div>
+<div class="diagram-caption">รูปที่ 2: สถาปัตยกรรม Dual ESP32-S3 แบบไร้ Docker การทำงานปิดวงจรแบบออฟไลน์ และการส่งข้อมูล TLS ขึ้นคลาวด์ของ SleepGuardian G31</div>
 </div>
 
 
@@ -680,7 +724,7 @@ UI</td>
     <div class="photo-cap"><strong>Board 2: Gateway จริง</strong><br/>ENS160/AHT21 + SG90 + ถ่าน 9V</div>
   </div>
 </div>
-<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 2: โมดูลฮาร์ดแวร์หลัก (ESP32-S3, SG90) และชุดวงจรจริงของ Board 1 (Sensor Node) และ Board 2 (Standalone Gateway)</div>
+<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 3: โมดูลฮาร์ดแวร์หลัก (ESP32-S3, SG90) และชุดวงจรจริงของ Board 1 (Sensor Node) และ Board 2 (Standalone Gateway)</div>
 
 
 <h3
@@ -964,6 +1008,115 @@ HTTPS ผ่าน</td>
 </tbody>
 </table>
 
+<div class="diagram-box" style="padding:8px 10px;">
+<svg viewBox="0 0 880 245" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+  <!-- LEFT PANEL: Latency Distribution (Min - p50 - Mean - p95/Max) -->
+  <rect x="4" y="4" width="470" height="236" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="16" y="24" font-size="10.8" font-weight="700" fill="#0f172a">ก) การกระจายตัวของค่าความหน่วงจริง (ms) — Min / p50 / p95 / Max</text>
+
+  <!-- X-axis grid: 0 to 1400 ms mapped to x=165..455 (290px -> 0.207 px/ms) -->
+  <line x1="165" y1="36" x2="165" y2="202" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="227" y1="36" x2="227" y2="202" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <line x1="289" y1="36" x2="289" y2="202" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <line x1="351" y1="36" x2="351" y2="202" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <line x1="413" y1="36" x2="413" y2="202" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <text x="165" y="216" text-anchor="middle" font-size="8.2" fill="#64748b">0</text>
+  <text x="227" y="216" text-anchor="middle" font-size="8.2" fill="#64748b">300</text>
+  <text x="289" y="216" text-anchor="middle" font-size="8.2" fill="#64748b">600</text>
+  <text x="351" y="216" text-anchor="middle" font-size="8.2" fill="#64748b">900</text>
+  <text x="413" y="216" text-anchor="middle" font-size="8.2" fill="#64748b">1200 ms</text>
+
+  <!-- Row 1: GW Commit-to-ACK p50=3.45, p95=3.72 -->
+  <text x="158" y="56" text-anchor="end" font-size="9" font-weight="700" fill="#1e293b">GW Commit→ACK (n=71)</text>
+  <rect x="165" y="45" width="4" height="14" rx="2" fill="#059669"/>
+  <text x="175" y="56" font-size="8.5" font-weight="700" fill="#047857">p50 3.45 · p95 3.72 ms</text>
+
+  <!-- Row 2: Backlog Replay p50=37.99 -->
+  <text x="158" y="88" text-anchor="end" font-size="9" font-weight="700" fill="#1e293b">E4 Replay/pkt (n=20)</text>
+  <rect x="165" y="77" width="10" height="14" rx="2" fill="#0284c7"/>
+  <text x="181" y="88" font-size="8.5" font-weight="700" fill="#0369a1">p50 37.99 ms (รวม 1.98 วิ)</text>
+
+  <!-- Row 3: 3-Node RTT min=20.35 (169), p50=68.23 (179), p95=268.52 (221), max=580.52 (285) -->
+  <text x="158" y="120" text-anchor="end" font-size="9" font-weight="700" fill="#1e293b">3-Node RTT 20Hz (n=60)</text>
+  <line x1="169" y1="116" x2="285" y2="116" stroke="#64748b" stroke-width="2"/>
+  <line x1="169" y1="110" x2="169" y2="122" stroke="#64748b" stroke-width="2"/>
+  <line x1="285" y1="110" x2="285" y2="122" stroke="#64748b" stroke-width="2"/>
+  <rect x="174" y="109" width="47" height="14" rx="3" fill="#2563eb"/>
+  <line x1="179" y1="109" x2="179" y2="123" stroke="#fff" stroke-width="2"/>
+  <text x="291" y="120" font-size="8.3" fill="#1e40af" font-weight="700">p50 68.2 · p95 268.5 ms</text>
+
+  <!-- Row 4: HTTP /api/dashboard min=189.9 (204), p50=332.5 (234), max=1217.1 (417) -->
+  <text x="158" y="152" text-anchor="end" font-size="9" font-weight="700" fill="#1e293b">HTTP Dashboard (n=10)</text>
+  <line x1="204" y1="148" x2="417" y2="148" stroke="#64748b" stroke-width="2"/>
+  <line x1="204" y1="142" x2="204" y2="154" stroke="#64748b" stroke-width="2"/>
+  <line x1="417" y1="142" x2="417" y2="154" stroke="#64748b" stroke-width="2"/>
+  <rect x="218" y="141" width="70" height="14" rx="3" fill="#6366f1"/>
+  <line x1="234" y1="141" x2="234" y2="155" stroke="#fff" stroke-width="2"/>
+  <text x="294" y="139" font-size="8.2" fill="#4338ca" font-weight="700">p50 332.5 ms (max 1,217)</text>
+
+  <!-- Row 5: SG90 Cycle min=684.9 (307), mean=958.1 (363), max=1234.2 (420) -->
+  <text x="158" y="184" text-anchor="end" font-size="9" font-weight="700" fill="#1e293b">SG90 Cycle GPIO2 (n=4)</text>
+  <line x1="307" y1="180" x2="420" y2="180" stroke="#9a3412" stroke-width="2"/>
+  <rect x="307" y="173" width="113" height="14" rx="3" fill="#ea580c"/>
+  <line x1="363" y1="173" x2="363" y2="187" stroke="#fff" stroke-width="2.2"/>
+  <text x="172" y="184" font-size="8" fill="#9a3412" font-weight="700">mean 958.1 ms (รวม 600ms release)</text>
+
+  <!-- Legend -->
+  <rect x="16" y="224" width="10" height="8" rx="2" fill="#2563eb"/><text x="30" y="231" font-size="7.8" fill="#475569">ช่วง p50–p95</text>
+  <line x1="95" y1="228" x2="112" y2="228" stroke="#64748b" stroke-width="2"/><text x="116" y="231" font-size="7.8" fill="#475569">ช่วง Min–Max</text>
+  <line x1="185" y1="223" x2="185" y2="233" stroke="#0f172a" stroke-width="2"/><text x="190" y="231" font-size="7.8" fill="#475569">ค่ากลาง (p50 / Mean)</text>
+
+  <!-- RIGHT PANEL: Reliability Bars + Memory Gauges -->
+  <rect x="484" y="4" width="392" height="236" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="496" y="24" font-size="10.8" font-weight="700" fill="#0f172a">ข) อัตราความสำเร็จ E4/AI และทรัพยากร ESP32-S3</text>
+
+  <!-- Reliability Horizontal Bars (max width 190px) -->
+  <text x="496" y="48" font-size="8.8" fill="#1e293b">3-Node Delivery (60/60)</text>
+  <rect x="625" y="38" width="190" height="12" rx="6" fill="#e2e8f0"/>
+  <rect x="625" y="38" width="190" height="12" rx="6" fill="#059669"/>
+  <text x="822" y="48" font-size="8.8" font-weight="700" fill="#047857">100%</text>
+
+  <text x="496" y="69" font-size="8.8" fill="#1e293b">E4 ตัดแพ็กเก็ตซ้ำ (10/10)</text>
+  <rect x="625" y="59" width="190" height="12" rx="6" fill="#e2e8f0"/>
+  <rect x="625" y="59" width="190" height="12" rx="6" fill="#059669"/>
+  <text x="822" y="69" font-size="8.8" font-weight="700" fill="#047857">100%</text>
+
+  <text x="496" y="90" font-size="8.8" fill="#1e293b">E4 Backlog Replay (20/20)</text>
+  <rect x="625" y="80" width="190" height="12" rx="6" fill="#e2e8f0"/>
+  <rect x="625" y="80" width="190" height="12" rx="6" fill="#0284c7"/>
+  <text x="822" y="90" font-size="8.8" font-weight="700" fill="#0369a1">100%</text>
+
+  <text x="496" y="111" font-size="8.8" fill="#1e293b">AI ESC-50 Fold 5 (Macro-F1)</text>
+  <rect x="625" y="101" width="190" height="12" rx="6" fill="#e2e8f0"/>
+  <rect x="625" y="101" width="136.6" height="12" rx="6" fill="#ea580c"/>
+  <text x="822" y="111" font-size="8.8" font-weight="700" fill="#c2410c">71.9%</text>
+
+  <!-- Donut Gauges for ESP32-S3 Gateway Resources (r=26, circ=163.4) -->
+  <line x1="496" y1="127" x2="864" y2="127" stroke="#cbd5e1"/>
+  <text x="496" y="143" font-size="9.2" font-weight="700" fill="#334155">การใช้หน่วยความจำ Gateway (ESP32-S3 N16R8)</text>
+
+  <!-- Donut 1: RAM 14.3% -> 23.4 of 163.4 -->
+  <circle cx="555" cy="186" r="26" fill="none" stroke="#e2e8f0" stroke-width="9"/>
+  <circle cx="555" cy="186" r="26" fill="none" stroke="#2563eb" stroke-width="9" stroke-dasharray="23.4 163.4" transform="rotate(-90 555 186)"/>
+  <text x="555" y="190" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">14.3%</text>
+  <text x="555" y="226" text-anchor="middle" font-size="8.2" fill="#475569">Internal RAM</text>
+
+  <!-- Donut 2: Flash 33.5% -> 54.7 of 163.4 -->
+  <circle cx="680" cy="186" r="26" fill="none" stroke="#e2e8f0" stroke-width="9"/>
+  <circle cx="680" cy="186" r="26" fill="none" stroke="#4f46e5" stroke-width="9" stroke-dasharray="54.7 163.4" transform="rotate(-90 680 186)"/>
+  <text x="680" y="190" text-anchor="middle" font-size="10.5" font-weight="800" fill="#3730a3">33.5%</text>
+  <text x="680" y="226" text-anchor="middle" font-size="8.2" fill="#475569">App Flash (1.12 MB)</text>
+
+  <!-- Donut 3: PSRAM Headroom 99% free (8196 KB free) -->
+  <circle cx="805" cy="186" r="26" fill="none" stroke="#e2e8f0" stroke-width="9"/>
+  <circle cx="805" cy="186" r="26" fill="none" stroke="#059669" stroke-width="9" stroke-dasharray="155 163.4" transform="rotate(-90 805 186)"/>
+  <text x="805" y="190" text-anchor="middle" font-size="9.5" font-weight="800" fill="#065f46">8.2 MB</text>
+  <text x="805" y="226" text-anchor="middle" font-size="8.2" fill="#475569">PSRAM Heap ว่าง</text>
+</svg>
+<div class="diagram-caption">รูปที่ 4: กราฟวิเคราะห์ผลทดสอบจริง — (ก) การกระจายตัวของความหน่วง (Min/p50/p95/Max) และ (ข) อัตราความสำเร็จ E4/AI พร้อมสัดส่วนการใช้หน่วยความจำ ESP32-S3</div>
+</div>
+
+
 <div class="photo-grid-2">
   <div class="photo-card">
     <img src="assets/dash_embedded_live.jpg" style="height:155px;object-fit:cover;" alt="Embedded Dashboard"/>
@@ -974,7 +1127,7 @@ HTTPS ผ่าน</td>
     <div class="photo-cap"><strong>Hardware Healthcheck</strong> — ตรวจสอบสถานะโมดูลครบทั้ง Box 1 และ Box 2 พร้อมที่อยู่ I²C/GPIO และสถานะ Cloud TLS</div>
   </div>
 </div>
-<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 3: ภาพหน้าจอจริงของแดชบอร์ดฝังตัวบน ESP32-S3 Gateway และตารางตรวจสอบสุขภาพฮาร์ดแวร์ทั้ง 2 กล่อง</div>
+<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 5: ภาพหน้าจอจริงของแดชบอร์ดฝังตัวบน ESP32-S3 Gateway และตารางตรวจสอบสุขภาพฮาร์ดแวร์ทั้ง 2 กล่อง</div>
 
 
 <h3 id="43-การวิเคราะห์ผลและเปรียบเทียบ">4.3 การวิเคราะห์ผลและเปรียบเทียบ</h3>
@@ -1114,7 +1267,7 @@ href="https://github.com/fifaak/embed_finalproj">https://github.com/fifaak/embed
     <div class="photo-cap"><strong>ทดสอบบูรณาการบอร์ดคู่</strong><br/>วัดไฟมัลติมิเตอร์และกล่อง 3D</div>
   </div>
 </div>
-<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 4: บรรยากาศการทำงานร่วมกันของทีม G31 ตั้งแต่การวางแผน ต่อวงจร พัฒนาเฟิร์มแวร์/AI จนถึงทดสอบบูรณาการจริง</div>
+<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 6: บรรยากาศการทำงานร่วมกันของทีม G31 ตั้งแต่การวางแผน ต่อวงจร พัฒนาเฟิร์มแวร์/AI จนถึงทดสอบบูรณาการจริง</div>
 
 
 <h3
