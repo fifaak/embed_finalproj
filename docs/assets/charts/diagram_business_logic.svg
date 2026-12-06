@@ -1,0 +1,39 @@
+<svg viewBox="0 0 430 198" xmlns="http://www.w3.org/2000/svg" style="font-family:'Sukhumvit Set','Thonburi',-apple-system,sans-serif;background:#ffffff;">
+  <defs>
+    <marker id="arB2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#334155"/></marker>
+  </defs>
+  <text x="6" y="16" font-size="10.5" font-weight="800" fill="#0f172a">Closed-Loop Business Logic &amp; Policy State Machine (M4)</text>
+
+  <!-- Input class pill -->
+  <rect x="6" y="28" width="84" height="118" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="48" y="48" text-anchor="middle" font-size="9" font-weight="800" fill="#1e3a8a">AI Output</text>
+  <text x="48" y="62" text-anchor="middle" font-size="8" fill="#475569">1 Hz Stream</text>
+  <rect x="14" y="72" width="68" height="18" rx="4" fill="#d1fae5"/><text x="48" y="84" text-anchor="middle" font-size="8" font-weight="700" fill="#065f46">ambient</text>
+  <rect x="14" y="95" width="68" height="18" rx="4" fill="#fef3c7"/><text x="48" y="107" text-anchor="middle" font-size="8" font-weight="700" fill="#b45309">snore</text>
+  <rect x="14" y="118" width="68" height="18" rx="4" fill="#ffedd5"/><text x="48" y="130" text-anchor="middle" font-size="7.6" font-weight="700" fill="#c2410c">talking_alarm</text>
+
+  <!-- Branch 1: ambient -->
+  <line x1="92" y1="81" x2="122" y2="47" stroke="#059669" stroke-width="1.8" marker-end="url(#arB2)"/>
+  <rect x="126" y="28" width="298" height="34" rx="7" fill="#ecfdf5" stroke="#059669"/>
+  <text x="136" y="49" font-size="8.8" font-weight="800" fill="#065f46">NORMAL</text>
+  <text x="192" y="49" font-size="8.6" fill="#0f172a">LED เขียว · ธง SG90 พัก 0° · อัปโหลด ThingSpeak ทุก 20 วิ</text>
+
+  <!-- Branch 2: snore -->
+  <line x1="92" y1="104" x2="122" y2="88" stroke="#d97706" stroke-width="1.8" marker-end="url(#arB2)"/>
+  <rect x="126" y="69" width="298" height="34" rx="7" fill="#fffbeb" stroke="#d97706"/>
+  <text x="136" y="90" font-size="8.8" font-weight="800" fill="#b45309">MARKER</text>
+  <text x="192" y="90" font-size="8.5" fill="#0f172a">conf ≥ 0.70 (CD 300 วิ) → บันทึกไทม์ไลน์ · ไม่ยกธงปลุก</text>
+
+  <!-- Branch 3: talking_alarm -->
+  <line x1="92" y1="127" x2="122" y2="127" stroke="#ea580c" stroke-width="2" marker-end="url(#arB2)"/>
+  <rect x="126" y="110" width="298" height="38" rx="7" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="136" y="126" font-size="8.8" font-weight="800" fill="#c2410c">ALERT!</text>
+  <text x="184" y="126" font-size="8.4" font-weight="700" fill="#9a3412">Temporal Voting ≥20/30 วิ @ conf ≥0.80 (CD 600 วิ)</text>
+  <text x="136" y="141" font-size="8.4" font-weight="700" fill="#0f172a">→ ยกธง SG90 70° + Buzzer 2× + LittleFS + Discord HTTPS</text>
+
+  <!-- Dataset provenance strip at bottom -->
+  <rect x="6" y="156" width="418" height="36" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="16" y="171" font-size="8.3" font-weight="800" fill="#1d4ed8">Dataset (Zero Leakage):</text>
+  <text x="132" y="171" font-size="8.2" fill="#334155">Train 50% ESC-50 (F1–3) + 50% Synth (666 เฟรม)</text>
+  <text x="16" y="185" font-size="8.2" fill="#047857" font-weight="700">Val Fold 4 จริง: F1 0.776 · Test Fold 5 จริง (n=114): Acc 71.9% / F1 0.719</text>
+</svg>
