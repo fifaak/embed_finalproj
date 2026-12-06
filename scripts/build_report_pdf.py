@@ -8,9 +8,9 @@ import os
 import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MD_PATH = os.path.join(ROOT, "docs", "FINAL_REPORT.md")
-HTML_PATH = os.path.join(ROOT, "docs", "G31_SleepGuardian_Final_Report.html")
-PDF_PATH = os.path.join(ROOT, "docs", "G31_SleepGuardian_Final_Report.pdf")
+MD_PATH = os.path.join(ROOT, "docs", "submission", "FINAL_REPORT.md")
+HTML_PATH = os.path.join(ROOT, "docs", "submission", "html", "G31_SleepGuardian_Final_Report.html")
+PDF_PATH = os.path.join(ROOT, "docs", "submission", "G31_SleepGuardian_Final_Report.pdf")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 LOGO_SVG = """
@@ -364,6 +364,7 @@ def main():
 <html lang="th">
 <head>
 <meta charset="utf-8"/>
+<base href="../../"/>
 <title>SleepGuardian G31 — รายงานฉบับสมบูรณ์</title>
 <style>
   @page {{

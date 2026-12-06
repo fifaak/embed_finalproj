@@ -9,8 +9,8 @@ import os
 import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HTML_PATH = os.path.join(ROOT, "docs", "G31_SleepGuardian_Slides.html")
-PDF_PATH = os.path.join(ROOT, "docs", "G31_SleepGuardian_Slides.pdf")
+HTML_PATH = os.path.join(ROOT, "docs", "submission", "html", "G31_SleepGuardian_Slides.html")
+PDF_PATH = os.path.join(ROOT, "docs", "submission", "G31_SleepGuardian_Slides.pdf")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 LOGO_LG = """<svg viewBox="0 0 64 64" width="66" height="66" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="55%" stop-color="#6366f1"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="url(#g1)"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
@@ -32,6 +32,7 @@ SLIDES_HTML = f"""<!doctype html>
 <html lang="th">
 <head>
 <meta charset="utf-8"/>
+<base href="../../"/>
 <title>SleepGuardian G31 — สไลด์นำเสนอฉบับสมบูรณ์</title>
 <style>
   @page {{ size: 13.333in 7.5in; margin: 0; }}
