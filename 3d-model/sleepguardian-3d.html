@@ -522,9 +522,9 @@ box(1.0,.14,.7, M(C.black), pca, -.6,.14,-.3);
 box(3.6,.85,.75, M(C.header), pca, .9,.5,.75);
 for (let i=0;i<4;i++){ box(.6,.22,.75, M([0x111827,0xef4444,0xfacc15][i%3]), pca, -.6+i*.9,1.0,.75); }
 box(.9,.8,.8, M(0x16a34a), pca, -2.6,.45,.35);
-reg('pca9685', pca, {group:'gateway', name:'PCA9685', sub:'บอร์ด PWM 16 ช่องผ่าน I2C', color:'#1e4fb0',
-  desc:'สร้างสัญญาณ PWM 50 Hz ที่นิ่งให้เซอร์โว ไม่กินเวลา CPU ของ Pi และรับไฟเซอร์โวแยกที่ขั้ว V+ จาก MP1584EN',
-  specs:[['I2C','0x40'],['PWM','50 Hz · ช่อง 0 = ธง'],['V+','5 V จาก MP1584EN']],
+reg('pca9685', pca, {group:'gateway', name:'PCA9685 (Optional)', sub:'บอร์ดขยาย PWM 16 ช่องผ่าน I2C', color:'#1e4fb0',
+  desc:'บอร์ดขยาย PWM 50 Hz ทางเลือกผ่าน I2C (0x40) — ในชุดประกอบจริงบอร์ด ESP32-S3 #2 ขับ SG90 โดยตรงผ่านขา GPIO 2 (LEDC Timer 3) เพื่อลดความซับซ้อนของบัส I2C',
+  specs:[['I2C','0x40 (Optional)'],['Direct PWM','GPIO 2 (LEDC 50 Hz)'],['ไฟเซอร์โว','5 V แยกจากบอร์ดขยาย / 9V DC']],
   rub:[], explode:V3(3,5.5,-5)});
 
 // MP1584EN buck converter + DC jack
@@ -534,9 +534,9 @@ box(.65,.5,.65, M(C.black), buck, -.3,.33,0);
 box(.45,.45,.45, M(0x2563eb), buck, .6,.3,.45); cyl(.12,.12,.1, M(C.gold,{metalness:.8}), buck, .6,.58,.45);
 box(.3,.2,.4, M(C.black), buck, .65,.18,-.45);
 const jack = box(1.0,1.15,1.5, M(C.black), gwG, 8.2, 1.25, -6.6);
-reg('mp1584', buck, {group:'gateway', name:'MP1584EN', sub:'แปลงไฟ 9–12 V → 5 V ให้เซอร์โว', color:'#166534',
-  desc:'แยกไฟเซอร์โวออกจาก Pi เวลาเซอร์โวดึงกระแสกระชากตอนยกธงจะไม่ทำให้ Pi ไฟตกหรือรีบูต ตั้งแรงดันด้วยตัวต้านทานปรับค่าบนบอร์ด',
-  specs:[['Input','9–12 V DC จากแจ็คหลังกล่อง'],['Output','5.0 V (ตั้งก่อนต่อเซอร์โว)'],['กระแส','สูงสุด ~3 A']],
+reg('mp1584', buck, {group:'gateway', name:'DC Regulator (5V Rail)', sub:'แปลงไฟ 9–12 V → 5 V ให้เซอร์โว', color:'#166534',
+  desc:'แยกไฟเลี้ยง 5 V ของเซอร์โวออกจากไฟ USB ของ ESP32-S3 เวลาเซอร์โวดึงกระแสกระชากตอนยกธงจะไม่ทำให้ ESP32-S3 ไฟตกหรือรีบูต',
+  specs:[['Input','9–12 V DC จากแจ็คหลังบอร์ด'],['Output','5.0 V Rail'],['กระแส','รองรับกระแสกระชาก SG90']],
   rub:[], explode:V3(5,4.5,5)});
 
 // SG90 servo + flag on the lid
@@ -554,9 +554,9 @@ const flag = add(new THREE.Mesh(new THREE.PlaneGeometry(5.2,3.6), flagMat), pivo
 // servo wire to PCA9685 through the lid
 const servoWires = group(gwG);
 [0x7c4a2d,0xef4444,0xf59e0b].forEach((c,i)=>tube([V3(5.8,9.6,2.3+i*.12),V3(5.4,9.2,1.6),V3(5.0,6,0),V3(5.6,3,-2),V3(5.7+i*.2,2.0,-3.6)],.07,c,servoWires));
-reg('servo', servo, {group:'gateway', name:'SG90 + ธงแจ้งเตือน', sub:'ยกธง 0° → 70°', color:'#f97316',
-  desc:'เมื่อ AI บน node ตรวจเจอเสียงนาฬิกาปลุกหรือคุยเสียงดังนานเกินกำหนด gateway ยกธงขึ้น 70° ทันทีแม้อินเทอร์เน็ตล่ม และลดลงเมื่อมีคนกดรับทราบใน dashboard',
-  specs:[['สัญญาณ','PCA9685 ช่อง 0'],['ไฟ','5 V แยกจาก MP1584EN'],['ตำแหน่ง','0° พัก · 70° แจ้งเตือน']],
+reg('servo', servo, {group:'gateway', name:'SG90 + ธงแจ้งเตือน', sub:'ยกธง 0° → 70° (GPIO 2)', color:'#f97316',
+  desc:'เมื่อ AI บน node ตรวจเจอเสียงนาฬิกาปลุกหรือคุยเสียงดังนานเกินกำหนด gateway ยกธงขึ้น 70° ทันทีผ่านขา GPIO 2 (LEDC 50 Hz) แม้อินเทอร์เน็ตล่ม และลดลงเมื่อมีคนกดรับทราบใน dashboard',
+  specs:[['สัญญาณ','GPIO 2 (Direct LEDC PWM 50 Hz)'],['ไฟ','5 V Rail แยกจาก USB'],['ตำแหน่ง','0° พัก · 70° แจ้งเตือน']],
   rub:['E7 AI → actuator'], explode:V3(0,10.5,0)});
 
 // gateway internal wires (I2C)

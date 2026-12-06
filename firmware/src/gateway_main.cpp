@@ -5,7 +5,7 @@
 //   - WIFI_AP_STA: SoftAP (192.168.4.1) for Sensor Nodes + STA Wi-Fi for Cloud
 //   - Embedded MQTT Broker (:1883 via PicoMQTT) with allow-list & auth (M3/E5)
 //   - I2C Room Sensors: ENS160+AHT21 + BH1750 polled every 5 s (M1)
-//   - Local SG90 Alert Flag via PCA9685 @0x40 CH0 (0..70 deg, 350 ms off) (M2)
+//   - Local SG90 Alert Flag via Direct LEDC PWM on GPIO2 (0..70 deg, 600 ms release) (M2)
 //   - Closed-Loop Policy Engine: 20/30s talking_alarm -> local SG90 + Alert (M4)
 //   - Commit-before-ACK cumulative app ACK + (node_id, boot_id, seq) dedup (E4)
 //   - Direct ThingSpeak MQTT TLS :8883 + Discord/Telegram HTTPS outbox (M5/M6/E5)
@@ -281,13 +281,45 @@ static void pca9685SetCh0(uint16_t offTick) {
     if (!g_hasPca9685) return;
     if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return;
     Wire.beginTransmission(GW_PCA9685_ADDR);
-    Wire.write(0x06); // LED0_ON_L
+    Wire.write(static_cast<uint8_t>(0x06 + 4 * GW_PCA9685_SERVO_CH)); // LEDn_ON_L (CH4 = 0x16)
     Wire.write(0);
     Wire.write(0);
     Wire.write(static_cast<uint8_t>(offTick & 0xFF));
     Wire.write(static_cast<uint8_t>((offTick >> 8) & 0x0F));
     Wire.endTransmission();
     xSemaphoreGive(mI2c);
+}
+
+static void gwLedInit() {
+    ledcSetup(0, GW_LED_PWM_FREQ_HZ, GW_LED_PWM_RES_BITS);
+    ledcSetup(1, GW_LED_PWM_FREQ_HZ, GW_LED_PWM_RES_BITS);
+    ledcSetup(2, GW_LED_PWM_FREQ_HZ, GW_LED_PWM_RES_BITS);
+    ledcAttachPin(GW_PIN_LED_R, 0);
+    ledcAttachPin(GW_PIN_LED_G, 1);
+    ledcAttachPin(GW_PIN_LED_B, 2);
+}
+
+static void gwLedSetRgb(uint8_t r, uint8_t g, uint8_t b) {
+    if (GW_LED_COMMON_ANODE) { r = 255 - r; g = 255 - g; b = 255 - b; }
+    ledcWrite(0, r);
+    ledcWrite(1, g);
+    ledcWrite(2, b);
+}
+
+static void gwBuzzerInit() {
+    ledcSetup(GW_BUZZER_LEDC_CH, GW_BUZZER_FREQ_HZ, 8);
+    ledcAttachPin(GW_PIN_BUZZER, GW_BUZZER_LEDC_CH);
+    ledcWrite(GW_BUZZER_LEDC_CH, 0);
+}
+
+static void gwBuzzerBeep(uint8_t count, uint16_t onMs = 150, uint16_t offMs = 90) {
+    for (uint8_t i = 0; i < count; ++i) {
+        ledcWriteTone(GW_BUZZER_LEDC_CH, GW_BUZZER_FREQ_HZ);
+        vTaskDelay(pdMS_TO_TICKS(onMs));
+        ledcWriteTone(GW_BUZZER_LEDC_CH, 0);
+        ledcWrite(GW_BUZZER_LEDC_CH, 0);
+        if (i + 1 < count) vTaskDelay(pdMS_TO_TICKS(offMs));
+    }
 }
 
 static void servoInit() {
@@ -318,6 +350,16 @@ static void setFlagPosition(bool up, const char* eventId, const char* reason) {
     vTaskDelay(pdMS_TO_TICKS(GW_SERVO_RELEASE_MS));
     ledcWrite(GW_SERVO_LEDC_CH, 0);
     pca9685SetCh0(0);
+
+    // Audible & visual feedback on Gateway LED (GPIO4/5/6) + Buzzer (GPIO1)
+    if (up) {
+        gwLedSetRgb(255, 60, 0);
+        gwBuzzerBeep(2, 160, 90);
+    } else {
+        ledcWriteTone(GW_BUZZER_LEDC_CH, 0);
+        ledcWrite(GW_BUZZER_LEDC_CH, 0);
+        gwLedSetRgb(0, 180, 40);
+    }
 }
 
 static bool readAht21(float& tempC, float& rhPct) {
@@ -396,9 +438,44 @@ static bool readBh1750(float& lux) {
     return rxOk;
 }
 
+static bool g_i2cBusHealthy = true;
+
 static void initGatewayI2c() {
+    // Check raw I2C line state before Wire.begin so a stuck-LOW bus never hangs boot
+    pinMode(GW_I2C_SDA, INPUT_PULLUP);
+    pinMode(GW_I2C_SCL, INPUT_PULLUP);
+    delay(5);
+    int sdaLevel = digitalRead(GW_I2C_SDA);
+    int sclLevel = digitalRead(GW_I2C_SCL);
+    Serial.printf("[GW-I2C] Bus idle check: SDA(GPIO%d)=%s SCL(GPIO%d)=%s\n",
+                  GW_I2C_SDA, sdaLevel ? "HIGH" : "LOW!",
+                  GW_I2C_SCL, sclLevel ? "HIGH" : "LOW!");
+
+    if (sdaLevel == LOW && sclLevel == HIGH) {
+        // Attempt standard 9-clock I2C bus recovery
+        pinMode(GW_I2C_SCL, OUTPUT);
+        for (int i = 0; i < 9; ++i) {
+            digitalWrite(GW_I2C_SCL, LOW);  delayMicroseconds(5);
+            digitalWrite(GW_I2C_SCL, HIGH); delayMicroseconds(5);
+        }
+        pinMode(GW_I2C_SCL, INPUT_PULLUP);
+        delay(2);
+        sdaLevel = digitalRead(GW_I2C_SDA);
+        sclLevel = digitalRead(GW_I2C_SCL);
+        Serial.printf("[GW-I2C] After 9-clk recovery: SDA=%s SCL=%s\n",
+                      sdaLevel ? "HIGH" : "LOW!", sclLevel ? "HIGH" : "LOW!");
+    }
+
     Wire.begin(GW_I2C_SDA, GW_I2C_SCL, GW_I2C_CLOCK_HZ);
+    Wire.setTimeOut(15);
     delay(25);
+
+    if (sdaLevel == LOW || sclLevel == LOW) {
+        g_i2cBusHealthy = false;
+        Serial.println("[GW-I2C] ERROR: Bus stuck LOW (check PCA9685 VCC=3.3V, GND, SDA/SCL) — skipping full scan so Wi-Fi still boots");
+        return;
+    }
+    g_i2cBusHealthy = true;
 
     Serial.printf("[GW-I2C] Scan (SDA=%d SCL=%d): ", GW_I2C_SDA, GW_I2C_SCL);
     int found = 0;
@@ -844,12 +921,31 @@ static void handleNodeTelemetry(const char* topicNode, const String& payload) {
 static void env_task(void* /*pv*/) {
     uint32_t lastCloudS = 0;
     for (;;) {
-        if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) == pdTRUE) {
+        if (g_i2cBusHealthy && xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) == pdTRUE) {
+            const bool prevPca = g_hasPca9685;
+            const bool prevAht = g_hasAht21;
+            const uint8_t prevEns = g_ens160Addr;
+
             g_hasBh1750  = i2cProbe(GW_BH1750_ADDR);
             g_hasAht21   = i2cProbe(GW_AHT21_ADDR);
             g_hasPca9685 = i2cProbe(GW_PCA9685_ADDR);
             g_ens160Addr = i2cProbe(GW_ENS160_ADDR_PRIMARY) ? GW_ENS160_ADDR_PRIMARY
                          : (i2cProbe(GW_ENS160_ADDR_FALLBACK) ? GW_ENS160_ADDR_FALLBACK : 0);
+
+            // Auto-initialize hot-plugged I2C devices so PCA9685 wakes out of SLEEP mode
+            if (g_hasPca9685 && !prevPca) {
+                i2cWriteReg(GW_PCA9685_ADDR, 0x00, 0x10);
+                i2cWriteReg(GW_PCA9685_ADDR, 0xFE, 121);
+                i2cWriteReg(GW_PCA9685_ADDR, 0x00, 0x20);
+            }
+            if (g_ens160Addr != 0 && prevEns == 0) {
+                i2cWriteReg(g_ens160Addr, 0x10, 0x02);
+            }
+            if (g_hasAht21 && !prevAht) {
+                Wire.beginTransmission(GW_AHT21_ADDR);
+                Wire.write(0xBE); Wire.write(0x08); Wire.write(0x00);
+                Wire.endTransmission();
+            }
             xSemaphoreGive(mI2c);
         }
 
@@ -1233,7 +1329,9 @@ static void handleApiState() {
         gwHw["aht21"]   = g_hasAht21 ? "ok" : "unavailable";
         gwHw["bh1750"]  = g_hasBh1750 ? "ok" : "unavailable";
         gwHw["pca9685"] = g_hasPca9685 ? "ok" : "unavailable";
-        gwHw["sg90"]    = g_hasPca9685 ? "ok" : "direct_pwm";
+        gwHw["sg90"]    = "ok";
+        gwHw["rgb_led"] = "ok";
+        gwHw["buzzer"]  = "ok";
 
         xSemaphoreGive(mState);
     }
@@ -1341,7 +1439,9 @@ static void handleApiDashboard() {
         gwHw["aht21"]   = g_hasAht21 ? "ok" : "unavailable";
         gwHw["bh1750"]  = g_hasBh1750 ? "ok" : "unavailable";
         gwHw["pca9685"] = g_hasPca9685 ? "ok" : "unavailable";
-        gwHw["sg90"]    = g_hasPca9685 ? "ok" : "direct_pwm";
+        gwHw["sg90"]    = "ok";
+        gwHw["rgb_led"] = "ok";
+        gwHw["buzzer"]  = "ok";
 
         // Compact history (last 24 env + last 45 telemetry points)
         JsonArray envArr = doc["env_history"].to<JsonArray>();
@@ -1483,6 +1583,31 @@ static void handleApiFlag() {
     sendCorsJson(200, res);
 }
 
+static void handleApiI2cScan() {
+    JsonDocument doc;
+    doc["sda"] = GW_I2C_SDA;
+    doc["scl"] = GW_I2C_SCL;
+    JsonArray addrs = doc["found"].to<JsonArray>();
+    if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(200)) == pdTRUE) {
+        for (uint8_t a = 1; a < 127; ++a) {
+            if (i2cProbe(a)) {
+                char hex[8];
+                snprintf(hex, sizeof(hex), "0x%02X", a);
+                addrs.add(hex);
+            }
+        }
+        xSemaphoreGive(mI2c);
+    }
+    sendCorsJson(200, doc);
+}
+
+static void handleApiBuzzer() {
+    gwBuzzerBeep(2, 120, 80);
+    JsonDocument res;
+    res["ok"] = true;
+    sendCorsJson(200, res);
+}
+
 static void handleApiNotifyTest() {
     if (!notifyConfigured()) {
         JsonDocument err;
@@ -1582,7 +1707,11 @@ void setup() {
         Serial.println("[GW-FS] WARNING: LittleFS mount failed");
     }
 
-    // Hardware init: I2C room sensors + SG90 flag rest at 0 deg
+    // Hardware init: RGB LED + Buzzer + I2C room sensors + SG90 flag rest at 0 deg
+    gwLedInit();
+    gwBuzzerInit();
+    gwLedSetRgb(0, 80, 255); // Blue = booting
+    gwBuzzerBeep(1, 80, 0);  // Short boot chirp
     initGatewayI2c();
     servoInit();
     setFlagPosition(false, "", "boot_rest");
@@ -1624,12 +1753,14 @@ void setup() {
         g_http.send_P(200, "text/html", reinterpret_cast<const char*>(GATEWAY_3D_HTML_GZ), GATEWAY_3D_HTML_GZ_LEN);
     });
     g_http.on("/api/health",      HTTP_GET,  handleApiHealth);
+    g_http.on("/api/i2c",         HTTP_GET,  handleApiI2cScan);
     g_http.on("/api/dashboard",   HTTP_GET,  handleApiDashboard);
     g_http.on("/api/state",       HTTP_GET,  handleApiState);
     g_http.on("/api/live",        HTTP_GET,  handleApiState);
     g_http.on("/api/history",     HTTP_GET,  handleApiHistory);
     g_http.on("/api/events",      HTTP_GET,  handleApiEvents);
     g_http.on("/api/flag",        HTTP_POST, handleApiFlag);
+    g_http.on("/api/buzzer",      HTTP_POST, handleApiBuzzer);
     g_http.on("/api/notify/test", HTTP_POST, handleApiNotifyTest);
     g_http.onNotFound(handleNotFound);
     g_http.begin();
@@ -1643,5 +1774,19 @@ void setup() {
 void loop() {
     g_broker.loop();
     g_http.handleClient();
+
+    static uint32_t lastLedMs = 0;
+    static bool ledBlink = false;
+    if (millis() - lastLedMs >= 500) {
+        lastLedMs = millis();
+        ledBlink = !ledBlink;
+        if (g_flagRaised) {
+            gwLedSetRgb(ledBlink ? 255 : 40, ledBlink ? 40 : 0, 0); // Red/Amber alert blink
+        } else if (g_staConnected) {
+            gwLedSetRgb(0, 180, 40);                              // Solid Green = Online
+        } else {
+            gwLedSetRgb(0, ledBlink ? 90 : 15, ledBlink ? 220 : 40); // Blue pulse = SoftAP only
+        }
+    }
     delay(2);
 }

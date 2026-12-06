@@ -1,0 +1,155 @@
+{
+  "timestamp": "2026-12-06T19:34:40.735764+07:00",
+  "gateway": {
+    "host": "172.20.10.3",
+    "fw_version": "3.0.0-esp32-gateway",
+    "uptime_s": 70,
+    "free_heap_kb": 8196,
+    "psram_kb": 8189,
+    "ap_ip": "192.168.4.1",
+    "sta_ip": "172.20.10.3",
+    "hw": {
+      "ens160": "ok",
+      "aht21": "ok",
+      "bh1750": "unavailable",
+      "pca9685": "unavailable",
+      "sg90": "ok",
+      "rgb_led": "ok",
+      "buzzer": "ok"
+    },
+    "env": {
+      "ts": 1796560496800,
+      "temp_c": 25.75,
+      "rh_pct": 68.6,
+      "lux": null,
+      "co2_ppm": 517,
+      "tvoc_ppb": 81,
+      "aqi": 2
+    },
+    "flag": {
+      "state": "down",
+      "angle": 0,
+      "since": 1796560498800,
+      "event_id": "",
+      "reason": "manual dashboard test"
+    },
+    "cloud": {
+      "connected": true,
+      "configured": true,
+      "notify_channel": "discord",
+      "queue_depth": 1,
+      "ts_sent": 2,
+      "notify_sent": 0
+    },
+    "pipeline": {
+      "rx": 167,
+      "committed": 153,
+      "duplicates": 13,
+      "rejected": 1,
+      "acks": 166
+    }
+  },
+  "http_api": {
+    "endpoint": "/api/dashboard",
+    "payload_bytes": 13017,
+    "n": 10,
+    "mean": 430.43,
+    "std": 285.93,
+    "min": 189.91,
+    "p50": 332.5,
+    "p95": 1217.09,
+    "p99": 1217.09,
+    "max": 1217.09
+  },
+  "actuator_sg90": {
+    "gpio": 2,
+    "pwm_release_ms": 600,
+    "cycles_stats_ms": {
+      "n": 4,
+      "mean": 958.13,
+      "std": 269.1,
+      "min": 684.91,
+      "p50": 1220.2,
+      "p95": 1234.15,
+      "p99": 1234.15,
+      "max": 1234.15
+    }
+  },
+  "multi_node_scalability": {
+    "concurrent_nodes_observed": 3,
+    "simulated_packets_sent": 60,
+    "simulated_packets_acked": 60,
+    "packet_loss_pct": 0.0,
+    "stress_duration_s": 5.644,
+    "e2e_rtt_stats_ms": {
+      "n": 60,
+      "mean": 112.69,
+      "std": 114.31,
+      "min": 20.35,
+      "p50": 68.23,
+      "p95": 268.52,
+      "p99": 570.71,
+      "max": 580.52
+    }
+  },
+  "e4_reliability": {
+    "duplicates_injected": 10,
+    "duplicates_detected_and_dropped": 10,
+    "out_of_order_recovered": true,
+    "backlog_replay_sent": 20,
+    "backlog_replay_committed": 20,
+    "backlog_replay_total_ms": 1979.66,
+    "backlog_replay_stats_ms": {
+      "n": 20,
+      "mean": 81.41,
+      "std": 94.95,
+      "min": 14.51,
+      "p50": 37.99,
+      "p95": 283.99,
+      "p99": 288.0,
+      "max": 288.0
+    },
+    "raw_audio_payload_rejected": true
+  },
+  "nodes_post_benchmark": [
+    {
+      "node_id": "node-01",
+      "status": "online",
+      "seq": 2555,
+      "packets_received": 71,
+      "duplicates_dropped": 3,
+      "seq_gaps": 1,
+      "ack_latency_p50_ms": 3.45,
+      "ack_latency_p95_ms": 3.72,
+      "fw_version": "3.0.1-esp32-node",
+      "model_version": "sg-mlp24-esc50-v1",
+      "rssi_dbm": -20
+    },
+    {
+      "node_id": "node-sim-01",
+      "status": "online",
+      "seq": 30,
+      "packets_received": 30,
+      "duplicates_dropped": 0,
+      "seq_gaps": 0,
+      "ack_latency_p50_ms": 3.45,
+      "ack_latency_p95_ms": 3.73,
+      "fw_version": "3.0.1-sim",
+      "model_version": "sg-mlp24-esc50-v1",
+      "rssi_dbm": -38
+    },
+    {
+      "node_id": "node-sim-02",
+      "status": "online",
+      "seq": 52,
+      "packets_received": 52,
+      "duplicates_dropped": 10,
+      "seq_gaps": 1,
+      "ack_latency_p50_ms": 3.44,
+      "ack_latency_p95_ms": 3.56,
+      "fw_version": "3.0.1-sim",
+      "model_version": "sg-mlp24-esc50-v1",
+      "rssi_dbm": -38
+    }
+  ]
+}

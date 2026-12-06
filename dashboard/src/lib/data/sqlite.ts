@@ -388,7 +388,7 @@ export class SqliteSource implements DataSource {
       const v = hw[key]
       if (v === "ok") return { status: "working", detail: "ตรวจพบและทำงานปกติ" }
       if (v === "muted") return { status: "muted", detail: "ปิดไมค์อยู่ (สวิตช์ Mute)" }
-      if (v === "direct_pwm") return { status: "working", detail: "ใช้ขา GPIO14 PWM ตรง" }
+      if (v === "direct_pwm") return { status: "working", detail: "ใช้ขา GPIO 2 PWM ตรง" }
       if (v === "ready") return { status: "ready", detail: "พร้อมรับสัญญาณดิจิทัล" }
       if (v === "unavailable") return { status: "unavailable", detail: "ไม่พบบนบัส I²C / ยังไม่ได้ต่อสาย" }
       return fallbackOk
@@ -416,7 +416,7 @@ export class SqliteSource implements DataSource {
       { id: "ens160", name: "ENS160", role: "วัดคุณภาพอากาศ eCO₂ / TVOC (เสริม)", bus: "I²C 0x53 · GPIO2/1", ...mapHw("ens160") },
       { id: "aht21", name: "AHT21", role: "วัดอุณหภูมิ/ความชื้น (เสริม)", bus: "I²C 0x38 · GPIO2/1", ...mapHw("aht21") },
       { id: "pca9685", name: "PCA9685", role: "บอร์ดขับ PWM 50 Hz สำหรับเซอร์โว", bus: "I²C 0x40 · GPIO2/1", ...mapHw("pca9685") },
-      { id: "sg90", name: "SG90 Flag Servo", role: "แอคชูเอเตอร์ยกธงแจ้งเตือน (0°–70°)", bus: "PCA9685 CH0 / GPIO14", ...mapHw("sg90") },
+      { id: "sg90", name: "SG90 Flag Servo", role: "แอคชูเอเตอร์ยกธงแจ้งเตือน (0°–70°)", bus: "GPIO 2 (LEDC 50 Hz PWM)", ...mapHw("sg90") },
       { id: "ky004", name: "KY-004 ปุ่ม Mute", role: "ปุ่มปิดไมโครโฟนแบบ Interrupt (E2 / M7)", bus: "GPIO10 · FALLING ISR", ...mapHw("ky004") },
       { id: "ky016", name: "KY-016 RGB LED", role: "ไฟแสดงสถานะระบบ (เขียว/ส้ม/เหลือง/แดง)", bus: "GPIO11/12/13 PWM", ...mapHw("ky016") },
     ]

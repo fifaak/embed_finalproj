@@ -67,8 +67,8 @@ export default function DevicesPage() {
     {
       step: 3,
       icon: Database,
-      title: "กันซ้ำ + SQLite ACK",
-      sub: `${fmtNum(system.db.rows_today)} แถววันนี้`,
+      title: "กันซ้ำ + Gateway ESP32 ACK",
+      sub: `${fmtNum(system.db.rows_today)} แพ็กเก็ตวันนี้`,
       tone: "good",
     },
     {

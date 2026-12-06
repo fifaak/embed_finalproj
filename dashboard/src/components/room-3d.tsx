@@ -7,7 +7,6 @@ import {
   CameraControls,
   Environment,
   Float,
-  Html,
   Lightformer,
   Line,
   RoundedBox,
@@ -75,9 +74,21 @@ function palette(dark: boolean) {
       }
 }
 
+const LABEL_ANCHORS: Record<"hub" | "bed" | "discord" | "ts", Vec3> = {
+  hub: [HUB[0], HUB[1] + 0.62, HUB[2]],
+  bed: [BED_CENTER[0], 1.25, BED_CENTER[2] + 0.55],
+  discord: [CLOUD_DISCORD[0], CLOUD_DISCORD[1] + 0.48, CLOUD_DISCORD[2]],
+  ts: [CLOUD_TS[0], CLOUD_TS[1] + 0.48, CLOUD_TS[2]],
+}
+
 export function Room3DVisualizer({ live }: { live: LiveSnapshot }) {
   const { resolvedTheme } = useTheme()
   const dark = resolvedTheme === "dark"
+  const labelRefs = useRef<Record<string, HTMLDivElement | null>>({})
+  const node0 = live.nodes[0]
+  const nodeOnline = node0?.status === "online"
+  const soundCls = node0?.sound?.label ?? "ambient"
+  const co2Badge = co2Level(live.env.co2_ppm)
   const [preset, setPreset] = useState<CamPreset>("overview")
   const controlsRef = useRef<Controls | null>(null)
   const liveRef = useRef(live)
@@ -125,8 +136,8 @@ export function Room3DVisualizer({ live }: { live: LiveSnapshot }) {
         </div>
       </div>
 
-      {/* R3F canvas */}
-      <div className="relative min-h-[520px] w-full flex-1">
+      {/* R3F canvas + React 19-safe projected 3D labels */}
+      <div className="relative min-h-[520px] w-full flex-1 overflow-hidden">
         <div className="absolute inset-0 cursor-grab active:cursor-grabbing">
           <Canvas
             shadows
@@ -134,8 +145,53 @@ export function Room3DVisualizer({ live }: { live: LiveSnapshot }) {
             camera={{ position: PRESETS.overview.pos, fov: 30, near: 0.1, far: 60 }}
             gl={{ antialias: false, powerPreference: "high-performance" }}
           >
-            <Scene live={live} liveRef={liveRef} dark={dark} controlsRef={controlsRef} />
+            <Scene live={live} liveRef={liveRef} dark={dark} controlsRef={controlsRef} labelRefs={labelRefs} />
           </Canvas>
+        </div>
+        <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+          <div
+            ref={(el) => { labelRefs.current.hub = el }}
+            className="absolute left-0 top-0 whitespace-nowrap rounded-lg border bg-background/90 px-2.5 py-1.5 text-[11px] shadow-sm backdrop-blur-md"
+            style={{ opacity: 0 }}
+          >
+            <div className="flex items-center gap-1.5 font-semibold">
+              <span className={`size-2 rounded-full ${nodeOnline ? "bg-sky-500" : "bg-slate-400"}`} />
+              ESP32-S3 · {nodeOnline ? CLASS_META[soundCls].label : "ออฟไลน์"}
+            </div>
+            <div className="tabular text-[10px] text-muted-foreground">
+              {nodeOnline && node0?.sound ? `${node0.sound.rms_dbfs.toFixed(1)} dBFS` : "รอสัญญาณ"} · ธง {live.system.flag.angle ?? 0}°
+            </div>
+          </div>
+
+          <div
+            ref={(el) => { labelRefs.current.bed = el }}
+            className="absolute left-0 top-0 whitespace-nowrap rounded-lg border bg-background/90 px-2.5 py-1.5 text-[11px] shadow-sm backdrop-blur-md"
+            style={{ opacity: 0 }}
+          >
+            <div className="flex items-center gap-1.5 font-semibold">
+              <span className={`size-2 rounded-full ${node0?.presence ? "bg-emerald-500" : "bg-slate-400"}`} />
+              {node0?.presence ? "โซนเตียง · พบคน" : "โซนเตียง · ว่าง"}
+            </div>
+            <div className="tabular text-[10px] text-muted-foreground">
+              IMU {node0?.motion?.motion_count_1m ?? 0}/น. · อากาศ {co2Badge.label}
+            </div>
+          </div>
+
+          <div
+            ref={(el) => { labelRefs.current.discord = el }}
+            className="absolute left-0 top-0 whitespace-nowrap rounded-full border bg-background/90 px-2.5 py-1 text-[10px] font-medium shadow-sm backdrop-blur-md"
+            style={{ opacity: 0 }}
+          >
+            Discord · ส่งแล้ว {fmtNum(live.system.cloud_sent?.telegram ?? 0)}
+          </div>
+
+          <div
+            ref={(el) => { labelRefs.current.ts = el }}
+            className="absolute left-0 top-0 whitespace-nowrap rounded-full border bg-background/90 px-2.5 py-1 text-[10px] font-medium shadow-sm backdrop-blur-md"
+            style={{ opacity: 0 }}
+          >
+            ThingSpeak · ส่งแล้ว {fmtNum(live.system.cloud_sent?.thingspeak ?? 0)}
+          </div>
         </div>
       </div>
 
@@ -170,11 +226,13 @@ function Scene({
   liveRef,
   dark,
   controlsRef,
+  labelRefs,
 }: {
   live: LiveSnapshot
   liveRef: MutableRefObject<LiveSnapshot>
   dark: boolean
   controlsRef: MutableRefObject<Controls | null>
+  labelRefs: MutableRefObject<Record<string, HTMLDivElement | null>>
 }) {
   const C = palette(dark)
 
@@ -240,33 +298,8 @@ function Scene({
         <CloudLink C={C} liveRef={liveRef} from={HUB} to={CLOUD_TS} color="#0ea5e9" speed={0.4} offset={0.5} />
       </group>
 
-      {/* HTML labels */}
-      <Label position={[HUB[0], HUB[1] + 0.62, HUB[2]]}>
-        <div className="flex items-center gap-1.5 font-semibold">
-          <span className={`size-2 rounded-full ${online ? "bg-sky-500" : "bg-slate-400"}`} />
-          ESP32-S3 · {online ? CLASS_META[soundClass].label : "ออฟไลน์"}
-        </div>
-        <div className="tabular text-[10px] text-muted-foreground">
-          {online && node?.sound ? `${node.sound.rms_dbfs.toFixed(1)} dBFS` : "รอสัญญาณ"} · ธง {live.system.flag.angle ?? 0}°
-        </div>
-      </Label>
-
-      <Label position={[BED_CENTER[0], 1.25, BED_CENTER[2] + 0.55]}>
-        <div className="flex items-center gap-1.5 font-semibold">
-          <span className={`size-2 rounded-full ${node?.presence ? "bg-emerald-500" : "bg-slate-400"}`} />
-          {node?.presence ? "โซนเตียง · พบคน" : "โซนเตียง · ว่าง"}
-        </div>
-        <div className="tabular text-[10px] text-muted-foreground">
-          IMU {node?.motion?.motion_count_1m ?? 0}/น. · อากาศ {co2.label}
-        </div>
-      </Label>
-
-      <Label position={[CLOUD_DISCORD[0], CLOUD_DISCORD[1] + 0.48, CLOUD_DISCORD[2]]} pill>
-        Discord · ส่งแล้ว {fmtNum(live.system.cloud_sent?.telegram ?? 0)}
-      </Label>
-      <Label position={[CLOUD_TS[0], CLOUD_TS[1] + 0.48, CLOUD_TS[2]]} pill>
-        ThingSpeak · ส่งแล้ว {fmtNum(live.system.cloud_sent?.thingspeak ?? 0)}
-      </Label>
+      {/* React 19-safe 3D -> 2D label projector (no drei <Html> createRoot) */}
+      <LabelProjector labelRefs={labelRefs} />
 
       <EffectComposer multisampling={4}>
         <N8AO halfRes quality="medium" aoRadius={0.6} distanceFalloff={0.8} intensity={dark ? 2.2 : 2.8} />
@@ -277,18 +310,24 @@ function Scene({
   )
 }
 
-function Label({ position, children, pill = false }: { position: Vec3; children: React.ReactNode; pill?: boolean }) {
-  return (
-    <Html position={position} center zIndexRange={[15, 0]} style={{ pointerEvents: "none" }}>
-      <div
-        className={`whitespace-nowrap border bg-background/90 text-[11px] shadow-sm backdrop-blur-md ${
-          pill ? "rounded-full px-2.5 py-1 text-[10px] font-medium" : "rounded-lg px-2.5 py-1.5"
-        }`}
-      >
-        {children}
-      </div>
-    </Html>
-  )
+function LabelProjector({ labelRefs }: { labelRefs: MutableRefObject<Record<string, HTMLDivElement | null>> }) {
+  const vec = useMemo(() => new THREE.Vector3(), [])
+  useFrame(({ camera, size }) => {
+    for (const [k, pos] of Object.entries(LABEL_ANCHORS)) {
+      const el = labelRefs.current[k]
+      if (!el) continue
+      vec.set(pos[0], pos[1], pos[2]).project(camera)
+      if (vec.z > 1) {
+        el.style.opacity = "0"
+      } else {
+        const x = (vec.x * 0.5 + 0.5) * size.width
+        const y = (-vec.y * 0.5 + 0.5) * size.height
+        el.style.opacity = "1"
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`
+      }
+    }
+  })
+  return null
 }
 
 /* ========================================================================== */

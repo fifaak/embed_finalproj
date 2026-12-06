@@ -499,6 +499,7 @@ static const char GATEWAY_DASHBOARD_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html
             <div style="display:flex;gap:6px">
               <button onclick="postFlag('up')">Test Flag 70°</button>
               <button onclick="postFlag('down')">Reset Flag 0°</button>
+              <button onclick="fetch('/api/buzzer',{method:'POST'})">Test Buzzer</button>
               <button onclick="testNotify()">Test Alert</button>
             </div>
           </div>
@@ -842,8 +843,9 @@ async function refresh() {
       ["ENS160 Air Quality", "eCO₂ / TVOC / AQI", "I²C 0x53 (SDA=8, SCL=9)", hw.ens160 || "unavailable", env.co2_ppm != null ? `eCO₂ ${env.co2_ppm} ppm · TVOC ${env.tvoc_ppb??"--"} ppb` : "Not wired to Board 2 yet"],
       ["AHT21 Temp / RH", "Room Climate", "I²C 0x38 (SDA=8, SCL=9)", hw.aht21 || "unavailable", env.temp_c != null ? `${fmt(env.temp_c,1)} °C · ${fmt(env.rh_pct,0)} %RH` : "Not wired to Board 2 yet"],
       ["BH1750 Light", "Ambient Illuminance", "I²C 0x23 (SDA=8, SCL=9)", hw.bh1750 || "unavailable", env.lux != null ? `${fmt(env.lux,1)} lux` : "Not wired to Board 2 yet"],
-      ["PCA9685 PWM Driver", "16-ch Servo Controller", "I²C 0x40 (SDA=8, SCL=9)", hw.pca9685 || "unavailable", hw.pca9685 === "ok" ? "50 Hz CH0 active (5V buck)" : "Not wired (direct GPIO14 fallback)"],
-      ["SG90 Alert Flag", "Physical Actuator (M2)", "PCA9685 CH0 / GPIO14", hw.sg90 || "direct_pwm", `state=${flag.state||"down"} (${flag.angle??0}°) · 350 ms PWM release`],
+      ["SG90 Alert Flag", "Physical Actuator (M2)", "GPIO2 (LEDC 50 Hz PWM)", hw.sg90 || "ok", `state=${flag.state||"down"} (${flag.angle??0}°) · 600 ms PWM release`],
+      ["Gateway RGB LED", "Status Indicator", "GPIO4(R) · 5(G) · 6(B)", hw.rgb_led || "ok", flag.state === "raised" ? "Alert Blink (Red/Amber)" : (st.sta_ip ? "Solid Green (Online)" : "Blue Pulse (SoftAP)")],
+      ["Gateway Buzzer", "Audible Alert", "GPIO1 (LEDC 2.4 kHz)", hw.buzzer || "ok", "2× beep on alert · /api/buzzer"],
       ["LittleFS + PSRAM", "Local Persistence (E4)", `Flash + ${st.gw_psram_kb||8192} KB PSRAM`, "ok", `${lastEvents.length} events · outbox ${cl.queue_depth??0}`],
       ["ThingSpeak TLS", "Cloud Storage (M5 / E5)", "mqtt3.thingspeak.com:8883", (cl.connected || cl.ts_sent > 0) ? "live" : (cl.configured ? "standby" : "unavailable"), `CA-verified TLS · ${cl.ts_sent??0} snapshots sent`],
       ["Discord Bot API", "User Notifications (M6)", "discord.com:443 (HTTPS)", cl.notify_channel === "discord" ? "live" : "unavailable", `CA-verified HTTPS · ${cl.notify_sent??0} alerts sent`],

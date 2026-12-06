@@ -27,13 +27,24 @@
 #define GW_ENS160_ADDR_FALLBACK     0x52
 
 // --- M2 Physical Actuator: SG90 Flag Servo (0° rest, 70° alert) ---
-// Primary: PCA9685 CH0 @0x40 (powered by separate 12V -> MP1584EN 5.0-5.2V buck).
-// Fallback: Direct LEDC PWM on GPIO14 if PCA9685 is not populated.
-#define GW_PIN_SERVO_DIRECT         14
-#define GW_SERVO_LEDC_CH            3
+// Primary/Direct: LEDC PWM on GPIO2 (50 Hz, 14-bit) + optional PCA9685 CH4 @0x40.
+#define GW_PIN_SERVO_DIRECT         2
+#define GW_PCA9685_SERVO_CH         4       // PCA9685 channel 4 (0-indexed -> reg 0x16)
+#define GW_SERVO_LEDC_CH            6       // Dedicated Timer 3 (avoids clash with LED ch 0-2 & buzzer ch 4)
 #define GW_SERVO_ANGLE_DOWN         0
 #define GW_SERVO_ANGLE_UP           70
-#define GW_SERVO_RELEASE_MS         350
+#define GW_SERVO_RELEASE_MS         600
+
+// --- Gateway Status RGB LED (LEDC ch 0-2, 5 kHz) & Alert Buzzer (LEDC ch 4) ---
+#define GW_PIN_LED_R                4
+#define GW_PIN_LED_G                5
+#define GW_PIN_LED_B                6
+#define GW_LED_PWM_FREQ_HZ          5000
+#define GW_LED_PWM_RES_BITS         8
+#define GW_LED_COMMON_ANODE         0       // Set 1 if common-anode
+#define GW_PIN_BUZZER               1
+#define GW_BUZZER_LEDC_CH           4
+#define GW_BUZZER_FREQ_HZ           2400
 
 // --- Network & Ports ---
 #define GW_MQTT_PORT                1883
