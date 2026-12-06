@@ -29,6 +29,7 @@ struct AudioResult {
 };
 
 struct EnvSnapshot {
+    int64_t ts_ms;     // UTC epoch ms (or uptime ms if unsynced)
     float temp_c;      // NAN when sensor not connected
     float rh_pct;      // NAN when sensor not connected
     float lux;         // NAN when sensor not connected
@@ -63,8 +64,6 @@ struct NodePacket {
     float az;
     uint32_t motion_count;
     float motion_rms_g;
-    EnvSnapshot env;           // Room sensors attached to ESP32-S3
-    uint8_t flag_up;           // Current SG90 flag state (0=down, 1=up)
     uint8_t replayed;          // 1 if sent after backlog / retry
     int16_t rssi;
     uint16_t free_heap_kb;

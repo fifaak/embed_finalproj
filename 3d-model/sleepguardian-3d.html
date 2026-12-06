@@ -149,7 +149,7 @@ button{font:inherit;color:inherit}
       <span class="chip" id="c-flag"><i></i>ธง <span class="v">0°</span></span>
     </div>
     <div id="toast" role="status" aria-live="polite">
-      <div class="from">Telegram · SleepGuardian Bot</div>
+      <div class="from">Discord · SleepGuardian Bot</div>
       <p id="toast-msg">ตรวจพบเสียงนาฬิกาปลุกดังต่อเนื่อง</p>
       <button id="ack-btn" type="button">รับทราบ (ACK) → ลดธง</button>
     </div>
@@ -166,7 +166,7 @@ button{font:inherit;color:inherit}
     <section>
       <h2>ลองสถานการณ์</h2>
       <div class="scen">
-        <button id="s-alarm" class="hot" type="button"><b>นาฬิกาปลุกดัง</b><span>AI บน node → ยกธง 70° → Telegram</span></button>
+        <button id="s-alarm" class="hot" type="button"><b>นาฬิกาปลุกดัง</b><span>AI บน node → ยกธง 70° → Discord</span></button>
         <button id="s-mute" type="button" aria-pressed="false"><b>กดปุ่ม Mute</b><span>KY-004 ตัดไมค์, ไฟ RGB เป็นสีแดง</span></button>
         <button id="s-wifi" type="button" aria-pressed="false"><b>Wi‑Fi หลุด</b><span>เก็บไว้ก่อนแล้วส่งย้อนหลัง</span></button>
         <button id="s-night" type="button" aria-pressed="false"><b>กลางคืน</b><span>ปิดไฟห้อง ดูสถานะตอนนอน</span></button>
@@ -370,8 +370,8 @@ const micBoard = cyl(.78,.78,.12, M(0x1d3f86), mic, 0,0,0); micBoard.rotation.x 
 box(.42,.32,.14, M(C.silver,{metalness:.85,roughness:.3}), mic, 0,0,-.13);
 box(1.2,.22,.2, M(C.header), mic, 0,-.62,-.12);
 reg('mic', mic, {group:'node', name:'INMP441', sub:'ไมโครโฟนดิจิทัล I2S', color:'#1d3f86',
-  desc:'ฟังเสียงผ่านรูด้านหน้ากล่องที่หันไปทางเตียง ข้อมูลเสียงดิบถูกประมวลผลบน ESP32-S3 แล้วทิ้ง ไม่เคยออกจากบอร์ด',
-  specs:[['Interface','I2S (SCK, WS, SD)'],['Sample rate','16 kHz สำหรับโมเดล'],['Privacy','ไม่ส่ง/ไม่เก็บไฟล์เสียง']],
+  desc:'ฟังเสียงผ่านรูด้านหน้ากล่องที่หันไปทางเตียง ข้อมูลเสียงดิบถูกประมวลผลบน ESP32-S3 แล้วล้าง RAM ทันที ไม่เคยออกจากบอร์ด',
+  specs:[['Interface','I2S (SCK=GPIO6, WS=GPIO4, SD=GPIO5)'],['Sample rate','16 kHz สำหรับโมเดล'],['Privacy','ไม่ส่ง/ไม่เก็บไฟล์เสียง']],
   rub:['E7 On-device AI','E5 Privacy'], explode:V3(0,3.5,7), nudge:[0,-34]});
 
 // mmWave presence sensor
@@ -380,9 +380,9 @@ box(3.5,1.8,.12, M(0x14532d), mmw, 0,0,0);
 for (const [x,y] of [[-.9,.35],[-.3,.35],[.3,.35],[.9,.35],[-.9,-.35],[-.3,-.35]]) box(.38,.38,.03, M(C.gold,{metalness:.8,roughness:.3}), mmw, x,y,.08);
 box(.7,.7,.1, M(C.black), mmw, 1.1,-.35,-.1);
 box(1.4,.22,.22, M(C.header), mmw, 0,-.95,-.12);
-reg('mmwave', mmw, {group:'node', name:'mmWave 24 GHz', sub:'ตรวจคนอยู่ในห้องและการขยับ', color:'#14532d',
+reg('mmwave', mmw, {group:'node', name:'HLK-LD2410C mmWave 24 GHz', sub:'ตรวจคนอยู่ในห้องและการขยับ', color:'#14532d',
   desc:'คลื่นเรดาร์ผ่านพลาสติกได้ จึงซ่อนไว้หลังหน้าต่างบางของกล่อง ใช้ยืนยันว่ามีคนอยู่บนเตียงก่อนนับเหตุการณ์เสียง ช่วยลดการแจ้งเตือนผิด',
-  specs:[['Interface','UART + ขา OUT presence'],['ระยะ','ครอบคลุมเตียงจากหัวเตียง ~0.7–2 m'],['ใช้กับ','presence, motion energy']],
+  specs:[['Interface','UART1 (RX=18, TX=21) + OUT=GPIO10'],['ไฟเลี้ยง','5 V (GND ร่วม)'],['ใช้กับ','presence, motion energy']],
   rub:['E1 RTOS'], explode:V3(0,4.5,7), nudge:[0,26]});
 
 // IMU
@@ -390,10 +390,10 @@ const imu = group(nodeG, 3.7, .8, -2.3);
 pcb(2.1,1.6,0x2563eb,imu,0,0,0);
 box(.45,.12,.45, M(C.black), imu, 0,.12,-.1);
 box(1.9,.28,.26, M(C.header), imu, 0,.2,.62);
-reg('imu', imu, {group:'node', name:'IMU 3 แกน', sub:'ตัวใหม่ของทีม · สำรอง MPU6050', color:'#2563eb',
-  desc:'จับการสั่นหรือกล่องถูกชนหรือถูกย้าย ขา INT ต่อเข้า GPIO4 ให้ ISR ปลุก task ทันทีแทนการวนอ่านค่า',
-  specs:[['Interface','I2C + INT → GPIO4'],['I2C (MPU6050)','0x69 (AD0=1) เพราะ DS3231 ใช้ 0x68'],['ใช้กับ','tamper / bed motion']],
-  rub:['E2 Interrupt'], explode:V3(3,5,-4)});
+reg('imu', imu, {group:'node', name:'MPU-6050 IMU 3 แกน', sub:'ตรวจการสั่นและขยับบนเตียง', color:'#2563eb',
+  desc:'จับการสั่นหรือกล่องถูกชน/ขยับบนบัส I2C เดียวกับ DS3231, AT24C32 และ MAX30102 (SDA=GPIO2, SCL=GPIO1)',
+  specs:[['Interface','I2C (SDA=GPIO2, SCL=GPIO1)'],['Address','0x69 (AD0 → 3.3V) เพราะ DS3231 ใช้ 0x68'],['ใช้กับ','tamper / bed motion']],
+  rub:['E1 RTOS','E8 Driver'], explode:V3(3,5,-4)});
 
 // DS3231 RTC
 const rtc = group(nodeG, 3.7, .8, .5);
@@ -401,9 +401,9 @@ pcb(3.4,2.0,0x1e4fb0,rtc,0,0,0);
 const coin = cyl(.95,.95,.32, M(C.silver,{metalness:.85,roughness:.25}), rtc, -.6,.24,0);
 box(.8,.18,.6, M(C.black), rtc, .95,.14,-.3);
 box(.28,1.4,.26, M(C.header), rtc, 1.55,.2,0).rotation.z = Math.PI/2;
-reg('rtc', rtc, {group:'node', name:'DS3231 RTC', sub:'นาฬิกาจริง + ถ่าน CR2032', color:'#1e4fb0',
-  desc:'ใส่ timestamp ให้ทุกข้อความตั้งแต่บนบอร์ด เวลาจึงยังถูกต้องแม้ Wi‑Fi หลุดหรือไฟดับแล้วบูตใหม่ ข้อความที่ส่งย้อนหลังจึงเรียงเวลาได้ถูก',
-  specs:[['Interface','I2C 0x68'],['ความแม่น','±2 ppm (TCXO)'],['สำรองไฟ','CR2032']],
+reg('rtc', rtc, {group:'node', name:'DS3231 RTC + AT24C32', sub:'นาฬิกาจริง + EEPROM', color:'#1e4fb0',
+  desc:'ใส่ timestamp ให้ทุกข้อความตั้งแต่บนบอร์ด และซิงก์เวลาจาก Gateway ACK อัตโนมัติ ข้อความที่ส่งย้อนหลังจึงเรียงเวลาได้ถูก',
+  specs:[['Interface','I2C 0x68 (RTC) · 0x56 (AT24C32)'],['I2C Bus','SDA=GPIO2, SCL=GPIO1'],['สำรองไฟ','CR2032']],
   rub:['E4 Reliable comms'], explode:V3(4,6.5,1.5)});
 
 // KY-004 mute key (under lid, cap through lid)
@@ -411,9 +411,9 @@ const btn = group(nodeG, -3.2, 5.55, 1.6);
 pcb(1.9,1.5,C.pcbBlack,btn,0,0,0);
 box(.62,.38,.62, M(C.black), btn, 0,.25,0);
 const btnCap = cyl(.42,.42,1.0, M(0xef4444,{roughness:.35}), btn, 0,.8,0);
-reg('mute', btn, {group:'node', name:'KY-004 ปุ่ม Mute', sub:'กดเพื่อปิด/เปิดไมค์', color:'#ef4444',
-  desc:'ปุ่มบนฝากล่องที่ผู้ใช้กดเองได้ ใช้ interrupt ตรวจการกด (มี debounce) แล้วหยุด task ฟังเสียงทันที dashboard จะขึ้นสถานะ muted',
-  specs:[['Interface','GPIO + interrupt (falling edge)'],['ผล','หยุด I2S + ส่ง status muted'],['ไฟบอกสถานะ','KY-016 เป็นสีแดง']],
+reg('mute', btn, {group:'node', name:'KY-004 ปุ่ม Mute', sub:'กดเพื่อปิด/เปิดไมค์ (GPIO15 ISR)', color:'#ef4444',
+  desc:'ปุ่มบนฝากล่องที่ผู้ใช้กดเองได้ ใช้ hardware interrupt บน GPIO15 (debounce 50 ms) หยุด I2S mic ทันที dashboard จะขึ้นสถานะ muted',
+  specs:[['Interface','GPIO15 INPUT_PULLUP (FALLING ISR)'],['ผล','หยุด I2S + ส่ง status muted'],['ไฟบอกสถานะ','KY-016 เป็นสีแดง']],
   rub:['E2 Interrupt','E5 Privacy'], explode:V3(0,9.5,0), nudge:[-60,0]});
 
 // KY-016 RGB LED
@@ -425,9 +425,9 @@ const glowTex = canvasTex(64,64,(x,w,h)=>{ const g=x.createRadialGradient(32,32,
 const ledGlow = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:0x22c55e, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}));
 ledGlow.scale.set(3.2,3.2,1); ledGlow.position.set(0,.75,0); led.add(ledGlow);
 const ledLight = new THREE.PointLight(0x22c55e, .6, 22, 2); ledLight.position.set(0,1.2,0); led.add(ledLight);
-reg('led', led, {group:'node', name:'KY-016 RGB LED', sub:'ไฟบอกสถานะบนฝา', color:'#22c55e',
-  desc:'เขียว = ทำงานปกติ, น้ำเงินกะพริบ = กำลังส่งข้อมูล, ส้ม = AI ตรวจเจอเหตุการณ์, เหลืองกะพริบ = Wi‑Fi หลุด, แดง = ไมค์ถูกปิด',
-  specs:[['Interface','3 × PWM (LEDC)'],['ตัวต้านทาน','บนโมดูล KY-016']],
+reg('led', led, {group:'node', name:'KY-016 RGB LED', sub:'ไฟบอกสถานะบนฝา (GPIO11/12/13)', color:'#22c55e',
+  desc:'เขียว = ทำงานปกติ, น้ำเงินกะพริบ = กำลังส่งข้อมูล, ส้ม = AI ตรวจเจอเหตุการณ์, เหลืองกะพริบ = Wi‑Fi/MQTT หลุด, แดง = ไมค์ถูกปิด',
+  specs:[['Interface','GPIO11(R) / 12(G) / 13(B) LEDC 5 kHz'],['ตัวต้านทาน','บนโมดูล KY-016']],
   rub:['E5 Privacy'], explode:V3(0,9.5,0), noClone:true, nudge:[50,0]});
 
 // node internal jumper wires
@@ -471,27 +471,28 @@ const acrylic = new THREE.MeshPhysicalMaterial({color:0xe8f2ff, roughness:.08, m
 const lidMesh = rbox(22.8,.35,15.8,.15, acrylic, gwLid, 0,0,0); lidMesh.castShadow = false;
 for (const [x,z] of [[-10.6,-7.1],[10.6,-7.1],[-10.6,7.1],[10.6,7.1]]) cyl(.35,.35,.12, M(C.silver,{metalness:.8}), gwLid, x,.22,z);
 
-// Raspberry Pi 5 + active cooler
+// ESP32-S3 DevKitC-1 (Standalone Gateway — replaces Raspberry Pi 5)
 const pi = group(gwG, -4.6, 1.15, -1.1);
-pcb(8.5,5.6,C.pcbGreen,pi,0,0,0);
-box(1.2,.14,1.0, M(C.black), pi, .9,.15,1.2);
-const sink = box(4.6,.85,3.9, M(0x2b2f36,{metalness:.6,roughness:.35}), pi, -1.4,.6,.2);
-for (let i=0;i<9;i++) box(4.4,.3,.12, M(0x3a3f48,{metalness:.6}), pi, -1.4,1.15,-1.6+i*.45);
-const fanHub = cyl(1.55,1.55,.3, M(0x15171b), pi, -1.0,1.4,.4);
-const fan = group(pi, -1.0, 1.58, .4);
-for (let i=0;i<7;i++){ const b = box(1.3,.05,.5, M(0x2a2d33), fan, 0,0,0); b.geometry.translate(.75,0,0); b.rotation.y = i*Math.PI*2/7; b.rotation.x = .3; }
-cyl(.45,.45,.1, M(0x4f46e5), fan, 0,.05,0);
-box(5.1,.85,.5, M(C.header), pi, -1.0,.5,-2.45);
-for (let i=0;i<20;i++){ box(.07,.4,.07,M(C.gold,{metalness:.8}),pi,-3.4+i*.255,1.05,-2.33); box(.07,.4,.07,M(C.gold,{metalness:.8}),pi,-3.4+i*.255,1.05,-2.58); }
-const metal = M(C.silver,{metalness:.85,roughness:.3});
-box(1.75,1.6,1.32, metal, pi, 3.5,.88,-1.9); box(1.75,1.6,1.32, metal, pi, 3.5,.88,-.25);
-box(2.1,1.35,1.6, metal, pi, 3.3,.75,1.75);
-box(.9,.32,.75, metal, pi, -3.3,.25,2.55);
-box(.65,.3,.5, metal, pi, -1.9,.24,2.6); box(.65,.3,.5, metal, pi, -1.0,.24,2.6);
-for (const [x,z] of [[-3.7,-2.4],[2.1,-2.4],[-3.7,2.4],[2.1,2.4]]) cyl(.25,.25,.7, M(C.gold,{metalness:.6}), pi, x,-.42,z);
-reg('pi5', pi, {group:'gateway', name:'Raspberry Pi 5 · 8 GB', sub:'+ Active Cooler · หัวใจของ gateway', color:'#1f7a3a',
-  desc:'รัน Mosquitto broker, gateway Python (paho-mqtt) ที่ dedup ข้อความแล้ว commit ลง SQLite ก่อนส่ง ACK กลับ, ขับธงเซอร์โว, ส่งต่อ ThingSpeak และ Telegram และเปิด dashboard Next.js',
-  specs:[['เก็บข้อมูล','SQLite WAL · PK (node_id, boot_id, seq)'],['Topics','sg/v1/node/<id>/{telemetry,ack,status}'],['ไฟเลี้ยง','USB-C 5 V 5 A (27 W)'],['I2C bus','GPIO2 SDA / GPIO3 SCL']],
+pcb(6.8, 2.8, C.pcbBlack, pi, 0, 0, 0);
+box(1.9, .34, 2.0, M(C.silver, {metalness:.85, roughness:.25}), pi, 1.85, .25, 0);
+box(.8, .06, 2.0, M(0x26303e), pi, 3.1, .1, 0);
+box(5.6, .28, .28, M(C.header), pi, -.3, .22, 1.22);
+box(5.6, .28, .28, M(C.header), pi, -.3, .22, -1.22);
+for (let i=0;i<15;i++){
+  const px=-2.95+i*.38;
+  box(.07,.46,.07,M(C.gold,{metalness:.8,roughness:.3}),pi,px,.46,1.22);
+  box(.07,.46,.07,M(C.gold,{metalness:.8,roughness:.3}),pi,px,.46,-1.22);
+}
+const metal = M(C.silver, {metalness:.85, roughness:.3});
+box(.95, .34, .76, metal, pi, -3.15, .26, .62);
+box(.95, .34, .76, metal, pi, -3.15, .26, -.62);
+box(.36, .2, .36, M(0xe5e7eb), pi, -1.7, .15, .48);
+box(.36, .2, .36, M(0xe5e7eb), pi, -1.7, .15, -.48);
+box(.35, .14, .35, M(0x4f46e5, {emissive:0x4f46e5, emissiveIntensity:1.2}), pi, -.7, .16, 0);
+for (const [x,z] of [[-3.0,-1.1],[3.0,-1.1],[-3.0,1.1],[3.0,1.1]]) cyl(.22,.22,.7, M(C.gold,{metalness:.6}), pi, x,-.42,z);
+reg('pi5', pi, {group:'gateway', name:'ESP32-S3 DevKitC-1 (Gateway)', sub:'N16R8 · Embedded MQTT + Web + Policy', color:'#4f46e5',
+  desc:'ESP32-S3 ตัวที่สองทำหน้าที่เป็น Standalone Gateway แบบไร้ Docker: เปิด SoftAP + Embedded MQTT Broker (:1883), dedup ข้อความและเก็บลง PSRAM/LittleFS ก่อนส่ง ACK กลับ, ขับธงเซอร์โว SG90 ทันที, ส่ง ThingSpeak TLS (:8883) + Discord และเสิร์ฟหน้าเว็บ Dashboard (:80) ในตัว',
+  specs:[['เก็บข้อมูล','PSRAM Ring + LittleFS · PK (node_id, boot_id, seq)'],['Topics','sg/v1/node/<id>/{telemetry,ack,status}'],['ไฟเลี้ยง','USB-C 5 V 1–2 A'],['I2C bus','GPIO8 SDA / GPIO9 SCL']],
   rub:['E4 Reliable comms','E5 Security'], explode:V3(0,4.5,0)});
 
 // ENS160 + AHT21 (on right wall, behind vents)
@@ -590,9 +591,9 @@ reg('adapter', adapter, {group:'room', name:'อะแดปเตอร์ 12 V
   specs:[['Output','12 V 1–2 A'],['ปลาย','DC barrel 5.5 × 2.1 mm']], rub:[]});
 const piPsu = group(scene, 94, 4, -140);
 rbox(5.5,6,4,1.2, M(0xffffff,{roughness:.35}), piPsu, 0,3,0);
-reg('pipsu', piPsu, {group:'room', name:'Raspberry Pi 27 W PSU', sub:'USB-C 5 V 5 A', color:'#e2e8f0',
-  desc:'ใช้ตัวจ่ายไฟ 27 W เพื่อให้ Pi 5 จ่ายกระแสพอร์ต USB เต็มที่และไม่เตือน under-voltage',
-  specs:[['Output','5.1 V 5 A'],['ขั้ว','USB-C PD']], rub:[]});
+reg('pipsu', piPsu, {group:'room', name:'อะแดปเตอร์ USB-C 5 V', sub:'ไฟเลี้ยง ESP32-S3 Gateway', color:'#e2e8f0',
+  desc:'จ่ายไฟ 5 V ผ่านช่อง USB-C ให้ ESP32-S3 Gateway แยกจากฝั่ง 12 V / 5 V ของเซอร์โว SG90',
+  specs:[['Output','5 V 1–2 A'],['ขั้ว','USB-C']], rub:[]});
 tube([V3(118,21,-145.5),V3(118,10,-145),V3(110,4.5,-143),V3(102,3,-141)], .3, 0xffffff);
 const g = v=>gwG.localToWorld(v.clone());
 tube([g(V3(8.2,1.25,-7.4)), g(V3(8.2,1.0,-9.5)), V3(80,76.8,-140), V3(82,74,-146), V3(84,40,-146.5), V3(100,9,-142), V3(108,8,-140)], .25, 0x1f2329);
@@ -607,9 +608,9 @@ const screenG = group(lap, 0, 1.4, -10.8); screenG.rotation.x = -.22;
 rbox(32,21,.8,.6, M(0xcfd5de,{metalness:.5,roughness:.35}), screenG, 0,10.5,0);
 const dashTex = canvasTex(640,400, drawDash);
 const dashScreen = add(new THREE.Mesh(new THREE.PlaneGeometry(30,19.4), new THREE.MeshBasicMaterial({map:dashTex, toneMapped:false})), screenG, 0,10.5,.42);
-reg('dash', lap, {group:'cloud', name:'Dashboard (Next.js)', sub:'เปิดจาก Pi ผ่าน Wi‑Fi ในห้อง', color:'#4f46e5',
-  desc:'หน้าเว็บ Next.js + shadcn/ui อ่าน SQLite บน Pi แสดงคุณภาพอากาศ แสง สถานะ node และเหตุการณ์ กดรับทราบได้ ซึ่งจะสั่ง gateway ลดธง',
-  specs:[['ที่อยู่','http://<pi>:3000'],['ข้อมูล','SQLite บน Pi (local-first)'],['ฟีเจอร์','Overview, Night, Events, Devices']],
+reg('dash', lap, {group:'cloud', name:'Embedded Web Dashboard', sub:'เสิร์ฟตรงจาก ESP32-S3 Gateway (:80)', color:'#4f46e5',
+  desc:'หน้าเว็บ Dashboard ที่ฝังอยู่ใน Flash ของ ESP32-S3 Gateway แสดงคุณภาพอากาศ แสง สถานะ node เหตุการณ์ และโมเดล 3 มิติ กดรับทราบเพื่อลดธงได้ทันทีโดยไม่ต้องใช้ Docker',
+  specs:[['ที่อยู่','http://<gw-ip>/ (หรือ 192.168.4.1)'],['ข้อมูล','PSRAM + LittleFS บน Gateway ESP32'],['ฟีเจอร์','Overview, Env, Events, Devices, 3D']],
   rub:['E5 Security'], explode:V3(0,0,0)});
 
 function drawDash(x,w,h){
@@ -642,16 +643,16 @@ rbox(7.4,.8,15,.9, M(0x1f2329,{roughness:.3,metalness:.3}), phone, 0,.4,0);
 const phoneTex = canvasTex(256,512, drawPhone);
 const phoneScreen = add(new THREE.Mesh(new THREE.PlaneGeometry(6.8,14.2), new THREE.MeshBasicMaterial({map:phoneTex, toneMapped:false})), phone, 0,.82,0);
 phoneScreen.rotation.x = -Math.PI/2;
-reg('phone', phone, {group:'cloud', name:'มือถือผู้ใช้', sub:'รับแจ้งเตือนจาก Telegram Bot', color:'#0ea5e9',
-  desc:'ได้รับข้อความเมื่อมีเหตุการณ์สำคัญ เช่น นาฬิกาปลุกดังนานหรือคุยเสียงดังตอนดึก ข้อความไม่มีชื่อหรือเลขห้อง',
-  specs:[['ช่องทาง','Telegram Bot API (HTTPS)'],['กันสแปม','cooldown ต่อเหตุการณ์']], rub:['E5 Privacy']});
+reg('phone', phone, {group:'cloud', name:'มือถือผู้ใช้', sub:'รับแจ้งเตือนจาก Discord Bot', color:'#5865f2',
+  desc:'ได้รับข้อความผ่าน Discord เมื่อมีเหตุการณ์สำคัญ เช่น นาฬิกาปลุกดังนานหรือคุยเสียงดังตอนดึก ข้อความไม่มีเสียงดิบหรือข้อมูลส่วนตัว',
+  specs:[['ช่องทาง','Discord Bot API v10 (HTTPS)'],['กันสแปม','cooldown 600 s ต่อเหตุการณ์']], rub:['E5 Privacy']});
 function drawPhone(x,w,h){
   const gr=x.createLinearGradient(0,0,0,h); gr.addColorStop(0,S.night?'#1e2a52':'#6d8cf5'); gr.addColorStop(1,S.night?'#0d1328':'#a5b8ff'); x.fillStyle=gr; x.fillRect(0,0,w,h);
-  x.fillStyle='#fff'; x.textAlign='center'; x.font='300 64px '+FONT; x.fillText(S.night?'02:14':'14:30',w/2,120); x.font='500 16px '+FONT; x.fillText('อาทิตย์ 22 พฤศจิกายน',w/2,150);
+  x.fillStyle='#fff'; x.textAlign='center'; x.font='300 64px '+FONT; x.fillText(S.night?'02:14':'14:30',w/2,120); x.font='500 16px '+FONT; x.fillText('SleepGuardian G31',w/2,150);
   if (S.alertOn){ x.fillStyle='rgba(255,255,255,.95)'; rr(x,14,200,w-28,132,18); x.fill(); x.textAlign='left';
-    x.fillStyle='#0ea5e9'; x.beginPath(); x.arc(40,228,13,0,7); x.fill(); x.fillStyle='#152036'; x.font='600 15px '+FONT; x.fillText('SleepGuardian Bot',62,233);
-    x.fillStyle='#5a6680'; x.font='400 12px '+FONT; x.fillText('Telegram · ตอนนี้',62,250);
-    x.fillStyle='#152036'; x.font='500 15px '+FONT; x.fillText('ตรวจพบเสียงนาฬิกาปลุก',28,282); x.fillText('ดังต่อเนื่อง 45 วินาที',28,304); x.fillStyle='#f97316'; x.font='600 13px '+FONT; x.fillText('ธงแจ้งเตือนยกขึ้นแล้ว',28,324); }
+    x.fillStyle='#5865f2'; x.beginPath(); x.arc(40,228,13,0,7); x.fill(); x.fillStyle='#152036'; x.font='600 15px '+FONT; x.fillText('SleepGuardian Bot',62,233);
+    x.fillStyle='#5a6680'; x.font='400 12px '+FONT; x.fillText('Discord · ตอนนี้',62,250);
+    x.fillStyle='#152036'; x.font='500 15px '+FONT; x.fillText('ตรวจพบเสียงนาฬิกาปลุก',28,282); x.fillText('ดังต่อเนื่องเกินเกณฑ์',28,304); x.fillStyle='#f97316'; x.font='600 13px '+FONT; x.fillText('ธงแจ้งเตือนยกขึ้นแล้ว',28,324); }
   x.textAlign='left';
 }
 
@@ -659,22 +660,22 @@ function drawPhone(x,w,h){
 function makeCloud(pos, tint){ const c = group(scene, pos.x,pos.y,pos.z); const m = M(tint,{roughness:.95}); [[0,0,0,14],[13,-3,2,10],[-13,-3,-1,11],[6,7,-2,10],[-6,6,3,9],[22,-6,0,7],[-22,-6,0,7]].forEach(([x,y,z,r])=>{ const s=sph(r,m,c,x,y,z); s.castShadow=false; }); return c; }
 const tsCloud = makeCloud(V3(105, 292, -100), 0xffffff);
 const tsCard = add(new THREE.Mesh(new THREE.PlaneGeometry(30,17), new THREE.MeshBasicMaterial({map:canvasTex(300,170,(x,w,h)=>{ x.fillStyle='#ffffff'; rr(x,0,0,w,h,16); x.fill(); x.fillStyle='#5a6680'; x.font='600 15px '+FONT; x.fillText('Channel · node-01',16,28); x.strokeStyle='#e2e8f0'; for(let i=0;i<3;i++){x.beginPath();x.moveTo(16,60+i*32);x.lineTo(284,60+i*32);x.stroke();} x.beginPath(); for(let i=0;i<=24;i++){const px=16+i*11.2, py=120-30*Math.sin(i/3)-12*Math.sin(i*1.7); i?x.lineTo(px,py):x.moveTo(px,py);} x.strokeStyle='#16a34a'; x.lineWidth=3; x.stroke(); }), transparent:true, toneMapped:false})), tsCloud, 0, 2, 15);
-const tgCloud = makeCloud(V3(-62, 288, -76), 0xf0f9ff);
-const tgBadge = add(new THREE.Mesh(new THREE.CircleGeometry(7,40), new THREE.MeshBasicMaterial({map:canvasTex(128,128,(x,w,h)=>{ x.fillStyle='#0ea5e9'; x.beginPath(); x.arc(64,64,64,0,7); x.fill(); x.fillStyle='#fff'; x.beginPath(); x.moveTo(30,62); x.lineTo(96,36); x.lineTo(84,96); x.lineTo(64,80); x.lineTo(52,92); x.lineTo(54,74); x.closePath(); x.fill(); }), toneMapped:false})), tgCloud, 0, 2, 15);
+const tgCloud = makeCloud(V3(-62, 288, -76), 0xeeeffe);
+const tgBadge = add(new THREE.Mesh(new THREE.CircleGeometry(7,40), new THREE.MeshBasicMaterial({map:canvasTex(128,128,(x,w,h)=>{ x.fillStyle='#5865f2'; x.beginPath(); x.arc(64,64,64,0,7); x.fill(); x.fillStyle='#fff'; x.font='700 44px '+FONT; x.textAlign='center'; x.textBaseline='middle'; x.fillText('DC',64,66); }), toneMapped:false})), tgCloud, 0, 2, 15);
 reg('thingspeak', tsCloud, {group:'cloud', name:'ThingSpeak', sub:'คลาวด์เก็บค่าตัวเลข', color:'#16a34a',
-  desc:'gateway ส่งเฉพาะค่าตัวเลขสรุป (eCO2, อุณหภูมิ, ความชื้น, lux, จำนวนเหตุการณ์) ทุก 15 วินาที ไม่มีเสียงและข้อมูลส่วนตัว',
-  specs:[['Protocol','MQTT over TLS · port 8883'],['ความถี่','≥ 15 s ต่อ channel (free tier)'],['ถ้าเน็ตล่ม','ค้างไว้ใน SQLite แล้วส่งต่อ']],
+  desc:'gateway ส่งเฉพาะค่าตัวเลขสรุป (eCO2, TVOC, อุณหภูมิ, ความชื้น, lux, presence, จำนวนเหตุการณ์) ทุก 20 วินาที ไม่มีเสียงดิบและข้อมูลส่วนตัว',
+  specs:[['Protocol','MQTT over TLS 1.2+ · port 8883 (CA verified)'],['ความถี่','≥ 20 s ต่อ channel'],['ถ้าเน็ตล่ม','ค้างไว้ใน PSRAM Outbox แล้วส่งต่อ']],
   rub:['E5 Security','E4 Reliable comms']});
-reg('telegram', tgCloud, {group:'cloud', name:'Telegram Bot API', sub:'ส่งแจ้งเตือนเข้ามือถือ', color:'#0ea5e9',
-  desc:'gateway เรียก Bot API ผ่าน HTTPS เมื่อเหตุการณ์ผ่านเงื่อนไข (ระยะเวลา, ความมั่นใจ, cooldown) เก็บ token ไว้ใน .env บน Pi เท่านั้น',
-  specs:[['Protocol','HTTPS · sendMessage'],['Secret','BOT_TOKEN ใน .env (ไม่ขึ้น Git)']],
+reg('discord', tgCloud, {group:'cloud', name:'Discord Bot API', sub:'ส่งแจ้งเตือนเข้าช่อง Discord', color:'#5865f2',
+  desc:'Gateway ESP32 เรียก Discord Bot API v10 ผ่าน HTTPS (CA-verified) เมื่อเหตุการณ์ผ่านเงื่อนไข (20/30 s, conf ≥ 0.80, cooldown 600 s) เก็บ token ไว้ใน secrets.h (gitignored) เท่านั้น',
+  specs:[['Protocol','HTTPS · POST /channels/{id}/messages'],['Secret','DISCORD_BOT_TOKEN ใน secrets.h (ไม่ขึ้น Git)']],
   rub:['E5 Security']});
-reg('node-unit', nodeG, {group:'room', name:'Sensor Node', sub:'ESP32-S3 · หัวเตียง', color:'#4f46e5', big:true, focus:'node', noClone:true,
-  desc:'กล่องขนาด 12.6 × 6.7 × 8.6 cm บนโต๊ะหัวเตียง หันหน้าเข้าหาเตียงห่างหมอนราว 70 cm ฟังเสียงและตรวจการเคลื่อนไหว ประมวลผลด้วย AI บนบอร์ดแล้วส่งแค่ผลลัพธ์',
-  specs:[['ชิ้นส่วน','ESP32-S3, INMP441, mmWave, IMU, DS3231, KY-004, KY-016'],['ไฟ','USB 5 V']], rub:['E1','E2','E4','E5','E7']});
-reg('gw-unit', gwG, {group:'room', name:'Gateway', sub:'Raspberry Pi 5 · โต๊ะทำงาน', color:'#1f7a3a', big:true, focus:'gateway', noClone:true,
-  desc:'กล่องขนาด 22.6 × 9.3 × 15.8 cm ฝาอะคริลิกใส วัดสภาพห้อง เก็บข้อมูลลง SQLite ยกธงแจ้งเตือน และเป็นจุดเดียวที่ต่อออกอินเทอร์เน็ต',
-  specs:[['ชิ้นส่วน','Pi 5, ENS160+AHT21, BH1750, PCA9685, SG90, MP1584EN'],['ไฟ','27 W USB-C + 12 V DC']], rub:['E4','E5']});
+reg('node-unit', nodeG, {group:'room', name:'Sensor Node', sub:'ESP32-S3 #1 · หัวเตียง', color:'#4f46e5', big:true, focus:'node', noClone:true,
+  desc:'กล่อง Sensor Node ใช้ ESP32-S3 #1 ฟังเสียงและตรวจการเคลื่อนไหว ประมวลผลด้วย AI บนบอร์ดแล้วล้าง PCM ทันที ส่งเฉพาะผลลัพธ์ทาง MQTT QoS 1 ไปยัง Gateway',
+  specs:[['ชิ้นส่วน','ESP32-S3, INMP441, MPU-6050, MAX30102, LD2410C, DS3231, KY-004, KY-016'],['ไฟ','USB 5 V']], rub:['E1','E2','E4','E5','E7']});
+reg('gw-unit', gwG, {group:'room', name:'Gateway', sub:'ESP32-S3 #2 · โต๊ะทำงาน', color:'#4f46e5', big:true, focus:'gateway', noClone:true,
+  desc:'กล่อง Gateway ใช้ ESP32-S3 #2 (ไร้ Docker / ไร้ Pi) เปิด SoftAP + Embedded MQTT Broker (:1883), วัดสภาพห้อง, เก็บลง PSRAM/LittleFS, ยกธง SG90 และเสิร์ฟ Web Dashboard (:80)',
+  specs:[['ชิ้นส่วน','ESP32-S3, ENS160+AHT21, BH1750, PCA9685, SG90, MP1584EN'],['ไฟ','USB-C 5 V + 12 V DC']], rub:['E4','E5']});
 // remove registry clones for unit wrappers' emissive is fine.
 
 /* ---------- data flows ---------- */
@@ -687,9 +688,9 @@ function flow(id, a, ctrl, b, color, label){
 }
 flow('mqtt', V3(-28,62,-127), V3(22,150,-100), V3(70,86,-120), 0x4f46e5, 'Node → Gateway · MQTT QoS1 + ACK');
 flow('ts', V3(72,86,-120), V3(118,190,-92), V3(105,278,-100), 0x16a34a, 'MQTT/TLS :8883 → ThingSpeak');
-flow('tg', V3(68,86,-120), V3(10,215,-62), V3(-62,274,-76), 0x0ea5e9, 'HTTPS → Telegram Bot API');
-flow('tg2', V3(-62,274,-76), V3(-110,190,-30), V3(-80,50,-98), 0x0ea5e9, 'Telegram → มือถือ');
-flow('dash', V3(73,86,-120), V3(98,112,-112), V3(110,92,-112), 0x6366f1, 'Gateway → Dashboard · REST ในเครื่อง');
+flow('tg', V3(68,86,-120), V3(10,215,-62), V3(-62,274,-76), 0x5865f2, 'HTTPS → Discord Bot API');
+flow('tg2', V3(-62,274,-76), V3(-110,190,-30), V3(-80,50,-98), 0x5865f2, 'Discord → มือถือ');
+flow('dash', V3(73,86,-120), V3(98,112,-112), V3(110,92,-112), 0x6366f1, 'Gateway → Dashboard · HTTP :80');
 
 const packets = [];
 const pGeo = new THREE.SphereGeometry(1,20,14);
@@ -719,7 +720,7 @@ function mkLabel(opts){
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 for (const id of order){ const c = comps[id];
   const grp = c.group==='room' ? 'room' : c.group;
-  mkLabel({comp:id, onlySel: c.group==='room' && !c.big, groups: c.big?['room']:(c.group==='cloud'?((id==='thingspeak'||id==='telegram')?['room','flow']:['room']):(c.group==='room'?['room']:[c.group])), cls:c.big?'big':'', nudge:c.nudge, html:`<b>${esc(c.name)}</b><span>${esc(c.sub)}</span>`, anchor:()=>{ const v=new THREE.Vector3(); c.obj.getWorldPosition(v); if (c.big) v.y += (id==='node-unit'?8:11); else if (c.group==='cloud' && (id==='thingspeak'||id==='telegram')) v.y += 14; return v; }, mode: (c.big||c.group==='cloud'||c.group==='room')?'up':'radial' });
+  mkLabel({comp:id, onlySel: c.group==='room' && !c.big, groups: c.big?['room']:(c.group==='cloud'?((id==='thingspeak'||id==='discord')?['room','flow']:['room']):(c.group==='room'?['room']:[c.group])), cls:c.big?'big':'', nudge:c.nudge, html:`<b>${esc(c.name)}</b><span>${esc(c.sub)}</span>`, anchor:()=>{ const v=new THREE.Vector3(); c.obj.getWorldPosition(v); if (c.big) v.y += (id==='node-unit'?8:11); else if (c.group==='cloud' && (id==='thingspeak'||id==='discord')) v.y += 14; return v; }, mode: (c.big||c.group==='cloud'||c.group==='room')?'up':'radial' });
 }
 for (const id in flows){ const f = flows[id]; const mid = f.curve.getPoint(.5); mkLabel({groups:['flow'], cls:'flow', html:esc(f.label), anchor:()=>mid, mode:'none'}); }
 const queueLbl = mkLabel({groups:['room','node','flow'], cls:'', html:'', anchor:()=>V3(-28,72,-127), mode:'none'}); queueLbl.el.style.borderColor='var(--signal)'; queueLbl.dyn = true;
@@ -750,7 +751,7 @@ function setToggle(k, on){ ui[k]=on; const el=document.getElementById('t-'+k); e
 const info = document.getElementById('info');
 function renderInfo(){
   const c = selected ? comps[selected] : null;
-  if (!c){ info.innerHTML = `<div class="eyebrow">ระบบทั้งหมด</div><h3>Node → Gateway → Cloud</h3><p class="sub">คลิกชิ้นส่วนในโมเดลหรือในรายการด้านล่าง</p><p>ESP32-S3 ฟังเสียงและจัดคลาสด้วย AI บนบอร์ด ส่งผลลัพธ์ทาง MQTT ไปยัง Raspberry Pi 5 ที่เก็บลง SQLite แล้วส่ง ACK กลับ Pi ยกธงแจ้งเตือนได้เองแม้ไม่มีอินเทอร์เน็ต และส่งค่าสรุปขึ้น ThingSpeak กับแจ้งเตือนผ่าน Telegram</p><div class="rub"><em>E1</em><em>E2</em><em>E4</em><em>E5</em><em>E7</em></div>`; return; }
+  if (!c){ info.innerHTML = `<div class="eyebrow">ระบบทั้งหมด</div><h3>Node → Gateway → Cloud</h3><p class="sub">คลิกชิ้นส่วนในโมเดลหรือในรายการด้านล่าง</p><p>ESP32-S3 #1 ฟังเสียงและจัดคลาสด้วย AI บนบอร์ด ส่งผลลัพธ์ทาง MQTT QoS 1 ไปยัง ESP32-S3 #2 (Standalone Gateway) ที่เก็บลง PSRAM/LittleFS แล้วส่ง ACK กลับ ยกธงแจ้งเตือนได้เองแม้ไม่มีอินเทอร์เน็ต และส่งค่าสรุปขึ้น ThingSpeak TLS กับแจ้งเตือนผ่าน Discord</p><div class="rub"><em>E1</em><em>E2</em><em>E4</em><em>E5</em><em>E7</em></div>`; return; }
   const grpName = {node:'Sensor Node', gateway:'Gateway', cloud:'Cloud & App', room:'ไฟเลี้ยง / ภาพรวม'}[c.group];
   info.innerHTML = `<div class="eyebrow">${esc(grpName)}</div><h3>${esc(c.name)}</h3><p class="sub">${esc(c.sub)}</p><p>${esc(c.desc)}</p>${c.specs&&c.specs.length?'<dl>'+c.specs.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')+'</dl>':''}${c.rub&&c.rub.length?'<div class="rub">'+c.rub.map(r=>`<em>${esc(r)}</em>`).join('')+'</div>':''}`;
 }
@@ -758,7 +759,7 @@ const partsEl = document.getElementById('parts');
 const sections = [
   ['Sensor Node · หัวเตียง', ['esp32','mic','mmwave','imu','rtc','mute','led','usbpsu']],
   ['Gateway · โต๊ะทำงาน', ['pi5','ens160','bh1750','pca9685','servo','mp1584','pipsu','adapter']],
-  ['Cloud & App', ['dash','thingspeak','telegram','phone']],
+  ['Cloud & App', ['dash','thingspeak','discord','phone']],
 ];
 partsEl.innerHTML = sections.map(([t,ids])=>`<div><h2>${esc(t)} <span class="tag">${ids.length}</span></h2><ul>${ids.map(id=>{const c=comps[id]; return `<li><button type="button" data-id="${id}"><i class="sw" style="background:${c.color}"></i><span class="nm"><b>${esc(c.name)}</b><span>${esc(c.sub)}</span></span></button></li>`;}).join('')}</ul></div>`).join('');
 partsEl.addEventListener('click', e=>{ const b = e.target.closest('button[data-id]'); if (b) select(b.dataset.id, true); });
@@ -814,7 +815,7 @@ function telemetry(){
   S.seq++; const seq = S.seq;
   if (!S.wifi){ S.queue++; status(); return; }
   ledFlash = .18; ledFlashColor = 0x3b82f6;
-  send('mqtt', {dur:1.5, done:()=>{ send('mqtt',{rev:true, color:0x22c55e, size:1.3, dur:1.0}); if (seq%3===0) log(`gateway: SQLite commit seq ${seq} → ส่ง ACK กลับ node`, 'okk'); dashTex.userData.draw(); }});
+  send('mqtt', {dur:1.5, done:()=>{ send('mqtt',{rev:true, color:0x22c55e, size:1.3, dur:1.0}); if (seq%3===0) log(`gateway: commit seq ${seq} → ส่ง ACK กลับ node`, 'okk'); dashTex.userData.draw(); }});
 }
 function cloudTick(){ send('ts',{dur:2.2, size:2.4}); send('dash',{dur:.9, size:1.4}); }
 function triggerAlarm(){
@@ -835,7 +836,7 @@ function gatewayEvent(seq){
   S.flagTarget = 70; S.alertOn = true; status();
   log('gateway: บันทึก event แล้ว ยกธง SG90 ขึ้น 70°', 'alert');
   send('dash',{color:0xf97316, dur:.9});
-  send('tg',{color:0x0ea5e9, size:2.6, dur:1.8, done:()=>send('tg2',{color:0x0ea5e9, size:2.6, dur:1.6, done:()=>{ log('Telegram: ส่งแจ้งเตือนถึงมือถือแล้ว'); showToast(true); }})});
+  send('tg',{color:0x5865f2, size:2.6, dur:1.8, done:()=>send('tg2',{color:0x5865f2, size:2.6, dur:1.6, done:()=>{ log('Discord: ส่งแจ้งเตือนถึงช่อง Discord แล้ว'); showToast(true); }})});
   clearTimeout(alarmTimer); alarmTimer = setTimeout(()=>{ if (S.alertOn) ack(); }, 22000);
 }
 function ack(){ if (!S.alertOn) return; S.alertOn=false; S.flagTarget=0; showToast(false); send('dash',{rev:true, color:0x22c55e, dur:.9}); log('dashboard: กดรับทราบ → gateway ลดธงกลับ 0°', 'okk'); S.lastEvent='นาฬิกาปลุก/คุยเสียงดัง · รับทราบแล้ว'; status(); }
@@ -909,8 +910,7 @@ function frame(){
   ledGlow.scale.setScalar(3.2 + 2.4*nightAmt + (view==='room'?2:0));
   // mute key press
   if (btnPress > 0){ btnPress -= dt*4; btnCap.position.y = .8 - .3*Math.sin(Math.max(0,btnPress)*Math.PI); }
-  // fan spin
-  fan.rotation.y += dt*18;
+  // (ESP32-S3 Gateway has no cooling fan)
   // mqtt link colour
   const mq = flows.mqtt; mq.mat.color.copy(S.wifi ? mq.color : tmpC.setHex(0xdc2626)); const fo = (view==='node'||view==='gateway') ? .12 : .38; for (const k in flows) if (k!=='mqtt') flows[k].mat.opacity = fo; mq.mat.opacity = S.wifi ? fo : .18 + .15*Math.sin(T*5);
   // cone placement + visibility
@@ -958,8 +958,46 @@ function placeLabels(){
 }
 
 status();
-log('node-01 เชื่อมต่อ broker บน Pi แล้ว (MQTT QoS1)', 'okk');
+log('node-01 เชื่อมต่อ broker บน Gateway ESP32 แล้ว (MQTT QoS1)', 'okk');
 document.fonts && document.fonts.ready.then(()=>{ flagTex.userData.draw(); status(); });
+
+// Live sync from ESP32-S3 Gateway /api/state when hosted on HTTP
+if (location.protocol.startsWith('http')) {
+  let liveBusy = false;
+  setInterval(async () => {
+    if (liveBusy) return;
+    liveBusy = true;
+    try {
+      const r = await fetch('/api/state', { cache: 'no-store' });
+      if (r.ok) {
+        const st = await r.json();
+        const n = (st.nodes && st.nodes[0]) ? st.nodes[0] : null;
+        if (n) {
+          S.seq = n.seq ?? S.seq;
+          S.muted = !!n.muted;
+          S.queue = n.backlog ?? 0;
+          S.lastEvent = `${n.label} (${Math.round((n.rms_dbfs ?? -60)*10)/10} dBFS)`;
+        }
+        if (st.env) {
+          if (st.env.co2_ppm != null) S.co2 = st.env.co2_ppm;
+          if (st.env.temp_c != null)  S.temp = st.env.temp_c;
+          if (st.env.rh_pct != null)  S.rh = Math.round(st.env.rh_pct);
+          if (st.env.lux != null)     S.lux = Math.round(st.env.lux);
+        }
+        if (st.flag) {
+          const up = st.flag.state === 'raised';
+          S.flagTarget = up ? 70 : 0;
+          S.alertOn = up;
+        }
+        status();
+        dashTex.userData.draw();
+        phoneTex.userData.draw();
+      }
+    } catch (_) {}
+    finally { liveBusy = false; }
+  }, 2500);
+}
+
 requestAnimationFrame(frame);
 })();
 </script>

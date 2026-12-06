@@ -1,14 +1,13 @@
 // ============================================================================
-// SleepGuardian G31 — ESP32-S3 All-in-One Controller Firmware
-// All sensors + SG90 flag actuator on ESP32-S3; Docker host acts as Gateway.
+// SleepGuardian G31 — ESP32-S3 #1 Bedside Sensor Node Firmware
+// Connects to Standalone Gateway ESP32-S3 (#2) SoftAP + Embedded MQTT Broker.
 //
 // Rubric Coverage:
-//   M1 : INMP441 I2S + MPU6050 IMU + ENS160+AHT21 + BH1750 + mmWave + DS3231
-//   M2 : SG90 bounded flag (0..70 deg) via PCA9685 @0x40 OR direct GPIO14 PWM
-//   M3 : Wi-Fi + MQTT QoS 1 (sg/v1/node/<id>/telemetry|ack|status|cmd)
-//   M4 : On-device 3-class audio classifier -> gateway policy -> MQTT cmd -> SG90
+//   M1 : INMP441 I2S Mic + MPU6050 IMU + LD2410C mmWave + DS3231 RTC
+//   M3 : Wi-Fi + MQTT QoS 1 (sg/v1/node/<id>/telemetry|ack|status)
+//   M4 : On-device 3-class audio classifier -> Gateway ESP32 policy -> SG90
 //   M7 : Privacy boundary (raw PCM wiped in RAM; KY-004 mute stops I2S)
-//   E1 : 5 FreeRTOS tasks (control P6, audio P5, motion/env P4, packer P3, net P2)
+//   E1 : 5 FreeRTOS tasks (control P6, audio P5, motion P4, packer P3, net P2)
 //   E2 : Dual hardware ISRs (IMU INT GPIO4 + KY-004 mute GPIO10) w/ us latency log
 //   E4 : 600-slot PSRAM ring buffer (10 min), cumulative app ACK, replayed flag, LWT
 //   E5 : MQTT username/password authentication, zero secrets in Git
@@ -68,13 +67,10 @@ static PsramPacketRing g_ring;
 static AudioClassifier g_classifier;
 
 static MotionSnapshot g_motion{};
-static EnvSnapshot g_env{NAN, NAN, NAN, -1, -1, -1};
 static volatile bool g_muted = false;
 static volatile bool g_i2sRunning = false;
 static volatile bool g_mqttConnected = false;
 static volatile bool g_eventActive = false;
-static volatile bool g_flagUp = false;
-static volatile int g_flagCmdPending = -1;  // -1=none, 0=down, 1=up
 static volatile uint32_t g_seq = 0;
 
 // E2 ISR latency measurement timestamps (microseconds via esp_timer_get_time)
@@ -83,22 +79,17 @@ static volatile int64_t g_muteIsrUs = 0;
 static volatile uint32_t g_imuIsrCount = 0;
 static volatile uint32_t g_muteIsrCount = 0;
 
-// Detected I2C hardware flags
+// Detected Node I2C hardware flags
 static uint8_t g_imuAddr = 0;
-static uint8_t g_ens160Addr = 0;
 static bool g_hasDs3231 = false;
 static bool g_hasAt24c32 = false;
 static bool g_hasMax30102 = false;
-static bool g_hasAht21 = false;
-static bool g_hasBh1750 = false;
-static bool g_hasPca9685 = false;
 static bool g_rtcSyncedFromNtp = false;
 static char g_bootId[12] = {0};
 
 static char g_topicTelemetry[96];
 static char g_topicAck[96];
 static char g_topicStatus[96];
-static char g_topicCmd[96];
 static esp_mqtt_client_handle_t g_mqtt = nullptr;
 
 static inline uint32_t minU32(uint32_t a, uint32_t b) { return (a < b) ? a : b; }
@@ -148,7 +139,7 @@ static bool i2cWriteReg(uint8_t addr, uint8_t reg, uint8_t val) {
 static uint8_t i2cReadReg(uint8_t addr, uint8_t reg, bool& ok) {
     Wire.beginTransmission(addr);
     Wire.write(reg);
-    if (Wire.endTransmission(false) != 0 || Wire.requestFrom(static_cast<int>(addr), 1) != 1) {
+    if (Wire.endTransmission(true) != 0 || Wire.requestFrom(static_cast<int>(addr), 1) != 1) {
         ok = false;
         return 0;
     }
@@ -176,58 +167,6 @@ static void ledSetRgb(uint8_t r, uint8_t g, uint8_t b) {
 }
 
 // ============================================================================
-// M2 SG90 Servo Flag (PCA9685 @0x40 CH0 + Direct GPIO14 LEDC 50 Hz)
-// Hard-clamped 0..70 deg; detaches PWM after 350 ms so servo never buzzes.
-// ============================================================================
-static void pca9685Init() {
-    if (!g_hasPca9685) return;
-    // Sleep -> set prescaler for 50 Hz (25MHz / (4096 * 50) - 1 = 121) -> wake + auto-increment
-    i2cWriteReg(PCA9685_I2C_ADDR, 0x00, 0x10);
-    i2cWriteReg(PCA9685_I2C_ADDR, 0xFE, 121);
-    i2cWriteReg(PCA9685_I2C_ADDR, 0x00, 0x20);
-    delay(5);
-}
-
-static void pca9685SetCh0(uint16_t offTick) {
-    if (!g_hasPca9685) return;
-    if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return;
-    Wire.beginTransmission(PCA9685_I2C_ADDR);
-    Wire.write(0x06);  // LED0_ON_L
-    Wire.write(0);
-    Wire.write(0);
-    Wire.write(static_cast<uint8_t>(offTick & 0xFF));
-    Wire.write(static_cast<uint8_t>((offTick >> 8) & 0x0F));
-    Wire.endTransmission();
-    xSemaphoreGive(mI2c);
-}
-
-static void servoInit() {
-    // 50 Hz, 14-bit resolution (16384 ticks / 20 ms -> 0.5 ms = 410, 2.4 ms = 1966)
-    ledcSetup(SERVO_LEDC_CH, 50, 14);
-    ledcAttachPin(PIN_SERVO_DIRECT, SERVO_LEDC_CH);
-    pca9685Init();
-}
-
-static void servoMoveFlag(bool up) {
-    const int angle = up ? SERVO_ANGLE_UP : SERVO_ANGLE_DOWN;
-    const int clamped = (angle < 0) ? 0 : ((angle > 70) ? 70 : angle);
-    // Pulse width 500..2400 us mapped linearly over 0..180 deg
-    const float pulseUs = 500.0f + (static_cast<float>(clamped) / 180.0f) * 1900.0f;
-    const uint32_t ledcDuty = static_cast<uint32_t>((pulseUs / 20000.0f) * 16384.0f);
-    const uint16_t pcaTicks = static_cast<uint16_t>((pulseUs / 20000.0f) * 4096.0f);
-
-    ledcWrite(SERVO_LEDC_CH, ledcDuty);
-    pca9685SetCh0(pcaTicks);
-    g_flagUp = up;
-    Serial.printf("[SERVO] Flag -> %s (%d deg)\n", up ? "UP" : "DOWN", clamped);
-
-    // Let SG90 reach angle then release PWM to prevent buzz/heat (M7)
-    vTaskDelay(pdMS_TO_TICKS(350));
-    ledcWrite(SERVO_LEDC_CH, 0);
-    pca9685SetCh0(0);
-}
-
-// ============================================================================
 // DS3231 RTC (I2C 0x68)
 // ============================================================================
 static uint8_t bcd2dec(uint8_t v) { return static_cast<uint8_t>((v >> 4) * 10 + (v & 0x0F)); }
@@ -238,7 +177,7 @@ static bool ds3231ReadEpoch(time_t& outEpoch) {
     if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return false;
     Wire.beginTransmission(DS3231_I2C_ADDR);
     Wire.write(0x00);
-    bool ok = (Wire.endTransmission(false) == 0 && Wire.requestFrom(static_cast<int>(DS3231_I2C_ADDR), 7) == 7);
+    bool ok = (Wire.endTransmission(true) == 0 && Wire.requestFrom(static_cast<int>(DS3231_I2C_ADDR), 7) == 7);
     struct tm t{};
     if (ok) {
         t.tm_sec  = bcd2dec(Wire.read() & 0x7F);
@@ -248,6 +187,7 @@ static bool ds3231ReadEpoch(time_t& outEpoch) {
         t.tm_mday = bcd2dec(Wire.read() & 0x3F);
         t.tm_mon  = bcd2dec(Wire.read() & 0x1F) - 1;
         t.tm_year = bcd2dec(Wire.read()) + 100;
+        t.tm_isdst = 0;
     }
     xSemaphoreGive(mI2c);
     if (!ok) return false;
@@ -270,6 +210,12 @@ static void ds3231WriteEpoch(time_t epoch) {
     Wire.write(dec2bcd(static_cast<uint8_t>(t.tm_mon + 1)));
     Wire.write(dec2bcd(static_cast<uint8_t>((t.tm_year >= 100) ? (t.tm_year - 100) : 0)));
     Wire.endTransmission();
+    // Clear DS3231 Oscillator Stop Flag (OSF = bit 7 of Status reg 0x0F)
+    bool stOk = false;
+    uint8_t st = i2cReadReg(DS3231_I2C_ADDR, 0x0F, stOk);
+    if (stOk && (st & 0x80)) {
+        i2cWriteReg(DS3231_I2C_ADDR, 0x0F, st & 0x7F);
+    }
     xSemaphoreGive(mI2c);
 }
 
@@ -290,94 +236,13 @@ static int64_t getUtcMs() {
 }
 
 // ============================================================================
-// Environmental I2C Drivers: AHT21 (0x38), ENS160 (0x53/0x52), BH1750 (0x23)
-// ============================================================================
-static bool readAht21(float& tempC, float& rhPct) {
-    if (!g_hasAht21) return false;
-    if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return false;
-    Wire.beginTransmission(AHT21_I2C_ADDR);
-    Wire.write(0xAC); Wire.write(0x33); Wire.write(0x00);
-    bool txOk = (Wire.endTransmission() == 0);
-    xSemaphoreGive(mI2c);
-    if (!txOk) return false;
-
-    vTaskDelay(pdMS_TO_TICKS(85));
-
-    if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return false;
-    uint8_t b[6] = {0};
-    bool rxOk = (Wire.requestFrom(static_cast<int>(AHT21_I2C_ADDR), 6) == 6);
-    if (rxOk) {
-        for (int i = 0; i < 6; ++i) b[i] = Wire.read();
-    }
-    xSemaphoreGive(mI2c);
-    if (!rxOk || (b[0] & 0x80)) return false;
-
-    const uint32_t rawRh = (static_cast<uint32_t>(b[1]) << 12) | (static_cast<uint32_t>(b[2]) << 4) | (b[3] >> 4);
-    const uint32_t rawT  = (static_cast<uint32_t>(b[3] & 0x0F) << 16) | (static_cast<uint32_t>(b[4]) << 8) | b[5];
-    rhPct = (static_cast<float>(rawRh) * 100.0f) / 1048576.0f;
-    tempC = (static_cast<float>(rawT) * 200.0f) / 1048576.0f - 50.0f;
-    return true;
-}
-
-static bool readEns160(float compTempC, float compRhPct, int8_t& aqi, int16_t& tvoc, int16_t& eco2) {
-    if (g_ens160Addr == 0) return false;
-    if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return false;
-
-    // Feed AHT21 temp/RH compensation into ENS160 (registers 0x13..0x16)
-    if (!isnan(compTempC) && !isnan(compRhPct)) {
-        const uint16_t tIn = static_cast<uint16_t>((compTempC + 273.15f) * 64.0f);
-        const uint16_t hIn = static_cast<uint16_t>(compRhPct * 512.0f);
-        Wire.beginTransmission(g_ens160Addr);
-        Wire.write(0x13);
-        Wire.write(tIn & 0xFF); Wire.write(tIn >> 8);
-        Wire.write(hIn & 0xFF); Wire.write(hIn >> 8);
-        Wire.endTransmission();
-    }
-
-    // Read DATA_AQI (0x21), DATA_TVOC (0x22-0x23), DATA_ECO2 (0x24-0x25)
-    Wire.beginTransmission(g_ens160Addr);
-    Wire.write(0x21);
-    bool ok = (Wire.endTransmission(false) == 0 && Wire.requestFrom(static_cast<int>(g_ens160Addr), 5) == 5);
-    if (ok) {
-        aqi  = static_cast<int8_t>(Wire.read() & 0x07);
-        uint8_t tvocL = Wire.read(), tvocH = Wire.read();
-        uint8_t eco2L = Wire.read(), eco2H = Wire.read();
-        tvoc = static_cast<int16_t>((tvocH << 8) | tvocL);
-        eco2 = static_cast<int16_t>((eco2H << 8) | eco2L);
-    }
-    xSemaphoreGive(mI2c);
-    return ok && eco2 >= 400;
-}
-
-static bool readBh1750(float& lux) {
-    if (!g_hasBh1750) return false;
-    if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return false;
-    Wire.beginTransmission(BH1750_I2C_ADDR);
-    Wire.write(0x20);  // One-time high-res mode
-    bool txOk = (Wire.endTransmission() == 0);
-    xSemaphoreGive(mI2c);
-    if (!txOk) return false;
-
-    vTaskDelay(pdMS_TO_TICKS(130));
-
-    if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return false;
-    bool rxOk = (Wire.requestFrom(static_cast<int>(BH1750_I2C_ADDR), 2) == 2);
-    if (rxOk) {
-        const uint16_t raw = (static_cast<uint16_t>(Wire.read()) << 8) | Wire.read();
-        lux = static_cast<float>(raw) / 1.2f;
-    }
-    xSemaphoreGive(mI2c);
-    return rxOk;
-}
-
-// ============================================================================
-// I2C Auto-Discovery & Init
+// Node I2C Discovery & Init (MPU6050 + DS3231)
 // ============================================================================
 static void initI2cDevices() {
     Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, I2C_CLOCK_HZ);
     delay(25);
 
-    Serial.print("[I2C] Scan (GPIO8/9): ");
+    Serial.printf("[I2C] Node scan (SDA=%d SCL=%d): ", PIN_I2C_SDA, PIN_I2C_SCL);
     int found = 0;
     for (uint8_t a = 1; a < 127; ++a) {
         if (i2cProbe(a)) {
@@ -388,41 +253,19 @@ static void initI2cDevices() {
     if (found == 0) Serial.print("(none)");
     Serial.println();
 
-    g_hasBh1750  = i2cProbe(BH1750_I2C_ADDR);
-    g_hasAht21   = i2cProbe(AHT21_I2C_ADDR);
-    g_hasPca9685 = i2cProbe(PCA9685_I2C_ADDR);
-
-    if (i2cProbe(ENS160_I2C_ADDR_PRIMARY)) g_ens160Addr = ENS160_I2C_ADDR_PRIMARY;
-    else if (i2cProbe(ENS160_I2C_ADDR_FALLBACK)) g_ens160Addr = ENS160_I2C_ADDR_FALLBACK;
-
-    if (g_ens160Addr != 0) {
-        i2cWriteReg(g_ens160Addr, 0x10, 0x02);  // OPMODE = Standard
-        Serial.printf("[ENV] ENS160 @0x%02X standard mode\n", g_ens160Addr);
-    }
-    if (g_hasAht21) {
-        Wire.beginTransmission(AHT21_I2C_ADDR);
-        Wire.write(0xBE); Wire.write(0x08); Wire.write(0x00);
-        Wire.endTransmission();
-        Serial.println("[ENV] AHT21 @0x38 ready");
-    }
-    if (g_hasBh1750)  Serial.println("[ENV] BH1750 @0x23 ready");
-    if (g_hasPca9685) Serial.println("[ACT] PCA9685 @0x40 ready");
-
     g_hasAt24c32 = i2cProbe(AT24C32_I2C_ADDR);
-    if (g_hasAt24c32) Serial.println("[MEM] AT24C32 EEPROM @0x56 ready (A0 bridged)");
+    if (g_hasAt24c32) Serial.println("[MEM] AT24C32 EEPROM @0x56 ready");
 
     g_hasMax30102 = i2cProbe(MAX30102_I2C_ADDR);
     if (g_hasMax30102) {
         bool pidOk = false;
         uint8_t partId = i2cReadReg(MAX30102_I2C_ADDR, 0xFF, pidOk);
-        // Basic wake / SpO2 mode config (reg 0x09 = 0x03, LED1/LED2 pulse = 0x24)
-        i2cWriteReg(MAX30102_I2C_ADDR, 0x09, 0x03);
-        i2cWriteReg(MAX30102_I2C_ADDR, 0x0C, 0x24);
-        i2cWriteReg(MAX30102_I2C_ADDR, 0x0D, 0x24);
+        i2cWriteReg(MAX30102_I2C_ADDR, 0x09, 0x03); // SpO2 mode
+        i2cWriteReg(MAX30102_I2C_ADDR, 0x0C, 0x24); // LED1_PA
+        i2cWriteReg(MAX30102_I2C_ADDR, 0x0D, 0x24); // LED2_PA
         Serial.printf("[BIO] MAX30102 @0x57 ready (PartID=0x%02X)\n", pidOk ? partId : 0);
     }
 
-    // IMU @0x69 (AD0 -> 3V3) or fallback 0x68 if WHO_AM_I matches MPU6050
     bool ok = false;
     if (i2cProbe(IMU_I2C_ADDR_PRIMARY)) {
         g_imuAddr = IMU_I2C_ADDR_PRIMARY;
@@ -439,12 +282,14 @@ static void initI2cDevices() {
             settimeofday(&tv, nullptr);
             Serial.printf("[RTC] DS3231 @0x68 loaded epoch=%ld\n", static_cast<long>(rtcSec));
         } else {
-            Serial.println("[RTC] DS3231 @0x68 detected (waiting NTP sync)");
+            Serial.println("[RTC] DS3231 @0x68 detected (waiting time sync)");
         }
     }
 
     if (g_imuAddr != 0) {
-        i2cWriteReg(g_imuAddr, MPU_REG_PWR1, 0x00);
+        i2cWriteReg(g_imuAddr, MPU_REG_PWR1, 0x00); // Wake up (CLKSEL=0)
+        delay(20);
+        i2cWriteReg(g_imuAddr, 0x6C, 0x00);         // PWR_MGMT_2: enable all accel/gyro axes
         i2cWriteReg(g_imuAddr, MPU_REG_ACCELCFG, 0x00);
         i2cWriteReg(g_imuAddr, MPU_REG_MOT_THR, 12);
         i2cWriteReg(g_imuAddr, MPU_REG_MOT_DUR, 2);
@@ -454,14 +299,28 @@ static void initI2cDevices() {
     }
 }
 
+static bool max30102ReadSample(uint32_t& red, uint32_t& ir) {
+    if (!g_hasMax30102) return false;
+    if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(30)) != pdTRUE) return false;
+    Wire.beginTransmission(MAX30102_I2C_ADDR);
+    Wire.write(0x07); // FIFO_DATA
+    bool ok = (Wire.endTransmission(true) == 0 && Wire.requestFrom(static_cast<int>(MAX30102_I2C_ADDR), 6) == 6);
+    if (ok) {
+        red = ((static_cast<uint32_t>(Wire.read()) << 16) | (static_cast<uint32_t>(Wire.read()) << 8) | Wire.read()) & 0x3FFFF;
+        ir  = ((static_cast<uint32_t>(Wire.read()) << 16) | (static_cast<uint32_t>(Wire.read()) << 8) | Wire.read()) & 0x3FFFF;
+    }
+    xSemaphoreGive(mI2c);
+    return ok;
+}
+
 static bool imuReadAccel(float& ax, float& ay, float& az, uint8_t& intStat) {
     if (g_imuAddr == 0) return false;
     if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(30)) != pdTRUE) return false;
+    intStat = 0;
     Wire.beginTransmission(g_imuAddr);
-    Wire.write(MPU_REG_INT_STAT);
-    bool ok = (Wire.endTransmission(false) == 0 && Wire.requestFrom(static_cast<int>(g_imuAddr), 7) == 7);
+    Wire.write(0x3B); // ACCEL_XOUT_H
+    bool ok = (Wire.endTransmission(true) == 0 && Wire.requestFrom(static_cast<int>(g_imuAddr), 6) == 6);
     if (ok) {
-        intStat = Wire.read();
         const int16_t rx = (static_cast<int16_t>(Wire.read()) << 8) | Wire.read();
         const int16_t ry = (static_cast<int16_t>(Wire.read()) << 8) | Wire.read();
         const int16_t rz = (static_cast<int16_t>(Wire.read()) << 8) | Wire.read();
@@ -511,7 +370,7 @@ static void i2sStopMic() {
 }
 
 // ============================================================================
-// MQTT Status, Cumulative ACK & Remote Servo Command Handler
+// MQTT Status & Cumulative ACK Handler
 // ============================================================================
 static void publishStatus(const char* stateStr) {
     if (!g_mqttConnected || g_mqtt == nullptr) return;
@@ -523,7 +382,6 @@ static void publishStatus(const char* stateStr) {
     JsonDocument doc;
     doc["state"] = stateStr;
     doc["muted"] = g_muted ? 1 : 0;
-    doc["flag_up"] = g_flagUp ? 1 : 0;
     doc["rssi"] = (WiFi.status() == WL_CONNECTED) ? WiFi.RSSI() : -127;
     doc["fw_version"] = FW_VERSION;
     doc["backlog"] = backlog;
@@ -541,14 +399,14 @@ static void onMqttEvent(void* /*arg*/, esp_event_base_t /*base*/, int32_t eventI
         case MQTT_EVENT_CONNECTED:
             g_mqttConnected = true;
             esp_mqtt_client_subscribe(g_mqtt, g_topicAck, 1);
-            esp_mqtt_client_subscribe(g_mqtt, g_topicCmd, 1);
             publishStatus("online");
-            Serial.printf("[MQTT] Connected (QoS 1) -> %s & %s\n", g_topicAck, g_topicCmd);
+            Serial.printf("[MQTT] Connected to Gateway (%s:%d) -> %s\n",
+                          MQTT_BROKER_IP, MQTT_BROKER_PORT, g_topicAck);
             break;
 
         case MQTT_EVENT_DISCONNECTED:
             g_mqttConnected = false;
-            Serial.println("[MQTT] Disconnected");
+            Serial.println("[MQTT] Disconnected from Gateway");
             break;
 
         case MQTT_EVENT_DATA: {
@@ -559,21 +417,24 @@ static void onMqttEvent(void* /*arg*/, esp_event_base_t /*base*/, int32_t eventI
                 strncmp(ev->topic, g_topicAck, ev->topic_len) == 0) {
                 const char* boot = doc["boot_id"] | "";
                 const uint32_t ackSeq = doc["seq"] | 0;
+                const int64_t gwTsMs = doc["gw_ts_ms"] | 0LL;
+                // Sync Node clock from Gateway ACK timestamp if DS3231/SNTP not yet synced
+                if (gwTsMs > static_cast<int64_t>(MIN_VALID_EPOCH_SEC) * 1000LL) {
+                    struct timeval cur{};
+                    gettimeofday(&cur, nullptr);
+                    if (cur.tv_sec < static_cast<time_t>(MIN_VALID_EPOCH_SEC)) {
+                        struct timeval tv{};
+                        tv.tv_sec = static_cast<time_t>(gwTsMs / 1000LL);
+                        tv.tv_usec = static_cast<suseconds_t>((gwTsMs % 1000LL) * 1000LL);
+                        settimeofday(&tv, nullptr);
+                        if (g_hasDs3231) ds3231WriteEpoch(tv.tv_sec);
+                    }
+                }
                 if (strcmp(boot, g_bootId) == 0 && ackSeq > 0) {
                     if (xSemaphoreTake(mRing, pdMS_TO_TICKS(50)) == pdTRUE) {
                         g_ring.ackUpTo(ackSeq);
                         xSemaphoreGive(mRing);
                     }
-                }
-            } else if (ev->topic_len == static_cast<int>(strlen(g_topicCmd)) &&
-                       strncmp(ev->topic, g_topicCmd, ev->topic_len) == 0) {
-                const char* act = doc["action"] | "";
-                if (strcmp(act, "flag_up") == 0) {
-                    g_flagCmdPending = 1;
-                    xTaskNotifyGive(hControl);
-                } else if (strcmp(act, "flag_down") == 0) {
-                    g_flagCmdPending = 0;
-                    xTaskNotifyGive(hControl);
                 }
             }
             break;
@@ -584,7 +445,7 @@ static void onMqttEvent(void* /*arg*/, esp_event_base_t /*base*/, int32_t eventI
 }
 
 // ============================================================================
-// Task 1 (Core 0, Priority 6): control_task — Mute ISR, Servo Flag, RGB LED
+// Task 1 (Core 0, Priority 6): control_task — Mute ISR & KY-016 RGB LED
 // ============================================================================
 static void control_task(void* /*pv*/) {
     bool blink = false;
@@ -593,7 +454,6 @@ static void control_task(void* /*pv*/) {
     for (;;) {
         ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(350));
 
-        // Handle KY-004 hardware mute interrupt (E2)
         if (g_muteIsrCount != lastMuteHandled) {
             lastMuteHandled = g_muteIsrCount;
             const int64_t latUs = esp_timer_get_time() - g_muteIsrUs;
@@ -605,21 +465,13 @@ static void control_task(void* /*pv*/) {
             publishStatus("online");
         }
 
-        // Handle remote SG90 flag command from Docker gateway (M2 / M4)
-        const int cmd = g_flagCmdPending;
-        if (cmd == 0 || cmd == 1) {
-            g_flagCmdPending = -1;
-            servoMoveFlag(cmd == 1);
-            publishStatus("online");
-        }
-
         blink = !blink;
         if (g_muted) {
             ledSetRgb(255, 0, 0);                            // Red = muted
         } else if (WiFi.status() != WL_CONNECTED || !g_mqttConnected) {
-            ledSetRgb(blink ? 220 : 0, blink ? 180 : 0, 0);  // Yellow blink = Wi-Fi/MQTT down
-        } else if (g_eventActive || g_flagUp) {
-            ledSetRgb(255, 110, 0);                          // Amber = sound event / flag up
+            ledSetRgb(blink ? 220 : 0, blink ? 180 : 0, 0);  // Yellow blink = link down
+        } else if (g_eventActive) {
+            ledSetRgb(255, 110, 0);                          // Amber = sound event
         } else {
             ledSetRgb(0, 180, 30);                           // Green = OK
         }
@@ -668,7 +520,7 @@ static void audio_task(void* /*pv*/) {
 }
 
 // ============================================================================
-// Task 3 (Core 0, Priority 4): motion_task — IMU ISR + mmWave + Room I2C Env
+// Task 3 (Core 0, Priority 4): motion_task — IMU ISR + mmWave + I2C Health
 // ============================================================================
 static void motion_task(void* /*pv*/) {
     float sumDynSq = 0.0f;
@@ -677,7 +529,7 @@ static void motion_task(void* /*pv*/) {
     float lastAx = 0.0f, lastAy = 0.0f, lastAz = 1.0f;
     uint32_t lastLatUs = 0;
     uint32_t winStart = millis();
-    uint32_t lastEnvMs = 0;
+    uint32_t lastHealthMs = 0;
 
     for (;;) {
         const uint32_t isrWake = ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(40));
@@ -700,32 +552,16 @@ static void motion_task(void* /*pv*/) {
         }
 
         const uint32_t now = millis();
-        // Poll room env sensors (AHT21 + ENS160 + BH1750) + live I2C presence re-check every 5 s (T06)
-        if (now - lastEnvMs >= 5000) {
+        if (now - lastHealthMs >= 5000) {
             if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) == pdTRUE) {
-                g_hasBh1750   = i2cProbe(BH1750_I2C_ADDR);
-                g_hasAht21    = i2cProbe(AHT21_I2C_ADDR);
-                g_hasPca9685  = i2cProbe(PCA9685_I2C_ADDR);
                 g_hasAt24c32  = i2cProbe(AT24C32_I2C_ADDR);
                 g_hasMax30102 = i2cProbe(MAX30102_I2C_ADDR);
-                g_ens160Addr  = i2cProbe(ENS160_I2C_ADDR_PRIMARY) ? ENS160_I2C_ADDR_PRIMARY
-                              : (i2cProbe(ENS160_I2C_ADDR_FALLBACK) ? ENS160_I2C_ADDR_FALLBACK : 0);
                 g_hasDs3231   = (g_imuAddr != DS3231_I2C_ADDR) && i2cProbe(DS3231_I2C_ADDR);
                 if (g_imuAddr != 0 && !i2cProbe(g_imuAddr)) g_imuAddr = 0;
                 else if (g_imuAddr == 0 && i2cProbe(IMU_I2C_ADDR_PRIMARY)) g_imuAddr = IMU_I2C_ADDR_PRIMARY;
                 xSemaphoreGive(mI2c);
             }
-            EnvSnapshot env{NAN, NAN, NAN, -1, -1, -1};
-            float t = NAN, h = NAN, l = NAN;
-            int8_t aqi = -1; int16_t tvoc = -1, eco2 = -1;
-            if (readAht21(t, h)) { env.temp_c = t; env.rh_pct = h; }
-            if (readEns160(t, h, aqi, tvoc, eco2)) { env.aqi = aqi; env.tvoc_ppb = tvoc; env.eco2_ppm = eco2; }
-            if (readBh1750(l)) { env.lux = l; }
-            if (xSemaphoreTake(mMotion, pdMS_TO_TICKS(20)) == pdTRUE) {
-                g_env = env;
-                xSemaphoreGive(mMotion);
-            }
-            lastEnvMs = now;
+            lastHealthMs = now;
         }
 
         if (now - winStart >= 1000) {
@@ -745,9 +581,6 @@ static void motion_task(void* /*pv*/) {
         }
     }
 }
-
-// Forward declaration for packer_task USB JSON stream
-static size_t formatPacketJson(const NodePacket& p, char* out, size_t outSize);
 
 // ============================================================================
 // Task 4 (Core 0, Priority 3): packer_task — 1 s Merge -> 600-Slot PSRAM Ring
@@ -770,10 +603,8 @@ static void packer_task(void* /*pv*/) {
         if (xQueueReceive(qResults, &fresh, 0) == pdTRUE) lastAudio = fresh;
 
         MotionSnapshot mot{};
-        EnvSnapshot env{NAN, NAN, NAN, -1, -1, -1};
         if (xSemaphoreTake(mMotion, pdMS_TO_TICKS(20)) == pdTRUE) {
             mot = g_motion;
-            env = g_env;
             xSemaphoreGive(mMotion);
         }
 
@@ -790,54 +621,57 @@ static void packer_task(void* /*pv*/) {
         pkt.ax = mot.ax; pkt.ay = mot.ay; pkt.az = mot.az;
         pkt.motion_count = mot.motion_count;
         pkt.motion_rms_g = mot.motion_rms_g;
-        pkt.env = env;
-        pkt.flag_up = g_flagUp ? 1 : 0;
         pkt.replayed = 0;
         pkt.rssi = (WiFi.status() == WL_CONNECTED) ? static_cast<int16_t>(WiFi.RSSI()) : -127;
         pkt.free_heap_kb = static_cast<uint16_t>(esp_get_free_heap_size() / 1024);
         strncpy(pkt.model_version, lastAudio.model_version, sizeof(pkt.model_version) - 1);
         pkt.last_sent_ms = 0;
 
-        size_t backlog = 0;
         if (xSemaphoreTake(mRing, pdMS_TO_TICKS(30)) == pdTRUE) {
             g_ring.append(pkt);
-            backlog = g_ring.size();
             xSemaphoreGive(mRing);
         }
 
-        // Emit compact JSON frame over USB Serial in 48-byte chunks so ESP32-S3 HWCDC never drops bytes
-        static char serialJson[768];
-        const size_t sjLen = formatPacketJson(pkt, serialJson, sizeof(serialJson));
-        if (sjLen > 0) {
-            Serial.print("SG_JSON:");
-            for (size_t off = 0; off < sjLen; off += 48) {
-                const size_t chunk = (sjLen - off > 48) ? 48 : (sjLen - off);
-                Serial.write(reinterpret_cast<const uint8_t*>(serialJson + off), chunk);
-                Serial.flush();
-                vTaskDelay(pdMS_TO_TICKS(2));
+        // Serial command handler: SG_SET_TIME:<unix_epoch_sec> sets system clock & DS3231 RTC
+        while (Serial.available()) {
+            String line = Serial.readStringUntil('\n');
+            line.trim();
+            if (line.startsWith("SG_SET_TIME:")) {
+                const long ep = line.substring(12).toInt();
+                if (ep >= static_cast<long>(MIN_VALID_EPOCH_SEC)) {
+                    struct timeval tv = { .tv_sec = static_cast<time_t>(ep), .tv_usec = 0 };
+                    settimeofday(&tv, nullptr);
+                    ds3231WriteEpoch(tv.tv_sec);
+                    Serial.printf("[RTC] Set DS3231 & system time -> %ld\n", ep);
+                }
             }
-            Serial.write('\n');
-            Serial.flush();
         }
 
-        // Check for optional USB serial commands (SG_CMD:flag_up / SG_CMD:flag_down)
-        while (Serial.available()) {
-            String cmdLine = Serial.readStringUntil('\n');
-            cmdLine.trim();
-            if (cmdLine == "SG_CMD:flag_up") {
-                g_flagCmdPending = 1;
-                xTaskNotifyGive(hControl);
-            } else if (cmdLine == "SG_CMD:flag_down") {
-                g_flagCmdPending = 0;
-                xTaskNotifyGive(hControl);
-            }
+        // Live 2 s sensor telemetry summary over USB Serial for bench verification
+        if ((pkt.seq % 2) == 0) {
+            uint32_t red = 0, ir = 0;
+            const bool bioOk = max30102ReadSample(red, ir);
+            Serial.printf("[NODE] seq=%u ts=%lld | audio=%s(%.2f) rms=%.1fdBFS | imu=(%.2f,%.2f,%.2f) mot=%u | mmWave=%u | max30102=%s(%u/%u) | mute=%u\n",
+                          static_cast<unsigned>(pkt.seq),
+                          static_cast<long long>(pkt.ts_ms),
+                          labelToStr(pkt.label),
+                          (pkt.label == LABEL_SNORE) ? pkt.p_snore : ((pkt.label == LABEL_TALKING_ALARM) ? pkt.p_talking_alarm : pkt.p_ambient),
+                          pkt.rms_dbfs,
+                          pkt.ax, pkt.ay, pkt.az,
+                          static_cast<unsigned>(pkt.motion_count),
+                          static_cast<unsigned>(pkt.presence),
+                          bioOk ? "ok" : "off",
+                          static_cast<unsigned>(red),
+                          static_cast<unsigned>(ir),
+                          static_cast<unsigned>(pkt.muted));
         }
+
         xTaskNotifyGive(hNet);
     }
 }
 
 // ============================================================================
-// Task 5 (Core 0, Priority 2): net_task — Wi-Fi + MQTT QoS 1 + Backlog Replay
+// Task 5 (Core 0, Priority 2): net_task — Wi-Fi SoftAP + MQTT QoS 1 + Replay
 // ============================================================================
 static void initMqttClient() {
     if (g_mqtt != nullptr) return;
@@ -885,37 +719,18 @@ static size_t formatPacketJson(const NodePacket& p, char* out, size_t outSize) {
     doc["az"] = roundf(p.az * 1000.0f) / 1000.0f;
     doc["motion_count"] = p.motion_count;
     doc["motion_rms_g"] = roundf(p.motion_rms_g * 1000.0f) / 1000.0f;
-    doc["flag_up"] = p.flag_up;
     doc["replayed"] = p.replayed;
     doc["rssi"] = p.rssi;
     doc["free_heap_kb"] = p.free_heap_kb;
     doc["fw_version"] = FW_VERSION;
     doc["model_version"] = p.model_version;
 
-    // Room environmental sensors (all wired to ESP32-S3; null when disconnected)
-    JsonObject env = doc["env"].to<JsonObject>();
-    if (!isnan(p.env.temp_c)) env["temp_c"] = roundf(p.env.temp_c * 100.0f) / 100.0f;
-    else env["temp_c"] = nullptr;
-    if (!isnan(p.env.rh_pct)) env["rh_pct"] = roundf(p.env.rh_pct * 10.0f) / 10.0f;
-    else env["rh_pct"] = nullptr;
-    if (!isnan(p.env.lux)) env["lux"] = roundf(p.env.lux * 10.0f) / 10.0f;
-    else env["lux"] = nullptr;
-    if (p.env.eco2_ppm >= 0) env["eco2_ppm"] = p.env.eco2_ppm; else env["eco2_ppm"] = nullptr;
-    if (p.env.tvoc_ppb >= 0) env["tvoc_ppb"] = p.env.tvoc_ppb; else env["tvoc_ppb"] = nullptr;
-    if (p.env.aqi >= 0) env["aqi"] = p.env.aqi; else env["aqi"] = nullptr;
-
-    // Per-hardware real detection status (for /devices Hardware Diagnostics)
     JsonObject hw = doc["hw"].to<JsonObject>();
     hw["inmp441"]  = g_i2sRunning ? (g_muted ? "muted" : "ok") : (g_muted ? "muted" : "unavailable");
     hw["mpu6050"]  = (g_imuAddr != 0) ? "ok" : "unavailable";
     hw["max30102"] = g_hasMax30102 ? "ok" : "unavailable";
-    hw["at24c32"]  = g_hasAt24c32 ? "ok" : "unavailable";
-    hw["ens160"]   = (g_ens160Addr != 0) ? "ok" : "unavailable";
-    hw["aht21"]    = g_hasAht21 ? "ok" : "unavailable";
-    hw["bh1750"]   = g_hasBh1750 ? "ok" : "unavailable";
     hw["ds3231"]   = g_hasDs3231 ? "ok" : "unavailable";
-    hw["pca9685"]  = g_hasPca9685 ? "ok" : "unavailable";
-    hw["sg90"]     = g_hasPca9685 ? "ok" : "direct_pwm";
+    hw["at24c32"]  = g_hasAt24c32 ? "ok" : "unavailable";
     hw["mmwave"]   = "ready";
     hw["ky004"]    = "ok";
     hw["ky016"]    = "ok";
@@ -931,11 +746,6 @@ static void net_task(void* /*pv*/) {
     for (;;) {
         ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(250));
 
-        if (strcmp(WIFI_SSID, "YOUR_WIFI_SSID") == 0) {
-            vTaskDelay(pdMS_TO_TICKS(1000));
-            continue;
-        }
-
         if (WiFi.status() != WL_CONNECTED) {
             WiFi.mode(WIFI_STA);
             WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
@@ -948,8 +758,8 @@ static void net_task(void* /*pv*/) {
                 backoffMs = minU32(backoffMs * 2, RECONNECT_MAX_MS);
                 continue;
             }
-            Serial.printf("[WIFI] Connected IP=%s RSSI=%d\n", WiFi.localIP().toString().c_str(), WiFi.RSSI());
-            configTime(0, 0, NTP_SERVER_1, NTP_SERVER_2);
+            Serial.printf("[WIFI] Joined Gateway SoftAP '%s' IP=%s RSSI=%d\n",
+                          WIFI_SSID, WiFi.localIP().toString().c_str(), WiFi.RSSI());
             initMqttClient();
             backoffMs = RECONNECT_BASE_MS;
         }
@@ -1005,9 +815,8 @@ void setup() {
     snprintf(g_topicTelemetry, sizeof(g_topicTelemetry), "%s/%s/telemetry", MQTT_TOPIC_BASE, NODE_ID);
     snprintf(g_topicAck,       sizeof(g_topicAck),       "%s/%s/ack",       MQTT_TOPIC_BASE, NODE_ID);
     snprintf(g_topicStatus,    sizeof(g_topicStatus),    "%s/%s/status",    MQTT_TOPIC_BASE, NODE_ID);
-    snprintf(g_topicCmd,       sizeof(g_topicCmd),       "%s/%s/cmd",       MQTT_TOPIC_BASE, NODE_ID);
 
-    Serial.printf("\n=== SleepGuardian ESP32-S3 All-in-One [%s] boot=%s fw=%s PSRAM=%uKB ===\n",
+    Serial.printf("\n=== SleepGuardian ESP32-S3 Sensor Node [%s] boot=%s fw=%s PSRAM=%uKB ===\n",
                   NODE_ID, g_bootId, FW_VERSION, static_cast<unsigned>(ESP.getPsramSize() / 1024));
 
     mI2c     = xSemaphoreCreateMutex();
@@ -1029,21 +838,22 @@ void setup() {
     memset(g_pcmBuf, 0, pcmBytes);
 
     initI2cDevices();
-    servoInit();
-    servoMoveFlag(false);  // Safe rest position 0 deg on boot
 
     pinMode(PIN_MMWAVE_OUT, INPUT_PULLDOWN);
     Serial1.begin(MMWAVE_BAUD, SERIAL_8N1, PIN_MMWAVE_RX, PIN_MMWAVE_TX);
 
     pinMode(PIN_MUTE_KEY, INPUT_PULLUP);
     attachInterrupt(digitalPinToInterrupt(PIN_MUTE_KEY), mute_isr, FALLING);
+#if PIN_IMU_INT >= 0
     if (g_imuAddr != 0) {
         pinMode(PIN_IMU_INT, INPUT);
         attachInterrupt(digitalPinToInterrupt(PIN_IMU_INT), imu_isr, RISING);
     }
+#endif
 
     if (i2sStartMic()) {
-        Serial.println("[AUDIO] INMP441 I2S ready (16 kHz Left, SD=15 SCK=16 WS=17)");
+        Serial.printf("[AUDIO] INMP441 I2S ready (16 kHz Left, SCK=%d WS=%d SD=%d)\n",
+                      PIN_I2S_BCLK, PIN_I2S_WS, PIN_I2S_SD);
     } else {
         Serial.println("[AUDIO] WARNING: I2S init failed");
     }
