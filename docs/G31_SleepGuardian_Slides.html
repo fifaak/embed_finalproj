@@ -2,12 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8"/>
-<title>SleepGuardian G31 — Final Presentation</title>
+<title>SleepGuardian G31 — สไลด์นำเสนอฉบับสมบูรณ์</title>
 <style>
-  @page {
-    size: 13.333in 7.5in;
-    margin: 0;
-  }
+  @page { size: 13.333in 7.5in; margin: 0; }
   * { box-sizing: border-box; }
   body {
     margin: 0;
@@ -21,99 +18,81 @@
     page-break-after: always;
     position: relative;
     overflow: hidden;
-    background: #f8fafc;
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
     display: flex;
     flex-direction: column;
-    padding: 0.48in 0.6in 0.42in 0.6in;
+    padding: 0.42in 0.56in 0.36in 0.56in;
   }
   .slide.dark {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
+    background: radial-gradient(circle at 85% 15%, #1e3a8a 0%, #0f172a 48%, #020617 100%);
     color: #f8fafc;
   }
   .top-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.22in;
-    border-bottom: 2px solid #e2e8f0;
-    padding-bottom: 0.1in;
+    margin-bottom: 0.18in;
+    border-bottom: 1.8px solid #cbd5e1;
+    padding-bottom: 0.08in;
   }
   .slide.dark .top-bar { border-bottom-color: #334155; }
+  .brand-left { display: flex; align-items: center; gap: 10px; }
   .pill {
     display: inline-block;
     background: #dbeafe;
     color: #1e40af;
     font-weight: 700;
-    font-size: 11pt;
-    padding: 4px 12px;
+    font-size: 10.5pt;
+    padding: 3px 12px;
     border-radius: 999px;
   }
   .pill.green { background: #dcfce7; color: #065f46; }
   .pill.orange { background: #ffedd5; color: #9a3412; }
   .pill.indigo { background: #e0e7ff; color: #3730a3; }
-  .slide.dark .pill { background: #1d4ed8; color: #fff; }
-  .speaker {
-    font-size: 11pt;
-    color: #475569;
-    font-weight: 600;
-  }
+  .slide.dark .pill { background: rgba(59,130,246,0.28); border: 1px solid #60a5fa; color: #dbeafe; }
+  .speaker { font-size: 10.5pt; color: #475569; font-weight: 600; }
   .slide.dark .speaker { color: #94a3b8; }
-  h1 {
-    font-size: 36pt;
-    line-height: 1.15;
-    margin: 0.12in 0 0.16in 0;
-  }
-  h2 {
-    font-size: 24pt;
-    line-height: 1.2;
-    margin: 0 0 0.18in 0;
-    color: #0f172a;
-  }
+  h1 { font-size: 36pt; line-height: 1.1; margin: 0; color: #fff; }
+  h2 { font-size: 22pt; line-height: 1.22; margin: 0 0 0.16in 0; color: #0f172a; }
   .slide.dark h2 { color: #f8fafc; }
-  h3 {
-    font-size: 14.5pt;
-    margin: 0 0 8px 0;
-    color: #1e3a8a;
-  }
+  h3 { font-size: 13.8pt; margin: 0 0 8px 0; color: #1e3a8a; }
   .content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.28in; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.22in; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.18in; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.24in; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.2in; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.16in; }
   .card {
     background: #ffffff;
-    border: 1.5px solid #cbd5e1;
+    border: 1.4px solid #cbd5e1;
     border-radius: 12px;
-    padding: 0.22in;
+    padding: 0.2in;
+    box-shadow: 0 3px 10px rgba(15,23,42,0.04);
   }
-  .card.blue { border-top: 4px solid #1d4ed8; }
-  .card.green { border-top: 4px solid #047857; }
-  .card.orange { border-top: 4px solid #c2410c; }
+  .card.blue { border-top: 4px solid #2563eb; }
+  .card.green { border-top: 4px solid #059669; }
+  .card.orange { border-top: 4px solid #ea580c; }
   .card.indigo { border-top: 4px solid #4f46e5; }
   .slide.dark .card {
-    background: rgba(30, 41, 59, 0.85);
+    background: rgba(15, 23, 42, 0.72);
     border-color: #334155;
     color: #f1f5f9;
   }
   .slide.dark .card h3 { color: #93c5fd; }
-  ul { margin: 0; padding-left: 20px; font-size: 13pt; line-height: 1.5; }
-  li { margin-bottom: 6px; }
+  ul, ol { margin: 0; padding-left: 20px; font-size: 12.2pt; line-height: 1.48; }
+  li { margin-bottom: 5px; }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 11.5pt;
+    font-size: 11pt;
     background: #fff;
     border-radius: 8px;
     overflow: hidden;
   }
-  th { background: #1e293b; color: #fff; padding: 8px 10px; text-align: left; }
-  td { border: 1px solid #cbd5e1; padding: 7px 10px; vertical-align: top; }
-  tbody tr:nth-child(even) { background: #f1f5f9; }
-  .kpi-num { font-size: 28pt; font-weight: 800; color: #1d4ed8; line-height: 1.1; }
-  .kpi-num.green { color: #047857; }
-  .kpi-num.orange { color: #c2410c; }
-  .kpi-num.indigo { color: #4f46e5; }
+  th { background: #1e293b; color: #fff; padding: 7px 9px; text-align: left; }
+  td { border: 1px solid #cbd5e1; padding: 6.5px 9px; vertical-align: top; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  .kpi-num { font-size: 25pt; font-weight: 800; color: #2563eb; line-height: 1.05; }
   .slide.dark .kpi-num { color: #60a5fa; }
-  .kpi-sub { font-size: 10.5pt; color: #475569; margin-top: 5px; }
+  .kpi-sub { font-size: 10pt; color: #475569; margin-top: 4px; }
   .slide.dark .kpi-sub { color: #cbd5e1; }
   code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -121,37 +100,33 @@
     color: #0f172a;
     padding: 1px 5px;
     border-radius: 4px;
-    font-size: 10.5pt;
+    font-size: 10pt;
   }
-  .slide.dark code { background: #334155; color: #e2e8f0; }
+  .slide.dark code { background: #1e293b; color: #93c5fd; border: 1px solid #334155; }
   .photo-tile {
     background: #fff;
-    border: 1.5px solid #cbd5e1;
+    border: 1.4px solid #cbd5e1;
     border-radius: 12px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 3px 10px rgba(15,23,42,0.05);
   }
-  .photo-tile img {
-    width: 100%;
-    height: 3.45in;
-    object-fit: cover;
-    display: block;
-  }
-  .photo-tile .cap {
-    padding: 0.1in 0.12in;
-    font-size: 10.5pt;
-    color: #1e293b;
-    line-height: 1.35;
-  }
+  .photo-tile img { width: 100%; object-fit: cover; display: block; }
+  .photo-tile .cap { padding: 0.08in 0.1in; font-size: 10pt; color: #1e293b; line-height: 1.3; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 10.5pt; }
+  .bar-track { flex: 1; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #06b6d4); }
+  .bar-fill.green { background: linear-gradient(90deg, #059669, #34d399); }
+  .bar-fill.orange { background: linear-gradient(90deg, #ea580c, #fb923c); }
   .footer {
     display: flex;
     justify-content: space-between;
-    font-size: 9.5pt;
+    font-size: 9.2pt;
     color: #64748b;
-    margin-top: 0.14in;
-    border-top: 1px solid #e2e8f0;
-    padding-top: 0.08in;
+    margin-top: 0.12in;
+    border-top: 1px solid #cbd5e1;
+    padding-top: 0.07in;
   }
   .slide.dark .footer { border-top-color: #334155; color: #94a3b8; }
 </style>
@@ -162,497 +137,452 @@
 <section class="slide dark">
   <div class="top-bar">
     <span class="pill">CEDT EMBEDDED SYSTEMS FINAL PROJECT 2026</span>
-    <span class="speaker">Team G31 (putterlovemom2) · Chulalongkorn University</span>
+    <span class="speaker">กลุ่ม G31 (putterlovemom2) · คณะวิศวกรรมศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย</span>
   </div>
   <div class="content">
-    <h1>SleepGuardian</h1>
-    <p style="font-size:18pt;color:#cbd5e1;margin:0 0 0.28in 0;max-width:10.5in;">
-      ระบบติดตามสภาพแวดล้อมการนอนในหอพักแบบเน้นความเป็นส่วนตัวด้วย Edge AI<br/>
-      <span style="color:#93c5fd;font-size:15pt;">Dual ESP32-S3 Zero-Docker Architecture · On-MCU Audio AI · Offline Closed-Loop Actuation</span>
-    </p>
-    <div class="grid-4" style="margin-bottom:0.25in;">
-      <div class="card"><div class="kpi-num">3.45 ms</div><div class="kpi-sub">Gateway Commit-to-ACK p50 (E4)</div></div>
-      <div class="card"><div class="kpi-num" style="color:#34d399;">0.0% Loss</div><div class="kpi-sub">3 Concurrent Nodes (60/60 ACKs)</div></div>
-      <div class="card"><div class="kpi-num" style="color:#fb923c;">71.9% F1</div><div class="kpi-sub">On-MCU MLP AI (579 params, E7)</div></div>
-      <div class="card"><div class="kpi-num" style="color:#a5b4fc;">10 / 10</div><div class="kpi-sub">Embedded Depth (E1, E2, E4, E5, E7+E8)</div></div>
+    <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:0.35in;align-items:center;margin-bottom:0.22in;">
+      <div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+          <svg viewBox="0 0 64 64" width="66" height="66" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="55%" stop-color="#6366f1"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="url(#g1)"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div>
+            <h1>SleepGuardian</h1>
+            <div style="font-size:13pt;color:#93c5fd;font-weight:600;">Privacy-First Edge-AI Dormitory Sleep Monitor</div>
+          </div>
+        </div>
+        <p style="font-size:15.5pt;color:#e2e8f0;margin:8px 0 14px 0;line-height:1.45;">
+          ระบบติดตามสภาพแวดล้อมการนอนในหอพักแบบเน้นความเป็นส่วนตัวด้วย Edge AI<br/>
+          <span style="font-size:12.5pt;color:#94a3b8;">Dual ESP32-S3 ไร้ Docker · Audio AI บน MCU · แอคชูเอเตอร์ปิดวงจรออฟไลน์ · TLS Cloud</span>
+        </p>
+        <div class="grid-4" style="gap:10px;">
+          <div class="card" style="padding:10px;"><div class="kpi-num" style="font-size:20pt;">3.45 ms</div><div class="kpi-sub" style="font-size:8.5pt;">Commit-to-ACK p50</div></div>
+          <div class="card" style="padding:10px;"><div class="kpi-num" style="font-size:20pt;color:#34d399;">0.0%</div><div class="kpi-sub" style="font-size:8.5pt;">Packet Loss (3 โหนด)</div></div>
+          <div class="card" style="padding:10px;"><div class="kpi-num" style="font-size:20pt;color:#fb923c;">71.9%</div><div class="kpi-sub" style="font-size:8.5pt;">ESC-50 F1 บน MCU</div></div>
+          <div class="card" style="padding:10px;"><div class="kpi-num" style="font-size:20pt;color:#a5b4fc;">10/10</div><div class="kpi-sub" style="font-size:8.5pt;">Embedded Depth</div></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:rgba(255,255,255,0.95);border-radius:12px;padding:10px;text-align:center;">
+          <img src="assets/mod_esp32s3.png" style="width:100%;height:1.45in;object-fit:contain;"/>
+          <div style="color:#0f172a;font-size:9pt;font-weight:700;">Dual ESP32-S3-DevKitC-1</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.95);border-radius:12px;padding:10px;text-align:center;">
+          <img src="assets/mod_sg90.jpg" style="width:100%;height:1.45in;object-fit:contain;"/>
+          <div style="color:#0f172a;font-size:9pt;font-weight:700;">SG90 Flag Actuator (GPIO 2)</div>
+        </div>
+        <div style="grid-column:span 2;border-radius:12px;overflow:hidden;border:1.5px solid #334155;">
+          <img src="assets/dash_embedded_live.jpg" style="width:100%;height:1.65in;object-fit:cover;display:block;"/>
+        </div>
+      </div>
     </div>
-    <div class="grid-4" style="font-size:10.5pt;color:#e2e8f0;">
-      <div><strong>6833211521</strong><br/>นายภัทรดนัย อัคราช<br/><span style="color:#94a3b8;">PM &amp; Test Lead</span></div>
-      <div><strong>6833028021</strong><br/>นายจิรณินท์ พิริยะวัฒน์<br/><span style="color:#94a3b8;">HW Assembly &amp; Wiring</span></div>
-      <div><strong>6833072621</strong><br/>นายณภัทร ศรวิชัย<br/><span style="color:#94a3b8;">Architect, Circuit &amp; ML</span></div>
-      <div><strong>6833249421</strong><br/>นายศรวัสย์ ศรีสาคร<br/><span style="color:#94a3b8;">Enclosure &amp; 3D Model</span></div>
+    <div class="grid-4" style="font-size:10pt;color:#e2e8f0;background:rgba(15,23,42,0.55);border:1px solid #334155;border-radius:10px;padding:10px 14px;">
+      <div><strong>6833211521</strong> · นายภัทรดนัย อัคราช<br/><span style="color:#94a3b8;">Project Manager &amp; Test Lead</span></div>
+      <div><strong>6833028021</strong> · นายจิรณินท์ พิริยะวัฒน์<br/><span style="color:#94a3b8;">HW Assembly &amp; Board Wiring</span></div>
+      <div><strong>6833072621</strong> · นายณภัทร ศรวิชัย<br/><span style="color:#94a3b8;">Architect, Circuit &amp; On-Device ML</span></div>
+      <div><strong>6833249421</strong> · นายศรวัสย์ ศรีสาคร<br/><span style="color:#94a3b8;">Enclosure &amp; 3D Mechanical</span></div>
     </div>
   </div>
   <div class="footer">
     <span>GitHub: https://github.com/fifaak/embed_finalproj</span>
-    <span>Slide 1 / 13 · 0:00</span>
+    <span>สไลด์ 1 / 13 · 0:00</span>
   </div>
 </section>
 
-<!-- SLIDE 2: PROBLEM & PRIVACY SCOPE -->
+<!-- SLIDE 2: PROBLEM & PRIVACY -->
 <section class="slide">
   <div class="top-bar">
-    <span class="pill">I. PROBLEM DEFINITION &amp; SCOPE</span>
-    <span class="speaker">Speaker: นายภัทรดนัย อัคราช (0:00–1:15)</span>
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill">I. ที่มาของปัญหาและขอบเขตระบบ</span></div>
+    <span class="speaker">ผู้บรรยาย: นายภัทรดนัย อัคราช (0:00–1:15)</span>
   </div>
-  <h2>ทำไมต้อง SleepGuardian? ปัญหาหอพักที่อุปกรณ์ทั่วไปยังตอบไม่ครบ</h2>
+  <h2>ทำไมต้อง SleepGuardian? ปัญหาการนอนในหอพักที่อุปกรณ์ทั่วไปยังตอบไม่ครบ</h2>
   <div class="content">
     <div class="grid-2">
-      <div class="card blue">
-        <h3>Pain Points ของนิสิตในหอพัก</h3>
+      <div class="card orange">
+        <h3 style="color:#c2410c;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>ปัญหาจริงของนิสิตในหอพัก</h3>
         <ul>
-          <li><strong>อากาศอับ / CO₂ สูง</strong> ในห้องแอร์ปิดทึบ ทำให้นอนไม่เต็มอิ่ม ตื่นมามึนหัว</li>
-          <li><strong>เสียงรบกวน &amp; นาฬิกาปลุกค้าง</strong> (กรน, คุยเสียงดัง, นาฬิกาปลุกไม่มีคนปิด) ไม่มีไทม์ไลน์ย้อนดูร่วมกับสภาพห้อง</li>
-          <li><strong>อุปกรณ์ในตลาดแยกส่วนและแพง:</strong> Air Monitor ไม่มี Audio AI/Actuator ส่วน Sleep Tracker (฿5,000+) ต้องพึ่ง Cloud และไม่วัด CO₂</li>
+          <li><strong>CO₂ สะสมสูง &amp; อากาศอับ</strong> ในห้องแอร์ปิดทึบ ทำให้นอนไม่เต็มอิ่ม ตื่นมามึนหัวและอ่อนเพลีย</li>
+          <li><strong>เสียงรบกวนยามวิกาล &amp; นาฬิกาปลุกค้าง</strong> (กรน, คุยเสียงดัง, นาฬิกาปลุกไม่มีคนปิด) ไม่มีไทม์ไลน์เชื่อมโยงกับสภาพห้อง</li>
+          <li><strong>อุปกรณ์ในท้องตลาดแยกส่วนและราคาสูง:</strong> เครื่องวัดอากาศไม่มี Audio AI/Actuator ส่วน Sleep Tracker (฿5,000+) ต้องพึ่งคลาวด์และไม่วัด CO₂</li>
         </ul>
       </div>
       <div class="card green">
-        <h3>ขอบเขต &amp; Privacy-by-Design (M7)</h3>
+        <h3 style="color:#047857;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>ขอบเขตและความเป็นส่วนตัว (Privacy by Design)</h3>
         <ul>
-          <li><strong>Non-Medical Scope:</strong> เฝ้าระวังสภาพห้อง + แยกเสียงรบกวน 3 คลาส (<code>snore</code>, <code>talking_alarm</code>, <code>ambient</code>) ไม่วินิจฉัยโรค</li>
-          <li><strong>Raw Audio Never Leaves RAM:</strong> ประมวลผลบน ESP32-S3 เสร็จแล้วล้าง buffer ด้วย <code>memset</code> ทันที และ Gateway ปฏิเสธ payload ที่มีเสียงดิบ</li>
-          <li><strong>Physical Hardware Mute (E2):</strong> ปุ่ม <code>KY-004</code> (GPIO 15 ISR) ตัดไมค์ I²S ทันทีใน &lt;1 ms</li>
+          <li><strong>ไม่ใช่เครื่องมือแพทย์ (Non-Medical):</strong> เฝ้าระวังสภาพห้อง + จำแนกเสียง 3 คลาส (<code>snore</code>, <code>talking_alarm</code>, <code>ambient</code>) ไม่วินิจฉัยโรค</li>
+          <li><strong>เสียงดิบไม่เคยออกจาก RAM (M7):</strong> รัน AI บน ESP32-S3 แล้วล้าง buffer ด้วย <code>memset()</code> ทันที และ Gateway ปฏิเสธแพ็กเก็ตเสียงดิบทุกกรณี</li>
+          <li><strong>ปุ่มปิดไมค์กายภาพ (E2):</strong> กดปุ่ม <code>KY-004</code> (GPIO 15 ISR) ตัดไมค์ I²S ทันทีใน &lt;1 ms</li>
         </ul>
       </div>
     </div>
   </div>
-  <div class="footer">
-    <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 2 / 13</span>
-  </div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 2 / 13</span></div>
 </section>
 
-<!-- SLIDE 3: ARCHITECTURE & DATA FLOW -->
+<!-- SLIDE 3: ARCHITECTURE -->
 <section class="slide">
   <div class="top-bar">
-    <span class="pill indigo">II. SYSTEM ARCHITECTURE &amp; DATA FLOW</span>
-    <span class="speaker">Speaker: นายณภัทร ศรวิชัย (1:15–2:05)</span>
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill indigo">II. สถาปัตยกรรมและการไหลของข้อมูล</span></div>
+    <span class="speaker">ผู้บรรยาย: นายณภัทร ศรวิชัย (1:15–2:05)</span>
   </div>
-  <h2>Dual ESP32-S3 Zero-Docker Architecture (Node → Gateway → Cloud)</h2>
+  <h2>สถาปัตยกรรม Dual ESP32-S3 ไร้ Docker (Sensor Node → Gateway → Cloud)</h2>
   <div class="content">
-    <svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+    <svg viewBox="0 0 920 332" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
       <defs>
-        <marker id="sArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#334155"/></marker>
-        <marker id="sBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#1d4ed8"/></marker>
-        <marker id="sGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#047857"/></marker>
-        <marker id="sOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#c2410c"/></marker>
+        <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#334155"/></marker>
+        <marker id="aB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#1d4ed8"/></marker>
+        <marker id="aG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#047857"/></marker>
+        <marker id="aO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#c2410c"/></marker>
       </defs>
-      <rect x="10" y="10" width="260" height="215" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
-      <rect x="10" y="10" width="260" height="34" rx="12" fill="#1d4ed8"/><rect x="10" y="30" width="260" height="14" fill="#1d4ed8"/>
-      <text x="140" y="32" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">BOARD 1: SENSOR NODE (ESP32-S3)</text>
-      <text x="24" y="64" font-size="11.5" font-weight="700" fill="#0f172a">• INMP441 I²S → MLP Audio AI (E7)</text>
-      <text x="24" y="84" font-size="11.5" fill="#0f172a">• MPU-6050 (0x69) + MAX30102 (0x57)</text>
-      <text x="24" y="104" font-size="11.5" fill="#0f172a">• DS3231 RTC (0x68) + AT24C32 (0x56)</text>
-      <text x="24" y="124" font-size="11.5" fill="#0f172a">• KY-004 Mute ISR (GPIO15) + RGB LED</text>
-      <text x="24" y="144" font-size="11.5" fill="#0f172a">• HLK-LD2410C mmWave (UART opt.)</text>
-      <rect x="22" y="160" width="236" height="50" rx="8" fill="#dbeafe" stroke="#93c5fd"/>
-      <text x="140" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">5 FreeRTOS Tasks (Core 0/1) [E1]</text>
-      <text x="140" y="198" text-anchor="middle" font-size="10.5" fill="#1e40af">600-Slot PSRAM Ring (10 min offline)</text>
+      <rect x="8" y="8" width="264" height="216" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+      <rect x="8" y="8" width="264" height="34" rx="12" fill="#1d4ed8"/><rect x="8" y="28" width="264" height="14" fill="#1d4ed8"/>
+      <text x="140" y="30" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">BOARD 1: SENSOR NODE (ESP32-S3)</text>
+      <text x="22" y="62" font-size="11.2" font-weight="700" fill="#0f172a">• INMP441 I²S → โมเดลเสียง AI (E7)</text>
+      <text x="22" y="82" font-size="11.2" fill="#0f172a">• MPU-6050 (0x69) + MAX30102 (0x57)</text>
+      <text x="22" y="102" font-size="11.2" fill="#0f172a">• DS3231 RTC (0x68) + AT24C32 (0x56)</text>
+      <text x="22" y="122" font-size="11.2" fill="#0f172a">• ปุ่ม Mute KY-004 (GPIO15 ISR) + RGB</text>
+      <text x="22" y="142" font-size="11.2" fill="#0f172a">• เรดาร์ HLK-LD2410C (UART เสริม)</text>
+      <rect x="20" y="158" width="240" height="52" rx="8" fill="#dbeafe" stroke="#93c5fd"/>
+      <text x="140" y="179" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1e3a8a">5 FreeRTOS Tasks แยก Core 0/1 [E1]</text>
+      <text x="140" y="197" text-anchor="middle" font-size="10" fill="#1e40af">PSRAM Ring 600 ช่อง (สำรองออฟไลน์ 10 นาที)</text>
 
-      <line x1="272" y1="82" x2="364" y2="82" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#sBlue)"/>
-      <text x="318" y="66" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">SoftAP Wi-Fi</text>
-      <text x="318" y="78" text-anchor="middle" font-size="9.5" fill="#334155">MQTT :1883 (1 Hz)</text>
-      <line x1="366" y1="122" x2="274" y2="122" stroke="#047857" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#sGreen)"/>
-      <text x="320" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">Commit-before-ACK</text>
-      <text x="320" y="153" text-anchor="middle" font-size="9.5" fill="#475569">p50 = 3.45 ms (E4)</text>
+      <line x1="274" y1="80" x2="362" y2="80" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#aB)"/>
+      <text x="318" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">Wi-Fi SoftAP</text>
+      <text x="318" y="76" text-anchor="middle" font-size="9.5" fill="#334155">MQTT :1883 (1 Hz)</text>
+      <line x1="364" y1="120" x2="276" y2="120" stroke="#047857" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#aG)"/>
+      <text x="320" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">Commit-before-ACK</text>
+      <text x="320" y="151" text-anchor="middle" font-size="9.5" fill="#475569">p50 = 3.45 ms (E4)</text>
 
-      <rect x="368" y="10" width="276" height="215" rx="12" fill="#f0fdf4" stroke="#047857" stroke-width="2"/>
-      <rect x="368" y="10" width="276" height="34" rx="12" fill="#047857"/><rect x="368" y="30" width="276" height="14" fill="#047857"/>
-      <text x="506" y="32" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">BOARD 2: GATEWAY (ESP32-S3)</text>
-      <text x="382" y="64" font-size="11.5" font-weight="700" fill="#0f172a">• WIFI_AP_STA + PicoMQTT (:1883)</text>
-      <text x="382" y="84" font-size="11.5" fill="#065f46" font-weight="700">• I²C (8/9): AHT21 (0x38) + ENS160 (0x53)</text>
-      <text x="382" y="104" font-size="11.5" fill="#0f172a">• 64-bit Dedup Bitmap + Node Allowlist</text>
-      <text x="382" y="124" font-size="11.5" fill="#0f172a">• Policy Engine (20/30s alarm → Flag)</text>
-      <text x="382" y="144" font-size="11.5" fill="#0f172a">• LittleFS /events.json + PSRAM Store</text>
-      <rect x="380" y="160" width="252" height="50" rx="8" fill="#dcfce7" stroke="#86efac"/>
-      <text x="506" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Embedded Web + 3D SPA (:80)</text>
-      <text x="506" y="198" text-anchor="middle" font-size="10.5" fill="#047857">Zero Docker · 8,196 KB Free Heap</text>
+      <rect x="366" y="8" width="278" height="216" rx="12" fill="#f0fdf4" stroke="#047857" stroke-width="2"/>
+      <rect x="366" y="8" width="278" height="34" rx="12" fill="#047857"/><rect x="366" y="28" width="278" height="14" fill="#047857"/>
+      <text x="505" y="30" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">BOARD 2: GATEWAY (ESP32-S3)</text>
+      <text x="380" y="62" font-size="11.2" font-weight="700" fill="#0f172a">• WIFI_AP_STA + PicoMQTT (:1883)</text>
+      <text x="380" y="82" font-size="11.2" fill="#065f46" font-weight="700">• I²C (8/9): AHT21 (0x38) + ENS160 (0x53)</text>
+      <text x="380" y="102" font-size="11.2" fill="#0f172a">• 64-bit ตัดซ้ำ + Allowlist โหนด (E4/E5)</text>
+      <text x="380" y="122" font-size="11.2" fill="#0f172a">• Policy Engine (เตือน 20/30 วิ → ยกธง)</text>
+      <text x="380" y="142" font-size="11.2" fill="#0f172a">• LittleFS /events.json + PSRAM Store</text>
+      <rect x="378" y="158" width="254" height="52" rx="8" fill="#dcfce7" stroke="#86efac"/>
+      <text x="505" y="179" text-anchor="middle" font-size="10.8" font-weight="700" fill="#065f46">เว็บ Dashboard &amp; 3D ในตัว (:80)</text>
+      <text x="505" y="197" text-anchor="middle" font-size="10" fill="#047857">ไร้ Docker · หน่วยความจำว่าง 8,196 KB</text>
 
-      <line x1="646" y1="68" x2="714" y2="68" stroke="#334155" stroke-width="2" marker-end="url(#sArr)"/>
-      <text x="680" y="56" text-anchor="middle" font-size="9.5" font-weight="700">TLS :8883</text>
-      <line x1="646" y1="158" x2="714" y2="158" stroke="#334155" stroke-width="2" marker-end="url(#sArr)"/>
-      <text x="680" y="146" text-anchor="middle" font-size="9.5" font-weight="700">HTTPS :443</text>
+      <line x1="646" y1="68" x2="712" y2="68" stroke="#334155" stroke-width="2" marker-end="url(#a1)"/>
+      <text x="679" y="56" text-anchor="middle" font-size="9.5" font-weight="700">TLS :8883</text>
+      <line x1="646" y1="158" x2="712" y2="158" stroke="#334155" stroke-width="2" marker-end="url(#a1)"/>
+      <text x="679" y="146" text-anchor="middle" font-size="9.5" font-weight="700">HTTPS :443</text>
 
-      <rect x="718" y="20" width="190" height="84" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
-      <text x="813" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">ThingSpeak Cloud (M5)</text>
-      <text x="813" y="66" text-anchor="middle" font-size="10.5" fill="#475569">DigiCert Root G2 CA (E5)</text>
-      <text x="813" y="84" text-anchor="middle" font-size="10" fill="#047857" font-weight="700">20 s Cadence · Raw Telemetry</text>
+      <rect x="716" y="18" width="194" height="84" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+      <text x="813" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">ThingSpeak Cloud (M5)</text>
+      <text x="813" y="64" text-anchor="middle" font-size="10.2" fill="#475569">DigiCert Root G2 CA (E5)</text>
+      <text x="813" y="82" text-anchor="middle" font-size="9.8" fill="#047857" font-weight="700">อัปโหลดทุก 20 วิ · ไม่มีเสียงดิบ</text>
 
-      <rect x="718" y="118" width="190" height="84" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
-      <text x="813" y="144" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Discord Bot API (M6)</text>
-      <text x="813" y="164" text-anchor="middle" font-size="10.5" fill="#4338ca">GlobalSign Root CA (E5)</text>
-      <text x="813" y="182" text-anchor="middle" font-size="10" fill="#4338ca" font-weight="700">Instant Alert + 600s Cooldown</text>
+      <rect x="716" y="116" width="194" height="84" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+      <text x="813" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">Discord Bot Alert (M6)</text>
+      <text x="813" y="162" text-anchor="middle" font-size="10.2" fill="#4338ca">GlobalSign Root CA (E5)</text>
+      <text x="813" y="180" text-anchor="middle" font-size="9.8" fill="#4338ca" font-weight="700">แจ้งเตือนทันที · Cooldown 600 วิ</text>
 
-      <line x1="450" y1="227" x2="450" y2="255" stroke="#c2410c" stroke-width="2.5" marker-end="url(#sOrange)"/>
-      <rect x="190" y="258" width="375" height="62" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
-      <text x="377" y="281" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">LOCAL CLOSED-LOOP ACTUATOR (WORKS OFFLINE)</text>
-      <text x="377" y="302" text-anchor="middle" font-size="11" fill="#0f172a">SG90 Flag: GPIO 2 (0°↔70°, 600ms release) · Buzzer (GPIO 1) · RGB (4/5/6)</text>
+      <line x1="448" y1="226" x2="448" y2="254" stroke="#c2410c" stroke-width="2.5" marker-end="url(#aO)"/>
+      <rect x="175" y="257" width="390" height="64" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+      <text x="370" y="280" text-anchor="middle" font-size="11.8" font-weight="700" fill="#9a3412">แอคชูเอเตอร์ปิดวงจรหน้าเครื่อง (ทำงานแม้เน็ตล่ม)</text>
+      <text x="370" y="301" text-anchor="middle" font-size="10.8" fill="#0f172a">ธง SG90: GPIO 2 (0°↔70°, ตัด PWM 600 ms) · Buzzer (GPIO 1) · RGB (4/5/6)</text>
 
-      <line x1="570" y1="227" x2="660" y2="256" stroke="#334155" stroke-width="2" marker-end="url(#sArr)"/>
-      <rect x="588" y="258" width="320" height="62" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
-      <text x="748" y="281" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">DUAL LIVE DASHBOARDS (M5)</text>
-      <text x="748" y="302" text-anchor="middle" font-size="10.5" fill="#334155">ESP32 SPA (:80 &amp; /3d) + Next.js 16 3D UI (:3000)</text>
+      <line x1="568" y1="226" x2="658" y2="255" stroke="#334155" stroke-width="2" marker-end="url(#a1)"/>
+      <rect x="588" y="257" width="322" height="64" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+      <text x="749" y="280" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0f172a">แดชบอร์ดแสดงผลสด 2 รูปแบบ (M5)</text>
+      <text x="749" y="301" text-anchor="middle" font-size="10.4" fill="#334155">ESP32 SPA (:80 &amp; /3d) + Next.js 16 3D (:3000)</text>
     </svg>
   </div>
-  <div class="footer">
-    <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 3 / 13</span>
-  </div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 3 / 13</span></div>
 </section>
 
-<!-- SLIDE 4: PROPOSAL TO FINAL EVOLUTION -->
+<!-- SLIDE 4: PROPOSAL EVOLUTION -->
 <section class="slide">
   <div class="top-bar">
-    <span class="pill">ENGINEERING EVOLUTION (SECTION 4.4)</span>
-    <span class="speaker">Speaker: นายณภัทร ศรวิชัย (2:05–2:45)</span>
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill">การปรับปรุงจาก Proposal สู่ระบบจริง (หัวข้อ 4.4)</span></div>
+    <span class="speaker">ผู้บรรยาย: นายณภัทร ศรวิชัย (2:05–2:45)</span>
   </div>
-  <h2>การปรับปรุงฮาร์ดแวร์จาก Proposal สู่ระบบจริง (ลดต้นทุน &amp; เพิ่มความเสถียร)</h2>
+  <h2>การปรับปรุงฮาร์ดแวร์ให้คุ้มค่า เสถียร และพร้อมใช้งานจริงยิ่งขึ้น</h2>
   <div class="content">
     <table>
       <thead>
-        <tr><th>ส่วนประกอบ</th><th>Proposal เดิม</th><th>ระบบจริงที่ใช้งาน (Final)</th><th>เหตุผลทางวิศวกรรม</th></tr>
+        <tr><th style="width:18%;">ส่วนประกอบ</th><th style="width:22%;">แผนเดิมใน Proposal</th><th style="width:26%;">ระบบจริงที่ใช้งาน (Final)</th><th>เหตุผลทางวิศวกรรม</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Gateway Compute</strong></td><td>Raspberry Pi 5 + Docker + SQLite</td><td><strong>ESP32-S3 #2 (Standalone)</strong> + PicoMQTT + LittleFS</td><td>ลดต้นทุน ~฿3,000, บูตเร็ว &lt;3 วิ, ไร้ปัญหา Docker/OS, รัน SoftAP+STA+Web ในชิปเดียว</td></tr>
-        <tr><td><strong>Gateway Sensors</strong></td><td>BME280 + SCD41 + BH1750</td><td><strong>ENS160 (0x53) + AHT21 (0x38)</strong> (+ BH1750 ready)</td><td>ได้ครบ Temp, RH, eCO₂, TVOC, AQI ในโมดูลกะทัดรัดพร้อม T/RH compensation ในตัว</td></tr>
-        <tr><td><strong>SG90 Servo Drive</strong></td><td>PCA9685 I²C (0x40)</td><td><strong>Direct LEDC PWM บน GPIO 2</strong> (Timer 3, 50 Hz) + 5 V rail</td><td>PCA9685 ดึง SDA ลง LOW ค้าง — ย้ายขับตรงผ่าน Timer 3 ทำให้ I²C + Servo นิ่ง 100%</td></tr>
-        <tr><td><strong>Notification (M6)</strong></td><td>Telegram Bot API</td><td><strong>Discord Bot REST API</strong> (CA-verified HTTPS :443)</td><td>แจ้งเตือนเข้าห้องทีมได้ทันที ตรวจเช็กหลักฐานง่าย ใช้ GlobalSign Root CA</td></tr>
+        <tr><td><strong>Gateway Compute</strong></td><td>Raspberry Pi 5 + Docker + SQLite</td><td><strong>ESP32-S3 #2 (Standalone)</strong> + PicoMQTT + LittleFS</td><td>ลดต้นทุน ~฿3,000 บูตเร็ว &lt;3 วิ ตัดความเสี่ยงจาก OS/Docker รัน SoftAP+STA+Web ในชิปเดียว</td></tr>
+        <tr><td><strong>เซ็นเซอร์ห้อง (GW)</strong></td><td>BME280 + SCD41 + BH1750</td><td><strong>ENS160 (0x53) + AHT21 (0x38)</strong> (+ BH1750 ready)</td><td>ได้ครบ Temp, RH, eCO₂, TVOC, AQI ในบอร์ดกะทัดรัดพร้อม T/RH compensation อัตโนมัติ</td></tr>
+        <tr><td><strong>การขับ SG90 Servo</strong></td><td>PCA9685 ผ่าน I²C (0x40)</td><td><strong>Direct LEDC PWM บน GPIO 2</strong> (Timer 3, 50 Hz) + ไฟ 5 V</td><td>PCA9685 ดึงขา SDA ลง LOW ค้าง — ย้ายขับตรงผ่าน Timer 3 ทำให้ทั้ง I²C และ SG90 นิ่ง 100%</td></tr>
+        <tr><td><strong>การแจ้งเตือน (M6)</strong></td><td>Telegram Bot API</td><td><strong>Discord Bot REST API</strong> (HTTPS TLS :443)</td><td>ส่งแจ้งเตือนเข้าห้องทีมได้ทันที ตรวจเช็กหลักฐานง่าย ใช้ใบรับรอง GlobalSign Root CA</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="footer">
-    <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 4 / 13</span>
-  </div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 4 / 13</span></div>
 </section>
 
-<!-- SLIDE 5: HARDWARE & PINOUT -->
+<!-- SLIDE 5: HARDWARE & MODULES WITH REAL PHOTOS -->
 <section class="slide">
   <div class="top-bar">
-    <span class="pill green">III. HARDWARE INTEGRATION (M1, M2, M7)</span>
-    <span class="speaker">Speaker: นายจิรณินท์ พิริยะวัฒน์ (2:45–4:00)</span>
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill green">III. การต่อวงจรและโมดูลฮาร์ดแวร์จริง (M1, M2, M7)</span></div>
+    <span class="speaker">ผู้บรรยาย: นายจิรณินท์ พิริยะวัฒน์ (2:45–4:00)</span>
   </div>
-  <h2>การต่อวงจรจริง: 6+ เซ็นเซอร์บน 2 บอร์ด + แอคชูเอเตอร์ SG90 แยกไฟ 5 V</h2>
+  <h2>การประกอบวงจรจริง: 6+ เซ็นเซอร์บน 2 บอร์ด + แอคชูเอเตอร์ SG90 แยกไฟ 5 V</h2>
   <div class="content">
-    <div class="grid-2">
-      <div class="card blue">
-        <h3>Board 1 — Sensor Node (ESP32-S3 #1)</h3>
-        <ul>
-          <li><strong>INMP441 (I²S):</strong> <code>SCK=6, WS=4, SD=5</code> — ไมค์ 16 kHz สำหรับ AI</li>
-          <li><strong>I²C Bus (<code>SDA=2, SCL=1</code>):</strong>
-            <ul>
-              <li><code>MPU-6050</code> (<code>0x69</code>, AD0→3.3V) — การขยับตัวบนเตียง</li>
-              <li><code>MAX30102</code> (<code>0x57</code>, PartID <code>0x15</code>) — PPG</li>
-              <li><code>DS3231</code> (<code>0x68</code>) + <code>AT24C32</code> (<code>0x56</code>) — นาฬิกา RTC</li>
-            </ul>
-          </li>
-          <li><strong>KY-004 Mute ISR:</strong> <code>GPIO 15</code> (FALLING) + <strong>KY-016 RGB:</strong> <code>11/12/13</code></li>
-          <li><strong>HLK-LD2410C (Optional):</strong> UART <code>RX=18, TX=21, OUT=10</code></li>
+    <div class="grid-2" style="margin-bottom:0.14in;">
+      <div class="card blue" style="padding:0.15in 0.18in;">
+        <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>Board 1 — Sensor Node (ESP32-S3 #1)</h3>
+        <ul style="font-size:11.2pt;">
+          <li><strong>INMP441 (I²S):</strong> <code>SCK=6, WS=4, SD=5</code> — รับเสียง 16 kHz ให้ AI</li>
+          <li><strong>I²C (<code>SDA=2, SCL=1</code>):</strong> <code>MPU-6050 (0x69)</code>, <code>MAX30102 (0x57)</code>, <code>DS3231 (0x68)</code>, <code>AT24C32 (0x56)</code></li>
+          <li><strong>ปุ่ม Mute ISR:</strong> <code>KY-004 (GPIO 15)</code> + <strong>RGB LED:</strong> <code>GPIO 11/12/13</code></li>
         </ul>
       </div>
-      <div class="card green">
-        <h3>Board 2 — Standalone Gateway (ESP32-S3 #2)</h3>
-        <ul>
-          <li><strong>I²C Bus (<code>SDA=8, SCL=9</code>):</strong>
-            <ul>
-              <li><code>AHT21</code> (<code>0x38</code>) — อ่านจริง <strong>25.75 °C · 68.6% RH</strong></li>
-              <li><code>ENS160</code> (<code>0x53</code>) — อ่านจริง <strong>517 ppm eCO₂ · 81 ppb TVOC · AQI 2</strong></li>
-            </ul>
-          </li>
-          <li><strong>SG90 Alert Flag (M2):</strong> <code>GPIO 2</code> (LEDC Ch 6, Timer 3, 50 Hz) + ไฟ <strong>5 V แยก</strong> จากแจ็ค DC 9 V กันไฟตก</li>
-          <li><strong>Local Alerts:</strong> Active Buzzer <code>GPIO 1</code> (2.4 kHz) + RGB LED <code>GPIO 4/5/6</code></li>
-          <li><strong>Safety (M7):</strong> 3.3 V / 5 V DC ล้วน (ไร้ไฟบ้าน 220 V) + จำกัดมุม <code>0°–70°</code> + ตัด PWM หลัง 600 ms</li>
+      <div class="card green" style="padding:0.15in 0.18in;">
+        <h3 style="color:#047857;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Board 2 — Standalone Gateway (ESP32-S3 #2)</h3>
+        <ul style="font-size:11.2pt;">
+          <li><strong>I²C (<code>SDA=8, SCL=9</code>):</strong> <code>AHT21 (0x38: 25.75°C, 68.6%)</code> + <code>ENS160 (0x53: 517 ppm eCO₂, 81 ppb TVOC)</code></li>
+          <li><strong>SG90 Flag (M2):</strong> <code>GPIO 2</code> (Timer 3, 50 Hz) + <strong>ไฟ 5 V แยกจากแจ็ค DC 9 V</strong></li>
+          <li><strong>เตือนหน้าเครื่อง &amp; M7:</strong> Buzzer <code>GPIO 1</code> + RGB <code>4/5/6</code> · ไร้ไฟบ้าน 220 V · ตัด PWM 600 ms</li>
         </ul>
       </div>
     </div>
+    <div class="grid-4">
+      <div class="photo-tile"><img src="assets/mod_esp32s3.png" style="height:1.52in;object-fit:contain;background:#fff;padding:6px;"/><div class="cap"><strong>ESP32-S3-DevKitC-1</strong><br/>16 MB Flash / 8 MB PSRAM</div></div>
+      <div class="photo-tile"><img src="assets/mod_mpu6050.jpg" style="height:1.52in;object-fit:contain;background:#fff;padding:6px;"/><div class="cap"><strong>MPU-6050 (I²C 0x69)</strong><br/>ตรวจจับแรงสั่นสะเทือนเตียง</div></div>
+      <div class="photo-tile"><img src="assets/hw_node_breadboard.jpg" style="height:1.52in;"/><div class="cap"><strong>บอร์ดจริง: Board 1 Node</strong><br/>ชุดเซ็นเซอร์ข้างเตียง</div></div>
+      <div class="photo-tile"><img src="assets/hw_gateway_board.jpg" style="height:1.52in;"/><div class="cap"><strong>บอร์ดจริง: Board 2 GW</strong><br/>Expansion + SG90 + ถ่าน 9V</div></div>
+    </div>
   </div>
-  <div class="footer">
-    <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 5 / 13</span>
-  </div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 5 / 13</span></div>
 </section>
 
 <!-- SLIDE 6: ENCLOSURE & 3D MODEL -->
 <section class="slide">
   <div class="top-bar">
-    <span class="pill orange">MECHANICAL DESIGN &amp; 3D VISUALIZATION</span>
-    <span class="speaker">Speaker: นายศรวัสย์ ศรีสาคร (4:00–5:15)</span>
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill orange">การออกแบบกล่อง 3D และ Digital Twin</span></div>
+    <span class="speaker">ผู้บรรยาย: นายศรวัสย์ ศรีสาคร (4:00–5:15)</span>
   </div>
-  <h2>การออกแบบกล่อง 3D (Enclosure) และ Digital Twin แบบเรียลไทม์</h2>
+  <h2>ออกแบบกล่องใช้งานจริง (2 กล่อง) และโมเดล 3 มิติซิงก์ค่าเรียลไทม์</h2>
   <div class="content">
-    <div class="grid-2">
-      <div class="card orange">
-        <h3>การออกแบบกล่องใช้งานจริง (2 กล่องแยกบทบาท)</h3>
-        <ul>
-          <li><strong>Box 1 (Bedside Node):</strong> วางข้างเตียงเงียบสนิท มีช่องรับเสียงตรงไมค์ <code>INMP441</code> และช่องกดปุ่ม <strong>Hardware Mute</strong> ใกล้มือ</li>
-          <li><strong>Box 2 (Desk Gateway):</strong> มีช่องระบายอากาศให้ <code>ENS160+AHT21</code> อ่านค่าอากาศจริงไม่สะสมความร้อน, ช่องเสียบ USB-C / 9V DC ครบ และช่องฝาบนสำหรับก้านธง <strong>SG90 (0°–70°)</strong></li>
-          <li><strong>Maintainability:</strong> ออกแบบให้เปิดฝาตรวจเช็ก/ซ่อมสายหน้างานและเคลื่อนย้ายไปพรีเซนต์ได้ปลอดภัย</li>
-        </ul>
+    <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:0.24in;align-items:stretch;">
+      <div style="display:flex;flex-direction:column;gap:0.16in;">
+        <div class="card orange" style="flex:1;">
+          <h3 style="color:#c2410c;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>กล่อง 3D แยก 2 บทบาท (Enclosure Design)</h3>
+          <ul style="font-size:11.8pt;">
+            <li><strong>Box 1 (Bedside Node):</strong> วางข้างเตียงเงียบสนิท มีช่องรับเสียงตรงไมค์ <code>INMP441</code> และปุ่ม <strong>Mute</strong> กดสะดวกใกล้มือ</li>
+            <li><strong>Box 2 (Desk Gateway):</strong> มีช่องระบายอากาศให้ <code>ENS160+AHT21</code> อ่านค่าอากาศแม่นยำไม่สะสมความร้อน, เจาะพอร์ต USB-C/DC 9V ครบ และช่องฝาบนสำหรับก้านธง <strong>SG90 (0°–70°)</strong></li>
+            <li><strong>บำรุงรักษาง่าย:</strong> เปิดฝาแก้สายหน้างานและเคลื่อนย้ายไปสาธิตได้ปลอดภัย</li>
+          </ul>
+        </div>
+        <div class="card indigo">
+          <h3 style="color:#4338ca;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>Interactive 3D Twin (<code>/3d</code> &amp; Next.js <code>:3000</code>)</h3>
+          <ul style="font-size:11.5pt;">
+            <li>โมเดล 3D บีบอัด gzip เหลือเพียง <strong>26.9 KB</strong> เสิร์ฟตรงจากแฟลช ESP32 ที่ <code>/3d</code> ซิงก์สถานะธงและค่าห้องจริงทุก 2.5 วินาที</li>
+          </ul>
+        </div>
       </div>
-      <div class="card indigo">
-        <h3>Interactive 3D Model &amp; Dual Dashboard (M5)</h3>
-        <ul>
-          <li><strong>Built-in 3D Explorer (<code>/3d</code>):</strong> บีบอัด gzip เหลือ <strong>26.9 KB</strong> เสิร์ฟตรงจากแฟลชของ ESP32-S3! รองรับ Exploded View, อนิเมชัน Data Flow และธง SG90 ซิงก์ค่าจริงทุก 2.5 วิ</li>
-          <li><strong>Next.js 16 + Three.js Room UI (<code>:3000</code>):</strong> แสดงห้องจำลอง 3 มิติพร้อมสี CO₂/อุณหภูมิตามค่าจริง, การ์ด Healthcheck ครบทั้ง Box 1 &amp; Box 2 และควบคุมธง SG90/Buzzer ได้ทันที</li>
-        </ul>
+      <div class="photo-tile">
+        <img src="assets/hw_enclosure_bench.jpg" style="height:3.65in;object-fit:cover;"/>
+        <div class="cap"><strong>กล่อง 3D และโต๊ะทดสอบจริงของทีม G31</strong><br/>แสดงกล่องสีดำพิมพ์ 3 มิติ บอร์ด ESP32-S3 คู่ และมัลติมิเตอร์ตรวจวัดแรงดัน</div>
       </div>
     </div>
   </div>
-  <div class="footer">
-    <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 6 / 13</span>
-  </div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 6 / 13</span></div>
 </section>
 
-<!-- SLIDE 7: EMBEDDED ENGINEERING DEPTH (E1-E8) -->
+<!-- SLIDE 7: EMBEDDED DEPTH -->
 <section class="slide">
   <div class="top-bar">
-    <span class="pill indigo">II′. EMBEDDED ENGINEERING DEPTH (10 / 10 PTS)</span>
-    <span class="speaker">Speaker: นายณภัทร ศรวิชัย (5:15–6:00)</span>
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill indigo">II′. ความลึกด้านวิศวกรรมระบบฝังตัว (10 / 10 คะแนน)</span></div>
+    <span class="speaker">ผู้บรรยาย: นายณภัทร ศรวิชัย (5:15–6:00)</span>
   </div>
-  <h2>Embedded Depth ครบ 5+1 รายการ (E1, E2, E4, E5, E7 + E8 Backup)</h2>
+  <h2>Embedded Engineering Depth ครบ 5+1 รายการ (E1, E2, E4, E5, E7 + E8)</h2>
   <div class="content">
     <div class="grid-3">
-      <div class="card blue">
-        <h3>E1 · FreeRTOS (5+2 Tasks)</h3>
-        <p style="font-size:11.5pt;margin:0;">แยก Core 1 สำหรับ <code>audio</code> (P5) เพื่อไม่ให้ Wi-Fi กระตุก I²S; Core 0 รัน <code>control</code> (P6), <code>motion</code> (P4), <code>packer</code> (P3), <code>net</code> (P2) สื่อสารผ่าน Queues/Mutexes</p>
-      </div>
-      <div class="card green">
-        <h3>E2 · Interrupt-Driven I/O</h3>
-        <p style="font-size:11.5pt;margin:0;"><code>KY-004</code> บน <code>GPIO 15</code> ใช้ <code>IRAM_ATTR muteIsr</code> (debounce 200 ms) เรียกเฉพาะ <code>vTaskNotifyGiveFromISR()</code> ไม่มี blocking I/O ใน ISR</p>
-      </div>
-      <div class="card orange">
-        <h3>E4 · Reliable Comms</h3>
-        <p style="font-size:11.5pt;margin:0;">PSRAM Ring 600 ช่อง (10 นาที) + Commit-before-ACK + 64-bit sliding dedup bitmap + LittleFS <code>/events.json</code> + 48-slot cloud outbox</p>
-      </div>
-      <div class="card indigo">
-        <h3>E5 · Security &amp; TLS</h3>
-        <p style="font-size:11.5pt;margin:0;">TLS 1.2+ Root CA pinning (DigiCert G2 / GlobalSign), node allowlist, ปฏิเสธ raw audio payload, และ 0 secrets ใน Git</p>
-      </div>
-      <div class="card blue">
-        <h3>E7 · On-Device MCU AI</h3>
-        <p style="font-size:11.5pt;margin:0;">โมเดล MLP <code>sg-mlp24-esc50-v1</code> รันบน ESP32-S3 Core 1 โดยตรง ไม่พึ่ง Pi หรือ Cloud เชื่อม Closed-Loop Policy ไปยกธง SG90</p>
-      </div>
-      <div class="card green">
-        <h3>E8 · Bare-Wire I²C Drivers</h3>
-        <p style="font-size:11.5pt;margin:0;">เขียน register-level driver เองสำหรับ MPU-6050, MAX30102, DS3231, AHT21, ENS160 พร้อม pre-boot bus idle check + 9-clock recovery</p>
-      </div>
+      <div class="card blue"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>E1 · FreeRTOS (5+2 Tasks)</h3><p style="font-size:11.3pt;margin:0;">แยก Core 1 สำหรับ <code>audio</code> (P5) กัน Wi-Fi แทรก I²S; Core 0 รัน <code>control</code> (P6), <code>motion</code> (P4), <code>packer</code> (P3), <code>net</code> (P2) สื่อสารผ่าน Queues/Mutexes</p></div>
+      <div class="card green"><h3 style="color:#047857;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>E2 · Hardware Interrupt</h3><p style="font-size:11.3pt;margin:0;">ปุ่ม <code>KY-004</code> (GPIO 15) ใช้ <code>IRAM_ATTR muteIsr</code> (debounce 200 ms) เรียกเฉพาะ <code>vTaskNotifyGiveFromISR()</code> ไม่มี blocking I/O ใน ISR</p></div>
+      <div class="card orange"><h3 style="color:#c2410c;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>E4 · Reliable Comms</h3><p style="font-size:11.3pt;margin:0;">PSRAM Ring 600 ช่อง (10 นาที) + Commit-before-ACK + 64-bit sliding dedup bitmap + LittleFS <code>/events.json</code> + Cloud Outbox 48 ช่อง</p></div>
+      <div class="card indigo"><h3 style="color:#4338ca;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>E5 · Security &amp; TLS</h3><p style="font-size:11.3pt;margin:0;">TLS 1.2+ Root CA pinning (DigiCert G2 / GlobalSign), allowlist โหนด, ปฏิเสธเสียงดิบ และ 0 secrets ใน GitHub</p></div>
+      <div class="card blue"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>E7 · On-MCU Audio AI</h3><p style="font-size:11.3pt;margin:0;">โมเดล MLP <code>sg-mlp24-esc50-v1</code> รันตรงบน ESP32-S3 Core 1 ไม่พึ่ง Pi หรือ Cloud เชื่อม Closed-Loop Policy ไปยกธง SG90</p></div>
+      <div class="card green"><h3 style="color:#047857;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>E8 · Custom I²C Drivers</h3><p style="font-size:11.3pt;margin:0;">เขียน register-level driver เองสำหรับ MPU-6050, MAX30102, DS3231, AHT21, ENS160 พร้อม pre-boot bus check + 9-clock recovery</p></div>
     </div>
   </div>
-  <div class="footer">
-    <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 7 / 13</span>
-  </div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 7 / 13</span></div>
 </section>
 
-<!-- SLIDE 8: ON-DEVICE AI PIPELINE -->
+<!-- SLIDE 8: ON-DEVICE AI -->
 <section class="slide">
   <div class="top-bar">
-    <span class="pill blue">E7 &amp; M4 · ON-MCU AUDIO AI &amp; CLOSED-LOOP POLICY</span>
-    <span class="speaker">Speaker: นายณภัทร ศรวิชัย (6:00–6:45)</span>
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill">E7 &amp; M4 · โมเดล AI บนไมโครคอนโทรลเลอร์และการสั่งงานปิดวงจร</span></div>
+    <span class="speaker">ผู้บรรยาย: นายณภัทร ศรวิชัย (6:00–6:45)</span>
   </div>
-  <h2>On-Device 3-Class Audio Classifier (<code>sg-mlp24-esc50-v1</code>)</h2>
+  <h2>การจำแนกเสียง 3 คลาสบน ESP32-S3 (<code>sg-mlp24-esc50-v1</code>) + Closed-Loop Policy</h2>
   <div class="content">
     <div class="grid-2">
       <div class="card blue">
-        <h3>DSP + TinyML Architecture บน ESP32-S3</h3>
+        <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>สถาปัตยกรรม DSP + TinyML บน ESP32-S3</h3>
         <ul>
-          <li><strong>Input:</strong> 1 วินาที @ 16 kHz mono PCM (<code>INMP441</code> I²S DMA)</li>
-          <li><strong>Feature Extraction (20-D):</strong> 6 time/spectral features + 14 log-Goertzel filterbank bands (120–3600 Hz) + <code>StandardScaler</code></li>
-          <li><strong>Neural Network:</strong> Dense <code>20 → 24 (ReLU) → 3 (Softmax)</code> = เพียง <strong>579 float32 parameters (~2.3 KB)</strong></li>
-          <li><strong>Dataset &amp; Accuracy:</strong> เทรน 50% Real ESC-50 (Folds 1–3) + 50% synthetic → <strong>71.9% Accuracy / 0.719 Macro-F1</strong> บน ESC-50 Fold 5</li>
+          <li><strong>อินพุตเสียง:</strong> เฟรมละ 1 วินาที @ 16 kHz mono PCM จาก <code>INMP441</code> I²S DMA</li>
+          <li><strong>สกัดคุณลักษณะ (20 มิติ):</strong> 6 time/spectral features + 14 log-Goertzel bands (120–3600 Hz) + <code>StandardScaler</code></li>
+          <li><strong>โครงข่าย MLP 2 ชั้น:</strong> <code>20 → 24 (ReLU) → 3 (Softmax)</code> ใช้พารามิเตอร์เพียง <strong>579 float32 (~2.3 KB)</strong></li>
+          <li><strong>ผลประเมินจริง:</strong> เทรน 50% ESC-50 (Folds 1–3) + 50% synthetic ได้ <strong>71.9% Accuracy / 0.719 Macro-F1</strong> บน ESC-50 Fold 5</li>
         </ul>
       </div>
       <div class="card orange">
-        <h3>Closed-Loop Policy Engine (M4)</h3>
+        <h3 style="color:#c2410c;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Closed-Loop Policy Engine (M4)</h3>
         <ul>
-          <li><strong><code>ambient</code>:</strong> สถานะปกติ ไฟเขียว ธงพักที่ <code>0°</code></li>
-          <li><strong><code>snore</code> (≥0.70):</strong> บันทึกเป็น marker บนไทม์ไลน์เท่านั้น (cooldown 300 s, <em>ไม่ยกธงรบกวน</em>)</li>
-          <li><strong><code>talking_alarm</code> (≥20/30 วิ @ conf ≥0.80):</strong>
+          <li><strong><code>ambient</code> (ปกติ):</strong> ไฟเขียว ธง SG90 พักที่ <code>0°</code></li>
+          <li><strong><code>snore</code> (≥0.70):</strong> บันทึกเป็น marker บนไทม์ไลน์ (cooldown 300 วิ, <em>ไม่ยกธงรบกวนคนนอน</em>)</li>
+          <li><strong><code>talking_alarm</code> (≥20/30 วิ ที่ conf ≥0.80):</strong>
             <ul>
               <li>ยกธง <strong>SG90 → 70°</strong> ทันที (แม้เน็ตล่ม) + Buzzer 2× + ไฟส้มกระพริบ</li>
-              <li>บันทึก event ลง LittleFS + ส่งแจ้งเตือนเข้า <strong>Discord</strong> (cooldown 600 s)</li>
+              <li>บันทึกเหตุการณ์ลง LittleFS + ยิงแจ้งเตือนเข้า <strong>Discord</strong> (cooldown 600 วิ)</li>
             </ul>
           </li>
         </ul>
       </div>
     </div>
   </div>
-  <div class="footer">
-    <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 8 / 13</span>
-  </div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 8 / 13</span></div>
 </section>
 
-<!-- SLIDE 9: LIVE DEMO PLAN -->
+<!-- SLIDE 9: LIVE DEMO -->
 <section class="slide dark">
   <div class="top-bar">
-    <span class="pill">LIVE DEMONSTRATION (2 MINUTES)</span>
-    <span class="speaker">Speakers: จิรณินท์ + ศรวัสย์ + ภัทรดนัย (6:45–8:45)</span>
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill">การสาธิตสด (LIVE DEMO — 2 นาที)</span></div>
+    <span class="speaker">ผู้สาธิต: จิรณินท์ + ศรวัสย์ + ภัทรดนัย (6:45–8:45)</span>
   </div>
-  <h2>แผนการสาธิตสด (Live Demo Sequence)</h2>
+  <h2>แผนการสาธิตระบบจริงหน้าห้อง 5 ขั้นตอน</h2>
   <div class="content">
     <div class="grid-2">
       <div class="card">
-        <h3>ขั้นตอนสาธิต 5 จุดหลัก</h3>
-        <ol style="font-size:13pt;line-height:1.65;margin:0;padding-left:22px;">
-          <li><strong>Live Telemetry (M1/M3):</strong> โชว์ค่าจริง <code>AHT21 + ENS160</code> และสตรีม AI 1 Hz จาก <code>node-01</code> บน Dashboard</li>
-          <li><strong>Hardware Mute ISR (E2/M7):</strong> กดปุ่ม <code>KY-004</code> → LED แดงทันที + Dashboard ขึ้น <code>MUTED</code></li>
-          <li><strong>Physical Actuator (M2/M4):</strong> สั่งยกธง <strong>SG90 บน GPIO 2</strong> (<code>0°→70°</code>) + Buzzer + RGB LED</li>
-          <li><strong>Cloud &amp; Discord (M5/M6/E5):</strong> ยิงแจ้งเตือนเข้า Discord สด + โชว์กราฟ ThingSpeak TLS</li>
-          <li><strong>3-Node Scalability (II/E4):</strong> รัน <code>run_benchmark.py</code> โชว์ 3 Nodes พร้อมกัน + Dedup + Backlog Replay</li>
+        <h3>ลำดับการสาธิตสด</h3>
+        <ol style="font-size:12.5pt;line-height:1.6;">
+          <li><strong>เซ็นเซอร์สด (M1/M3):</strong> โชว์ค่าจริง <code>AHT21 + ENS160</code> และสตรีม AI 1 Hz จาก <code>node-01</code></li>
+          <li><strong>ปุ่ม Mute ISR (E2/M7):</strong> กด <code>KY-004</code> → ไฟแดงทันที + แดชบอร์ดขึ้น <code>MUTED</code></li>
+          <li><strong>ยกธง SG90 (M2/M4):</strong> สั่งยกธงบน <code>GPIO 2</code> (<code>0°→70°</code>) + เสียง Buzzer + RGB LED</li>
+          <li><strong>Cloud &amp; Discord (M5/M6):</strong> ยิงแจ้งเตือนเข้า Discord สด + โชว์กราฟ ThingSpeak TLS</li>
+          <li><strong>3-Node Benchmark (II/E4):</strong> รัน <code>run_benchmark.py</code> โชว์ 3 โหนดพร้อมกัน + Dedup + Backlog Replay</li>
         </ol>
       </div>
       <div class="card">
-        <h3>จุดสังเกตบนหน้าจอ &amp; แผนสำรอง</h3>
+        <h3>หน้าจอหลัก &amp; แผนสำรองออฟไลน์</h3>
         <ul>
-          <li><strong>Embedded UI:</strong> <code>http://172.20.10.3/</code> และ <code>/3d</code></li>
-          <li><strong>Next.js 3D UI:</strong> <code>http://localhost:3000/</code> และ <code>/devices</code></li>
-          <li><strong>Zero-Internet Fallback:</strong> หากฮอตสปอตมีสัญญาณรบกวน สามารถเชื่อม SoftAP <code>SleepGuardian-GW</code> → <code>http://192.168.4.1/</code> ระบบ local sensing, 3D UI และ SG90 ทำงานต่อได้ 100%</li>
+          <li><strong>Embedded UI บน ESP32:</strong> <code>http://172.20.10.3/</code> และ <code>/3d</code></li>
+          <li><strong>Next.js 3D Room UI:</strong> <code>http://localhost:3000/</code> และ <code>/devices</code></li>
+          <li><strong>Zero-Internet Fallback:</strong> หากฮอตสปอตมีสัญญาณรบกวน สามารถเกาะ SoftAP <code>SleepGuardian-GW</code> → <code>http://192.168.4.1/</code> ระบบเซ็นเซอร์ 3D และ SG90 ทำงานต่อได้ 100%</li>
         </ul>
       </div>
     </div>
   </div>
-  <div class="footer">
-    <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 9 / 13</span>
-  </div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 9 / 13</span></div>
 </section>
 
-<!-- SLIDE 10: SYSTEM SCREENSHOTS / DASHBOARD FEATURES -->
+<!-- SLIDE 10: REAL DASHBOARD SCREENSHOTS -->
 <section class="slide">
   <div class="top-bar">
-    <span class="pill green">USER EXPERIENCE &amp; HEALTHCHECK</span>
-    <span class="speaker">Speaker: นายศรวัสย์ / นายภัทรดนัย</span>
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill green">USER EXPERIENCE &amp; LIVE DASHBOARD (M5)</span></div>
+    <span class="speaker">ผู้บรรยาย: นายศรวัสย์ ศรีสาคร / นายภัทรดนัย อัคราช</span>
   </div>
-  <h2>Dual Dashboard: ครบทั้งหน้างานไร้คอม (ESP32 :80) และ 3D Room (Next.js :3000)</h2>
+  <h2>ภาพหน้าจอจริง: แดชบอร์ดฝังตัวบน ESP32-S3 (:80) และ Hardware Healthcheck</h2>
   <div class="content">
-    <div class="grid-3">
+    <div class="grid-2">
+      <div class="photo-tile">
+        <img src="assets/dash_embedded_live.jpg" style="height:3.65in;object-fit:cover;"/>
+        <div class="cap"><strong>Embedded Overview SPA (<code>http://172.20.10.3/</code>)</strong><br/>แสดง Data Pipeline แบบเรียลไทม์, การจำแนกเสียง AI (Talking/alarm), กราฟ dBFS และปุ่มคุมธง SG90</div>
+      </div>
+      <div class="photo-tile">
+        <img src="assets/dash_healthcheck.jpg" style="height:3.65in;object-fit:cover;object-position:top;"/>
+        <div class="cap"><strong>Hardware Healthcheck (Box 1 + Box 2)</strong><br/>ตรวจสถานะทุกเซ็นเซอร์, ที่อยู่ I²C/GPIO จริง, คิว E4 และสถานะ ThingSpeak TLS / Discord HTTPS</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>SleepGuardian G31 · รองรับทั้ง ESP32 SPA (:80, /3d) และ Next.js 16 3D (:3000)</span><span>สไลด์ 10 / 13</span></div>
+</section>
+
+<!-- SLIDE 11: QUANTITATIVE METRICS + VISUAL BARS -->
+<section class="slide">
+  <div class="top-bar">
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill">IV. ผลการวัดประสิทธิภาพเชิงปริมาณ (REAL MEASUREMENTS)</span></div>
+    <span class="speaker">ผู้บรรยาย: นายภัทรดนัย อัคราช (8:45–9:40)</span>
+  </div>
+  <h2>ผลทดสอบจริงบนฮาร์ดแวร์ Dual ESP32-S3 (วัดซ้ำพร้อม Mean ± SD / Percentiles)</h2>
+  <div class="content">
+    <div style="display:grid;grid-template-columns:1.55fr 1fr;gap:0.22in;align-items:center;">
+      <table>
+        <thead>
+          <tr><th>ตัวชี้วัด (Metric)</th><th>n</th><th>ผลที่วัดได้จริง</th><th>ผล</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Gateway Commit-to-ACK (<code>node-01</code>)</strong></td><td>71</td><td>p50 <strong>3.45 ms</strong> · p95 <strong>3.72 ms</strong></td><td><strong>ผ่าน</strong></td></tr>
+          <tr><td><strong>3-Node Stress (20 Hz × 2 sim + 1 real)</strong></td><td>60</td><td><strong>60/60 (0% loss)</strong> · RTT 112.7±114.3 ms (p50 68.2)</td><td><strong>ผ่าน</strong></td></tr>
+          <tr><td><strong>E4 Dedup / OOO / Replay 20 pkts</strong></td><td>32</td><td>ซ้ำ <strong>10/10</strong> ตัดทิ้ง · OOO ผ่าน · Replay ใน <strong>1.98 s</strong></td><td><strong>ผ่าน</strong></td></tr>
+          <tr><td><strong>SG90 Cycle (<code>GPIO 2</code> + 600ms release)</strong></td><td>4</td><td><strong>958.1 ± 269.1 ms</strong> (684.9–1,234.2 ms)</td><td><strong>ผ่าน</strong></td></tr>
+          <tr><td><strong>HTTP <code>/api/dashboard</code> (13 KB)</strong></td><td>10</td><td><strong>430.4 ± 285.9 ms</strong> (p50 332.5 ms)</td><td><strong>ผ่าน</strong></td></tr>
+          <tr><td><strong>Security / Privacy / Heap</strong></td><td>Live</td><td>ปฏิเสธโหนดแปลกปลอม+เสียงดิบ · ว่าง <strong>8,196 KB</strong></td><td><strong>ผ่าน</strong></td></tr>
+        </tbody>
+      </table>
       <div class="card blue">
-        <h3>Overview &amp; Live Room</h3>
-        <ul>
-          <li>แสดงค่า <code>Temp / RH / eCO₂ / TVOC / AQI</code> แบบเรียลไทม์</li>
-          <li>ควบคุม <strong>Raise/Lower Flag (SG90)</strong>, <strong>Test Buzzer</strong> และ <strong>Test Discord</strong> ได้ในคลิกเดียว</li>
-        </ul>
-      </div>
-      <div class="card green">
-        <h3>Hardware Healthcheck</h3>
-        <ul>
-          <li>ตรวจสถานะครบทุกโมดูลของ <strong>Box 1</strong> และ <strong>Box 2</strong> พร้อมที่อยู่ I²C/GPIO จริง</li>
-          <li>แสดง <code>p50/p95 ACK latency</code>, duplicate drops, PSRAM heap และสถานะ Cloud TLS</li>
-        </ul>
-      </div>
-      <div class="card orange">
-        <h3>3D Room &amp; Timeline</h3>
-        <ul>
-          <li>3D Digital Twin เสิร์ฟตรงจากแฟลช ESP32 (<code>/3d</code>) และ Three.js Room (<code>:3000</code>)</li>
-          <li>ไทม์ไลน์เหตุการณ์เชื่อมเสียงรบกวนกับสภาพอากาศ พร้อมปุ่ม Acknowledge ลดธง</li>
-        </ul>
+        <h3>เปรียบเทียบเกณฑ์ความสำเร็จ</h3>
+        <div class="bar-row"><span style="width:120px;">Delivery Rate</span><div class="bar-track"><div class="bar-fill green" style="width:100%;"></div></div><strong>100%</strong></div>
+        <div class="bar-row"><span style="width:120px;">Duplicate Drop</span><div class="bar-track"><div class="bar-fill green" style="width:100%;"></div></div><strong>10/10</strong></div>
+        <div class="bar-row"><span style="width:120px;">Backlog Replay</span><div class="bar-track"><div class="bar-fill green" style="width:100%;"></div></div><strong>20/20</strong></div>
+        <div class="bar-row"><span style="width:120px;">AI ESC-50 F1</span><div class="bar-track"><div class="bar-fill orange" style="width:72%;"></div></div><strong>71.9%</strong></div>
+        <div class="bar-row"><span style="width:120px;">GW RAM Used</span><div class="bar-track"><div class="bar-fill" style="width:14.3%;"></div></div><strong>14.3%</strong></div>
+        <p style="font-size:9.8pt;color:#475569;margin:8px 0 0 0;line-height:1.4;">
+          <strong>เทียบตลาด:</strong> ต้นทุน ~<strong>฿2,400</strong> ถูกกว่า Withings/Halo Rise (~฿5,000+) กว่าครึ่ง แต่ได้ทั้ง CO₂ + On-MCU AI + ธง SG90 ออฟไลน์
+        </p>
       </div>
     </div>
   </div>
-  <div class="footer">
-    <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 10 / 13</span>
-  </div>
+  <div class="footer"><span>SleepGuardian G31 · ข้อมูลดิบจาก docs/metrics/benchmark_results.json</span><span>สไลด์ 11 / 13</span></div>
 </section>
 
-<!-- SLIDE 11: QUANTITATIVE METRICS & COMPARISON -->
+<!-- SLIDE 12: TEAMWORK GALLERY -->
 <section class="slide">
   <div class="top-bar">
-    <span class="pill">IV. QUANTITATIVE EVALUATION &amp; COMPARISON</span>
-    <span class="speaker">Speaker: นายภัทรดนัย อัคราช (8:45–9:40)</span>
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill green">การทำงานร่วมกันของทีม G31 (HARDWARE &amp; TEAMWORK)</span></div>
+    <span class="speaker">ทีม G31 (putterlovemom2)</span>
   </div>
-  <h2>ผลวัดประสิทธิภาพจริงบนฮาร์ดแวร์ (Repeated Trials + Mean/SD/Min/Max)</h2>
-  <div class="content">
-    <table style="margin-bottom:0.18in;">
-      <thead>
-        <tr><th>Metric</th><th>Trials (n)</th><th>Measured Result (Mean ± SD / Percentiles)</th><th>Status</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>Gateway Commit-to-ACK (<code>node-01</code>)</strong></td><td>71</td><td>p50 <strong>3.45 ms</strong> · p95 <strong>3.72 ms</strong> (เป้า &lt;50 ms)</td><td><strong>PASS</strong></td></tr>
-        <tr><td><strong>3-Node Stress Ingestion (20 Hz × 2 sim + 1 real)</strong></td><td>60</td><td><strong>60/60 ACKed (0.0% loss)</strong> · RTT 112.69 ± 114.31 ms (p50 68.23 ms)</td><td><strong>PASS</strong></td></tr>
-        <tr><td><strong>E4 Fault Tolerance (Dedup / OOO / Replay)</strong></td><td>10 / 2 / 20</td><td>Dup <strong>10/10</strong> dropped · OOO <strong>PASS</strong> · 20-pkt replay in <strong>1.98 s</strong> (p50 38 ms)</td><td><strong>PASS</strong></td></tr>
-        <tr><td><strong>SG90 Actuator Cycle (<code>GPIO 2</code> + 600ms release)</strong></td><td>4</td><td><strong>958.13 ± 269.10 ms</strong> (min 684.9 ms · max 1,234.2 ms)</td><td><strong>PASS</strong></td></tr>
-        <tr><td><strong>HTTP <code>/api/dashboard</code> (13 KB JSON)</strong></td><td>10</td><td><strong>430.43 ± 285.93 ms</strong> (min 189.9 · p50 332.5 · max 1,217.1 ms)</td><td><strong>PASS</strong></td></tr>
-        <tr><td><strong>Security &amp; Privacy Boundary (E5 / M7)</strong></td><td>Live</td><td>Unknown node rejected · <code>raw_audio</code> rejected · <strong>8,196 KB free heap</strong></td><td><strong>PASS</strong></td></tr>
-      </tbody>
-    </table>
-    <p style="font-size:11.5pt;margin:0;color:#334155;">
-      <strong>เทียบผลิตภัณฑ์ในตลาด:</strong> ถูกกว่า Withings Sleep / Amazon Halo Rise กว่า 50% (<strong>~฿2,400</strong> vs ~฿5,000+), รวมทั้ง <strong>eCO₂/TVOC + On-MCU Audio AI + Physical Actuator</strong> ในชุดเดียว และทำงาน Offline ได้เต็มรูปแบบ
-    </p>
-  </div>
-  <div class="footer">
-    <span>SleepGuardian G31 · Source: docs/metrics/benchmark_results.json</span>
-    <span>Slide 11 / 13</span>
-  </div>
-</section>
-
-<!-- SLIDE 12: TEAMWORK & BUILD GALLERY -->
-<section class="slide">
-  <div class="top-bar">
-    <span class="pill green">TEAM G31 IN ACTION · HARDWARE &amp; COLLABORATION</span>
-    <span class="speaker">Team G31 (putterlovemom2)</span>
-  </div>
-  <h2>เบื้องหลังการทำงานจริง: ประกอบวงจร ทดสอบบอร์ดคู่ และกล่อง 3D</h2>
+  <h2>เบื้องหลังการทำงานจริง: วางแผน ต่อวงจร พัฒนา AI และทดสอบบอร์ดคู่</h2>
   <div class="content">
     <div class="grid-4">
-      <div class="photo-tile">
-        <img src="assets/team_pm_planning.jpg" alt="Project Management"/>
-        <div class="cap"><strong>Planning &amp; Tracking</strong><br/>วางแผน timeline และจัดลำดับงาน</div>
-      </div>
-      <div class="photo-tile">
-        <img src="assets/team_hardware_wiring.jpg" alt="Hardware Wiring"/>
-        <div class="cap"><strong>Sensor Node Assembly</strong><br/>ต่อวงจร ESP32-S3 และเซ็นเซอร์ I²C/I²S</div>
-      </div>
-      <div class="photo-tile">
-        <img src="assets/team_firmware_session.jpg" alt="Firmware &amp; ML"/>
-        <div class="cap"><strong>Firmware &amp; ML Session</strong><br/>พัฒนาโค้ด โมเดล AI และเตรียม SG90</div>
-      </div>
-      <div class="photo-tile">
-        <img src="assets/team_bench_integration.jpg" alt="Live Integration"/>
-        <div class="cap"><strong>Dual-Board Bench Test</strong><br/>ทดสอบบอร์ดคู่ มัลติมิเตอร์ และกล่อง 3D</div>
-      </div>
+      <div class="photo-tile"><img src="assets/team_pm_planning.jpg" style="height:3.45in;"/><div class="cap"><strong>วางแผน &amp; บริหารโครงการ</strong><br/>จัดลำดับ priority และแผนทดสอบ</div></div>
+      <div class="photo-tile"><img src="assets/team_hardware_wiring.jpg" style="height:3.45in;"/><div class="cap"><strong>ประกอบวงจร Sensor Node</strong><br/>ต่อวงจร ESP32-S3 และเซ็นเซอร์</div></div>
+      <div class="photo-tile"><img src="assets/team_firmware_session.jpg" style="height:3.45in;"/><div class="cap"><strong>พัฒนาเฟิร์มแวร์ &amp; โมเดล AI</strong><br/>ดีบักโค้ดและเตรียมชุด SG90</div></div>
+      <div class="photo-tile"><img src="assets/team_bench_integration.jpg" style="height:3.45in;"/><div class="cap"><strong>ทดสอบบูรณาการบอร์ดคู่</strong><br/>วัดไฟมัลติมิเตอร์และกล่อง 3D</div></div>
     </div>
   </div>
-  <div class="footer">
-    <span>SleepGuardian G31 · CEDT Embedded Systems 2026</span>
-    <span>Slide 12 / 13</span>
-  </div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 12 / 13</span></div>
 </section>
 
-<!-- SLIDE 13: LESSONS LEARNED & CONCLUSION -->
+<!-- SLIDE 13: CONCLUSION -->
 <section class="slide dark">
   <div class="top-bar">
-    <span class="pill">DISCUSSION, LESSONS LEARNED &amp; CONCLUSION</span>
-    <span class="speaker">Speaker: นายภัทรดนัย อัคราช (9:40–10:00)</span>
+    <div class="brand-left"><svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pill">บทเรียนทางวิศวกรรมและสรุปผล</span></div>
+    <span class="speaker">ผู้บรรยาย: นายภัทรดนัย อัคราช (9:40–10:00)</span>
   </div>
-  <h2>บทเรียนทางวิศวกรรม &amp; สรุปผล</h2>
+  <h2>ปัญหาหน้างานที่แก้สำเร็จ &amp; บทสรุปความสำเร็จของทีม G31</h2>
   <div class="content">
     <div class="grid-2">
       <div class="card">
-        <h3>ปัญหาหน้างานจริงที่เราแก้สำเร็จ</h3>
+        <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>ปัญหาฮาร์ดแวร์จริงที่เราแก้ไขได้</h3>
         <ul>
-          <li><strong>ESP32-S3 Wire Error 263:</strong> เปลี่ยน <code>endTransmission(false)</code> → <code>true</code> บน Board 1 ทำให้ I²C เหลือ 0 errors</li>
-          <li><strong>Stuck-LOW I²C Bus:</strong> เพิ่ม GPIO idle check + 9-clock recovery และย้าย SG90 ไป <code>GPIO 2</code> (LEDC Timer 3 แยกจาก RGB LED)</li>
-          <li><strong>Single-Socket HTTP Coalescing:</strong> รวม API เป็น <code>/api/dashboard</code> จุดเดียว ลดการหลุดของ ESP32 WebServer</li>
+          <li><strong>ESP32-S3 Wire Error 263:</strong> เปลี่ยน <code>endTransmission(false)</code> → <code>true</code> บน Board 1 ทำให้บัส I²C เหลือ 0 errors</li>
+          <li><strong>Stuck-LOW I²C Bus:</strong> เพิ่ม GPIO idle check + 9-clock recovery และย้าย SG90 ไป <code>GPIO 2</code> (Timer 3 แยกจาก RGB LED)</li>
+          <li><strong>HTTP Coalescing:</strong> รวม API เป็น <code>/api/dashboard</code> จุดเดียว ลดปัญหา ESP32 WebServer ดรอปการเชื่อมต่อ</li>
         </ul>
       </div>
       <div class="card">
-        <h3>สรุปความสำเร็จของทีม G31</h3>
+        <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>สรุปความครบถ้วนตามเกณฑ์</h3>
         <ul>
           <li>ผ่านครบ <strong>M1–M8</strong> และ Embedded Depth <strong>10/10 (E1, E2, E4, E5, E7 + E8)</strong></li>
-          <li>พิสูจน์แล้วว่า <strong>Dual ESP32-S3 ไร้ Docker</strong> สามารถรัน Edge AI + MQTT Broker + Web/3D UI + TLS Cloud ได้ครบถ้วน</li>
-          <li><strong>GitHub:</strong> <code>github.com/fifaak/embed_finalproj</code> (0 secrets committed)</li>
+          <li>พิสูจน์แล้วว่า <strong>Dual ESP32-S3 ไร้ Docker</strong> รัน Edge AI + MQTT Broker + Web/3D UI + TLS Cloud ได้สมบูรณ์</li>
+          <li><strong>GitHub:</strong> <code>github.com/fifaak/embed_finalproj</code> (ปลอดรหัสผ่าน 100%)</li>
         </ul>
-        <p style="font-size:16pt;font-weight:700;color:#60a5fa;margin:14px 0 0 0;">ขอบคุณครับ — พร้อมรับคำถาม Q&amp;A ครับ!</p>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:14px;">
+          <svg viewBox="0 0 64 64" width="24" height="24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;"><path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="#2563eb"/><path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/><polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span style="font-size:16pt;font-weight:700;color:#60a5fa;">ขอบคุณครับ — พร้อมรับคำถาม Q&amp;A ครับ!</span>
+        </div>
       </div>
     </div>
   </div>
-  <div class="footer">
-    <span>Team G31 (putterlovemom2) · Chulalongkorn University CEDT 2026</span>
-    <span>Slide 13 / 13</span>
-  </div>
+  <div class="footer"><span>กลุ่ม G31 (putterlovemom2) · ภาควิชาวิศวกรรมคอมพิวเตอร์ จุฬาลงกรณ์มหาวิทยาลัย</span><span>สไลด์ 13 / 13</span></div>
 </section>
 
 </body>

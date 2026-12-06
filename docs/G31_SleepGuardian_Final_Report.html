@@ -1,139 +1,180 @@
 <!doctype html>
-<html lang="en">
+<html lang="th">
 <head>
 <meta charset="utf-8"/>
-<title>SleepGuardian G31 — Final Report</title>
+<title>SleepGuardian G31 — รายงานฉบับสมบูรณ์</title>
 <style>
   @page {
     size: A4 portrait;
-    margin: 15mm 15mm 16mm 15mm;
-    @bottom-right {
-      content: "SleepGuardian G31 · CEDT Embedded Systems 2026  |  Page " counter(page);
-      font-size: 8.5pt;
+    margin: 14mm 14mm 15mm 14mm;
+    @bottom-left {
+      content: "SleepGuardian G31 · ภาควิชาวิศวกรรมคอมพิวเตอร์ จุฬาลงกรณ์มหาวิทยาลัย";
+      font-size: 8pt;
       color: #64748b;
+      font-family: 'Sukhumvit Set', 'Thonburi', -apple-system, sans-serif;
+    }
+    @bottom-right {
+      content: "หน้า " counter(page);
+      font-size: 8pt;
+      font-weight: 700;
+      color: #1e3a8a;
       font-family: 'Sukhumvit Set', 'Thonburi', -apple-system, sans-serif;
     }
   }
   @page :first {
-    margin: 18mm 18mm 18mm 18mm;
+    margin: 15mm 16mm 15mm 16mm;
+    @bottom-left { content: none; }
     @bottom-right { content: none; }
   }
   * { box-sizing: border-box; }
   body {
-    font-family: 'Sukhumvit Set', 'Thonburi', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-    font-size: 9.4pt;
-    line-height: 1.46;
+    font-family: 'Sukhumvit Set', 'Thonburi', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    font-size: 9.1pt;
+    line-height: 1.48;
     color: #0f172a;
     margin: 0;
   }
 
-  /* Dedicated Cover Page (excluded from 10-page limit per Section 4.5 #2) */
+  /* Dedicated Cover Page (excluded from 10-page limit) */
   .cover {
     page-break-after: always;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 256mm;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 26mm 18mm 18mm 18mm;
-    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 35%, #f8fafc 100%);
+    min-height: 263mm;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 18mm 16mm 14mm 16mm;
+    background: linear-gradient(165deg, #0f172a 0%, #1e293b 34%, #f8fafc 34.2%, #ffffff 100%);
+  }
+  .cover-top {
+    color: #f8fafc;
+    margin-bottom: 14mm;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
   }
   .cover-badge {
     display: inline-block;
-    background: #1d4ed8;
-    color: #fff;
-    font-size: 9pt;
+    background: rgba(59, 130, 246, 0.25);
+    border: 1px solid #60a5fa;
+    color: #bfdbfe;
+    font-size: 8.5pt;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    padding: 5px 12px;
+    letter-spacing: 0.04em;
+    padding: 4px 11px;
     border-radius: 999px;
-    margin-bottom: 14px;
+    margin-bottom: 6px;
   }
   .cover h1 {
     font-size: 25pt;
-    line-height: 1.18;
-    margin: 0 0 10px 0;
-    color: #0f172a;
-    border: none;
+    line-height: 1.15;
+    margin: 0;
+    color: #ffffff;
   }
   .cover-sub {
-    font-size: 12.5pt;
-    color: #334155;
-    margin: 0 0 22px 0;
+    font-size: 11.5pt;
+    color: #cbd5e1;
+    margin: 8px 0 0 0;
     line-height: 1.45;
   }
-  .kpi-grid {
+  .hero-strip {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin: 18px 0 24px 0;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 14px;
+    align-items: center;
+    margin: 12px 0 14px 0;
   }
-  .kpi {
-    background: #fff;
-    border: 1px solid #cbd5e1;
-    border-top: 3px solid #1d4ed8;
-    border-radius: 8px;
-    padding: 10px 10px;
-  }
-  .kpi.green { border-top-color: #047857; }
-  .kpi.orange { border-top-color: #c2410c; }
-  .kpi.indigo { border-top-color: #4f46e5; }
-  .kpi-val { font-size: 14pt; font-weight: 800; color: #0f172a; }
-  .kpi-lbl { font-size: 8pt; color: #475569; margin-top: 2px; }
-
-  .team-card {
+  .hero-img-box {
     background: #fff;
     border: 1px solid #cbd5e1;
     border-radius: 10px;
-    padding: 14px 16px;
-    margin-top: 10px;
+    padding: 8px;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .hero-img-box img {
+    width: 100%;
+    height: 138px;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kpi {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #1d4ed8;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .kpi.green { border-left-color: #047857; }
+  .kpi.orange { border-left-color: #c2410c; }
+  .kpi.indigo { border-left-color: #4f46e5; }
+  .kpi-val { font-size: 13.5pt; font-weight: 800; color: #0f172a; line-height: 1.1; }
+  .kpi-lbl { font-size: 7.8pt; color: #475569; margin-top: 2px; }
+
+  .team-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 6px;
   }
   .team-card h3 {
     margin: 0 0 8px 0;
-    font-size: 10.5pt;
+    font-size: 10pt;
     color: #1e3a8a;
   }
   .team-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 9.2pt;
+    font-size: 8.8pt;
+    background: #fff;
   }
   .team-table td {
-    padding: 5px 6px;
-    border-bottom: 1px solid #e2e8f0;
+    padding: 5px 7px;
+    border: 1px solid #e2e8f0;
   }
-  .team-table tr:last-child td { border-bottom: none; }
   .cover-footer {
-    border-top: 1px solid #cbd5e1;
-    padding-top: 12px;
-    font-size: 9pt;
+    border-top: 1.5px solid #cbd5e1;
+    padding-top: 10px;
+    font-size: 8.6pt;
     color: #475569;
     display: flex;
     justify-content: space-between;
   }
 
-  /* Body typography */
+  /* Body styling */
   h2 {
-    font-size: 13pt;
+    font-size: 12.2pt;
     color: #0f172a;
-    border-bottom: 1.8px solid #1d4ed8;
-    padding-bottom: 3px;
-    margin: 16px 0 8px 0;
+    border-left: 4px solid #1d4ed8;
+    background: #eff6ff;
+    padding: 4px 10px;
+    border-radius: 0 6px 6px 0;
+    margin: 13px 0 7px 0;
     break-after: avoid;
   }
   h3 {
-    font-size: 10.6pt;
+    font-size: 10.2pt;
     color: #1e3a8a;
-    margin: 11px 0 5px 0;
+    margin: 9px 0 4px 0;
     break-after: avoid;
   }
-  p { margin: 0 0 7px 0; text-align: justify; }
-  ul, ol { margin: 0 0 8px 0; padding-left: 18px; }
-  li { margin-bottom: 3.5px; }
+  p { margin: 0 0 6px 0; text-align: justify; }
+  ul, ol { margin: 0 0 7px 0; padding-left: 18px; }
+  li { margin-bottom: 3px; }
   code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 8.2pt;
+    font-size: 7.9pt;
     background: #f1f5f9;
     padding: 1px 4px;
     border-radius: 3px;
@@ -144,27 +185,27 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    margin: 8px 0 11px 0;
-    font-size: 8.3pt;
-    line-height: 1.35;
+    margin: 6px 0 9px 0;
+    font-size: 8pt;
+    line-height: 1.34;
     break-inside: avoid;
   }
   th {
     background: #1e293b;
     color: #fff;
     text-align: left;
-    padding: 5px 6px;
+    padding: 4.5px 6px;
     font-weight: 700;
   }
   td {
     border: 1px solid #cbd5e1;
-    padding: 4.5px 6px;
+    padding: 4px 6px;
     vertical-align: top;
   }
   tbody tr:nth-child(even) { background: #f8fafc; }
   .diagram-box {
-    margin: 8px 0 12px 0;
-    padding: 8px;
+    margin: 6px 0 10px 0;
+    padding: 7px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     background: #ffffff;
@@ -172,16 +213,23 @@
   }
   .diagram-caption {
     text-align: center;
-    font-size: 8.3pt;
+    font-size: 8pt;
     color: #475569;
-    margin-top: 5px;
+    margin-top: 4px;
     font-style: italic;
   }
   .photo-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin: 8px 0 10px 0;
+    gap: 7px;
+    margin: 6px 0 8px 0;
+    break-inside: avoid;
+  }
+  .photo-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+    margin: 6px 0 8px 0;
     break-inside: avoid;
   }
   .photo-card {
@@ -192,21 +240,16 @@
   }
   .photo-card img {
     width: 100%;
-    height: 118px;
+    height: 108px;
     object-fit: cover;
     display: block;
   }
   .photo-cap {
-    font-size: 7.4pt;
-    color: #475569;
+    font-size: 7.3pt;
+    color: #334155;
     padding: 4px 5px;
     text-align: center;
     line-height: 1.25;
-  }
-  hr {
-    border: none;
-    border-top: 1px solid #e2e8f0;
-    margin: 10px 0;
   }
   a { color: #1d4ed8; text-decoration: none; }
 </style>
@@ -215,36 +258,50 @@
 
 <section class="cover">
   <div>
-    <div class="cover-badge">CEDT EMBEDDED SYSTEMS FINAL PROJECT 2026 · SMART DEVICES</div>
-    <h1>SleepGuardian (Team G31)</h1>
-    <p class="cover-sub">
-      Privacy-First Edge-AI Dormitory Sleep Environment Monitor<br/>
-      Dual ESP32-S3 Zero-Docker Architecture with On-MCU Audio Classification, Offline Closed-Loop Actuation, and CA-Verified TLS Cloud Telemetry
-    </p>
+    <div class="cover-top">
+      <div class="brand-row">
+        
+<svg viewBox="0 0 64 64" width="54" height="54" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="55%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4 L56 13 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V13 Z" fill="url(#sgGrad)"/>
+  <path d="M36 18 A12 12 0 1 0 47 35 A9.5 9.5 0 1 1 36 18 Z" fill="#fef08a"/>
+  <polyline points="16,41 23,41 27,34 31,46 35,38 39,41 48,41" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
 
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-val">3.45 ms</div>
-        <div class="kpi-lbl">Gateway Commit-to-ACK p50 Latency (E4)</div>
+        <div>
+          <div class="cover-badge">CEDT EMBEDDED SYSTEMS FINAL PROJECT 2026 · SMART DEVICES</div>
+          <h1>SleepGuardian (ทีม G31)</h1>
+        </div>
       </div>
-      <div class="kpi green">
-        <div class="kpi-val">0.0% Loss</div>
-        <div class="kpi-lbl">3 Concurrent Nodes · 60/60 Stress ACKs</div>
+      <p class="cover-sub">
+        <strong>ระบบติดตามสภาพแวดล้อมการนอนในหอพักแบบเน้นความเป็นส่วนตัวด้วย Edge AI</strong><br/>
+        สถาปัตยกรรม Dual ESP32-S3 ไร้ Docker · Audio AI บนไมโครคอนโทรลเลอร์ · แอคชูเอเตอร์ปิดวงจรออฟไลน์ · TLS Cloud
+      </p>
+    </div>
+
+    <div class="hero-strip">
+      <div class="hero-img-box">
+        <img src="assets/dash_embedded_live.jpg" alt="SleepGuardian Live Dashboard"/>
+        <div style="font-size:7.6pt;color:#475569;margin-top:4px;">แดชบอร์ดฝังตัวเรียลไทม์บน ESP32-S3 Gateway พร้อม Audio AI และธง SG90</div>
       </div>
-      <div class="kpi orange">
-        <div class="kpi-val">71.9% F1</div>
-        <div class="kpi-lbl">On-MCU MLP Audio AI (579 params, E7)</div>
-      </div>
-      <div class="kpi indigo">
-        <div class="kpi-val">10 / 10</div>
-        <div class="kpi-lbl">Embedded Depth (E1, E2, E4, E5, E7 + E8)</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-val">3.45 ms</div><div class="kpi-lbl">Gateway Commit-to-ACK p50 (E4)</div></div>
+        <div class="kpi green"><div class="kpi-val">0.0% Loss</div><div class="kpi-lbl">3 โหนดพร้อมกัน · 60/60 ACKs</div></div>
+        <div class="kpi orange"><div class="kpi-val">71.9% F1</div><div class="kpi-lbl">On-MCU MLP AI (579 params, E7)</div></div>
+        <div class="kpi indigo"><div class="kpi-val">10 / 10</div><div class="kpi-lbl">Embedded Depth (E1,2,4,5,7+8)</div></div>
       </div>
     </div>
 
     <div class="team-card">
-      <h3>Team G31 (putterlovemom2) — Members &amp; Roles</h3>
+      <h3>สมาชิกกลุ่ม G31 (putterlovemom2) และบทบาทหน้าที่</h3>
       <table class="team-table">
-        <tr><td><strong>6833211521</strong></td><td>นายภัทรดนัย อัคราช</td><td>Project Manager &amp; Test Lead</td></tr>
+        <tr><td style="width:18%;"><strong>6833211521</strong></td><td style="width:32%;">นายภัทรดนัย อัคราช</td><td>Project Manager &amp; Test Lead</td></tr>
         <tr><td><strong>6833028021</strong></td><td>นายจิรณินท์ พิริยะวัฒน์</td><td>Embedded Hardware Assembly &amp; Wiring</td></tr>
         <tr><td><strong>6833072621</strong></td><td>นายณภัทร ศรวิชัย</td><td>System Architect, Circuit Blueprint &amp; On-Device ML</td></tr>
         <tr><td><strong>6833249421</strong></td><td>นายศรวัสย์ ศรีสาคร</td><td>Enclosure, Mechanical Integration &amp; 3D Modeling</td></tr>
@@ -254,587 +311,560 @@
 
   <div class="cover-footer">
     <div>
-      <strong>Department of Computer Engineering, Faculty of Engineering</strong><br/>
-      Chulalongkorn University · Course 2110366 / CEDT Embedded Systems
+      <strong>ภาควิชาวิศวกรรมคอมพิวเตอร์ คณะวิศวกรรมศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย</strong><br/>
+      รายวิชา 2110366 / CEDT Embedded Systems Final Project 2026
     </div>
     <div style="text-align:right;">
       <strong>GitHub:</strong> https://github.com/fifaak/embed_finalproj<br/>
-      <strong>Submission:</strong> December 2026
+      <strong>ฉบับสมบูรณ์:</strong> ธันวาคม 2569
     </div>
   </div>
 </section>
 
 <main>
-<h2 id="1-introduction-and-problem-statement">1. Introduction and
-Problem Statement</h2>
-<p>University students living in dormitories and rented rooms frequently
-experience fragmented rest caused by environmental disturbances—elevated
-CO₂ from poorly ventilated air-conditioned rooms, warm or humid air,
-ambient light, corridor talking, roommate snoring, and unattended
-alarms. Although individual consumer gadgets exist, environmental
-telemetry and acoustic disturbance logs are scattered across
-incompatible ecosystems, and residents typically only realize their room
-environment degraded after waking up fatigued.</p>
-<p><strong>Problem Statement:</strong> Dormitory residents lack an
-affordable, unified, privacy-preserving embedded monitoring system that
-continuously measures bedroom climate, classifies acoustic disturbances
-locally without ever recording or uploading speech, alerts residents
-immediately even during campus Wi-Fi outages, and correlates room
-conditions with disturbance events on a single timeline.</p>
-<p><strong>Target Users &amp; Scope:</strong> Our target users are
-dormitory students (starting with a single consenting student room,
-scaling cleanly to multiple rooms/nodes). Because bedrooms are private
-spaces, we enforce two strict boundaries:</p>
+<h2 id="1-บทนำและปัญหาที่ต้องการแก้ไข-introduction-and-problem-statement">1.
+บทนำและปัญหาที่ต้องการแก้ไข (Introduction and Problem Statement)</h2>
+<p>นิสิตที่พักอาศัยในหอพักและห้องเช่ามักประสบปัญหาการพักผ่อนไม่เต็มอิ่มจากปัจจัยแวดล้อมภายในห้อง
+ได้แก่ <strong>ระดับก๊าซคาร์บอนไดออกไซด์ (eCO₂) สะสมสูง</strong>
+ในห้องปรับอากาศที่ปิดทึบ อุณหภูมิและความชื้นไม่เหมาะสม แสงสว่างรบกวน
+รวมถึง<strong>เสียงรบกวนยามวิกาล</strong> เช่น เสียงกรน
+เสียงพูดคุยบริเวณโถงทางเดิน หรือเสียงนาฬิกาปลุกที่ดังค้างโดยไม่มีคนปิด
+แม้จะมีอุปกรณ์เชิงพาณิชย์จำหน่ายหลายชนิด
+แต่ข้อมูลสภาพอากาศและเหตุการณ์เสียงรบกวนมักกระจัดกระจายอยู่คนละแอปพลิเคชัน
+ทำให้ผู้อยู่อาศัยไม่ทราบสาเหตุที่รบกวนการนอนจนกระทั่งตื่นขึ้นมาพร้อมอาการอ่อนล้า</p>
+<p><strong>นิยามปัญหา (Problem Statement):</strong>
+นิสิตหอพักยังขาดระบบติดตามสภาพแวดล้อมการนอนแบบฝังตัวที่ราคาเข้าถึงได้
+สามารถตรวจวัดสภาพอากาศร่วมกับจำแนกประเภทเสียงรบกวนได้ภายในอุปกรณ์โดยไม่บันทึกหรืออัปโหลดเสียงพูดขึ้นคลาวด์
+แจ้งเตือนแบบกายภาพได้ทันทีแม้เครือข่ายอินเทอร์เน็ตล่ม
+และเชื่อมโยงสภาพห้องกับเหตุการณ์เสียงรบกวนไว้บนไทม์ไลน์เดียว</p>
+<p><strong>กลุ่มผู้ใช้เป้าหมายและขอบเขต (Target Users &amp; Scope):</strong>
+กลุ่มเป้าหมายคือนิสิตหอพัก โดยเริ่มทดสอบในห้องพักจริง 1 ห้อง
+และออกแบบให้ขยายรองรับหลายโหนด/หลายห้องได้ทันที (Scalable)
+เพื่อเคารพความเป็นส่วนตัวในห้องนอน ระบบกำหนดขอบเขตสำคัญ 2 ข้อ ได้แก่:</p>
 <ol type="1">
-<li><strong>Non-medical scope:</strong> SleepGuardian performs
-room-environment monitoring and 3-class acoustic disturbance
-classification (<code>snore</code>, <code>talking_alarm</code>,
-<code>ambient</code>); it does <strong>not</strong> perform clinical
-sleep staging or medical diagnosis.</li>
-<li><strong>Privacy by design:</strong> Raw 16 kHz PCM audio never
-leaves the Sensor Node's SRAM—after on-MCU feature extraction and
-inference, the buffer is immediately zeroed (<code>memset</code>), and a
-physical hardware mute button (<code>KY-004</code> on
-<code>GPIO 15</code>) stops the I²S DMA peripheral completely.</li>
+<li><strong>ขอบเขตที่ไม่ใช่เครื่องมือแพทย์ (Non-Medical Scope):</strong>
+ระบบเฝ้าระวังสภาพอากาศในห้องและจำแนกประเภทเสียงรบกวน 3 คลาส
+(<code>snore</code>, <code>talking_alarm</code>, <code>ambient</code>)
+เท่านั้น ไม่ทำการแยกช่วงการหลับ (Sleep Staging) หรือวินิจฉัยโรค</li>
+<li><strong>ความเป็นส่วนตัวตั้งแต่การออกแบบ (Privacy by Design):</strong>
+ข้อมูลเสียงดิบความถี่ 16 kHz PCM ไม่เคยถูกบันทึกหรือส่งออกจากหน่วยความจำ SRAM ของ
+Sensor Node หลังการประมวลผล AI บนไมโครคอนโทรลเลอร์เสร็จสิ้น
+ระบบจะล้างหน่วยความจำทันทีด้วย <code>memset()</code>
+พร้อมติดตั้ง<strong>ปุ่มปิดไมโครโฟนเชิงกายภาพ (<code>KY-004</code> ที่
+<code>GPIO 15</code>)</strong> เพื่อตัดการทำงานของ I²S DMA โดยตรง</li>
 </ol>
 <hr />
-<h2 id="2-related-work-and-comparison-with-similar-solutions">2. Related
-Work and Comparison with Similar Solutions</h2>
-<p>To position SleepGuardian against commercial and academic
-alternatives, we evaluated four representative sleep and room-monitoring
-products:</p>
+<h2 id="2-งานวิจัยและผลิตภัณฑ์ที่เกี่ยวข้อง-related-work-and-comparison">2.
+งานวิจัยและผลิตภัณฑ์ที่เกี่ยวข้อง (Related Work and Comparison)</h2>
+<p>ทีมงานได้เปรียบเทียบ SleepGuardian
+กับผลิตภัณฑ์ติดตามการนอนและเครื่องวัดคุณภาพอากาศในท้องตลาด 4 รุ่น ดังตารางต่อไปนี้:</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">System</th>
-<th style="text-align: left;">Sensing Modalities</th>
-<th style="text-align: center;">On-Device Audio AI</th>
-<th style="text-align: center;">Local Physical Actuator</th>
-<th style="text-align: center;">Works Offline (No Internet)</th>
-<th style="text-align: center;">Raw Audio Privacy</th>
-<th style="text-align: center;">Approx. Cost (THB)</th>
+<th style="text-align: left;">ระบบ / ผลิตภัณฑ์</th>
+<th style="text-align: left;">เซ็นเซอร์ที่ติดตั้ง</th>
+<th style="text-align: center;">Audio AI บนอุปกรณ์</th>
+<th style="text-align: center;">แอคชูเอเตอร์กายภาพ</th>
+<th style="text-align: center;">ทำงานแบบ Offline ได้</th>
+<th style="text-align: center;">ความเป็นส่วนตัวเสียงดิบ</th>
+<th style="text-align: center;">ราคาโดยประมาณ</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Withings Sleep Analyzer</strong>
 [1]</td>
-<td style="text-align: left;">Pneumatic mat (HR, breathing, snore)</td>
-<td style="text-align: center;">Cloud / companion app</td>
-<td style="text-align: center;">None</td>
-<td style="text-align: center;">Partial (syncs via cloud)</td>
-<td style="text-align: center;">Proprietary</td>
+<td style="text-align: left;">แผ่นวัดแรงดันใต้ที่นอน (ชีพจร, หายใจ, กรน)</td>
+<td style="text-align: center;">พึ่ง Cloud / แอป</td>
+<td style="text-align: center;">ไม่มี</td>
+<td style="text-align: center;">บางส่วน (ต้องซิงก์ Cloud)</td>
+<td style="text-align: center;">ระบบปิด</td>
 <td style="text-align: center;">~฿5,500</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qingping Air Monitor Lite</strong>
 [2]</td>
-<td style="text-align: left;">CO₂, PM2.5, Temp, RH</td>
-<td style="text-align: center;">None</td>
-<td style="text-align: center;">None (screen only)</td>
-<td style="text-align: center;">Local display only</td>
-<td style="text-align: center;">N/A</td>
+<td style="text-align: left;">CO₂, PM2.5, อุณหภูมิ, ความชื้น</td>
+<td style="text-align: center;">ไม่มี</td>
+<td style="text-align: center;">ไม่มี (หน้าจออย่างเดียว)</td>
+<td style="text-align: center;">แสดงผลเฉพาะหน้าจอ</td>
+<td style="text-align: center;">ไม่เกี่ยวข้อง</td>
 <td style="text-align: center;">~฿2,600</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Eve Room (HomeKit)</strong>
 [3]</td>
-<td style="text-align: left;">VOC, Temp, RH</td>
-<td style="text-align: center;">None</td>
-<td style="text-align: center;">None</td>
-<td style="text-align: center;">Local Thread/BLE</td>
-<td style="text-align: center;">N/A</td>
+<td style="text-align: left;">VOC, อุณหภูมิ, ความชื้น</td>
+<td style="text-align: center;">ไม่มี</td>
+<td style="text-align: center;">ไม่มี</td>
+<td style="text-align: center;">Local Thread / BLE</td>
+<td style="text-align: center;">ไม่เกี่ยวข้อง</td>
 <td style="text-align: center;">~฿3,800</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Amazon Halo Rise</strong> [4]</td>
-<td style="text-align: left;">mmWave radar, Temp, RH, Light</td>
-<td style="text-align: center;">Cloud-dependent</td>
-<td style="text-align: center;">Wake light</td>
-<td style="text-align: center;">No (cloud required)</td>
-<td style="text-align: center;">Cloud service</td>
+<td style="text-align: left;">เรดาร์ mmWave, อุณหภูมิ, ความชื้น, แสง</td>
+<td style="text-align: center;">พึ่ง Cloud</td>
+<td style="text-align: center;">โคมไฟปลุก</td>
+<td style="text-align: center;">ไม่ได้ (ต้องต่อ Cloud)</td>
+<td style="text-align: center;">ส่งขึ้น Cloud</td>
 <td style="text-align: center;">~฿5,000</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>SleepGuardian G31
-(Ours)</strong></td>
-<td style="text-align: left;"><strong>Audio AI, IMU, PPG, RTC, mmWave,
+(ของเรา)</strong></td>
+<td style="text-align: left;"><strong>ไมค์ AI, IMU, PPG, RTC, mmWave,
 eCO₂/TVOC/AQI, Temp, RH (+Light)</strong></td>
-<td style="text-align: center;"><strong>Yes (ESP32-S3 MLP, 579
+<td style="text-align: center;"><strong>มี (MLP บน ESP32-S3, 579
 params)</strong></td>
-<td style="text-align: center;"><strong>Yes (SG90 Flag + Buzzer +
+<td style="text-align: center;"><strong>มี (ธง SG90 + Buzzer +
 RGB)</strong></td>
-<td style="text-align: center;"><strong>Full (SoftAP + PSRAM/LittleFS +
-LAN UI)</strong></td>
-<td style="text-align: center;"><strong>Strict (RAM wiped, hardware
-mute)</strong></td>
+<td style="text-align: center;"><strong>เต็มรูปแบบ (SoftAP +
+PSRAM/LittleFS + เว็บ LAN)</strong></td>
+<td style="text-align: center;"><strong>เข้มงวด (ล้าง RAM + ปุ่ม Mute
+กายภาพ)</strong></td>
 <td style="text-align: center;"><strong>~฿2,400</strong></td>
 </tr>
 </tbody>
 </table>
-<p>Commercial air-quality monitors lack acoustic disturbance awareness
-and physical closed-loop actuation, while commercial sleep trackers omit
-bedroom CO₂/TVOC sensing, require cloud subscriptions, or rely on
-wearables that students find uncomfortable overnight. SleepGuardian
-bridges this gap using a <strong>Dual ESP32-S3 Zero-Docker
-architecture</strong> that eliminates the cost and setup complexity of a
-single-board Linux computer while retaining full local persistence, an
-embedded MQTT broker, an embedded web/3D dashboard, and CA-verified TLS
-cloud uplinks.</p>
+<p>จากตารางเปรียบเทียบจะเห็นว่า
+เครื่องวัดคุณภาพอากาศเชิงพาณิชย์ไม่สามารถรับรู้เสียงรบกวนหรือสั่งงานแอคชูเอเตอร์เชิงกายภาพได้
+ส่วนอุปกรณ์ติดตามการนอนราคาแพงมักขาดการวัด eCO₂/TVOC และต้องพึ่งพาคลาวด์ตลอดเวลา
+SleepGuardian จึงอุดช่องว่างดังกล่าวด้วยสถาปัตยกรรม <strong>Dual ESP32-S3 แบบไร้
+Docker (Zero-Docker)</strong> ที่ลดต้นทุนและความซับซ้อนลง
+แต่ยังคงความน่าเชื่อถือระดับวิศวกรรมครบทุกด้าน</p>
 <hr />
-<h2 id="3-system-architecture-and-engineering-design">3. System
-Architecture and Engineering Design</h2>
-<h3 id="31-dual-esp32-s3-architecture-and-data-flow">3.1 Dual ESP32-S3
-Architecture and Data Flow</h3>
+<h2
+id="3-การออกแบบสถาปัตยกรรมและวิศวกรรมระบบ-system-architecture--design">3.
+การออกแบบสถาปัตยกรรมและวิศวกรรมระบบ (System Architecture &amp;
+Design)</h2>
+<h3 id="31-สถาปัตยกรรม-dual-esp32-s3-และการไหลของข้อมูล">3.1 สถาปัตยกรรม
+Dual ESP32-S3 และการไหลของข้อมูล</h3>
 
 <div class="diagram-box">
 <svg viewBox="0 0 880 355" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
-    </marker>
-    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
-    </marker>
-    <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c2410c"/>
-    </marker>
-    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
-    </marker>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#334155"/></marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#1d4ed8"/></marker>
+    <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#c2410c"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#047857"/></marker>
   </defs>
+  <rect x="12" y="14" width="252" height="220" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+  <rect x="12" y="14" width="252" height="32" rx="10" fill="#1d4ed8"/><rect x="12" y="32" width="252" height="14" fill="#1d4ed8"/>
+  <text x="138" y="35" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">BOARD 1: SENSOR NODE (ESP32-S3)</text>
+  <text x="24" y="64" fill="#0f172a" font-size="10.2" font-weight="700">• INMP441 I²S → โมเดลเสียง AI (E7)</text>
+  <text x="34" y="78" fill="#475569" font-size="9.2">ล้างเสียงดิบ 16 kHz ใน RAM ทันที (M7)</text>
+  <text x="24" y="96" fill="#0f172a" font-size="10.2">• MPU-6050 (0x69) + MAX30102 (0x57)</text>
+  <text x="24" y="114" fill="#0f172a" font-size="10.2">• DS3231 RTC (0x68) + AT24C32 (0x56)</text>
+  <text x="24" y="132" fill="#0f172a" font-size="10.2">• HLK-LD2410C mmWave (UART เสริม)</text>
+  <text x="24" y="150" fill="#0f172a" font-size="10.2">• ปุ่ม Mute KY-004 (GPIO15 ISR) [E2]</text>
+  <text x="24" y="168" fill="#0f172a" font-size="10.2">• ไฟสถานะ RGB LED (GPIO11–13)</text>
+  <rect x="24" y="180" width="228" height="42" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="138" y="197" text-anchor="middle" fill="#1e3a8a" font-size="9.8" font-weight="700">5 FreeRTOS Tasks แยก Core 0/1 (E1)</text>
+  <text x="138" y="212" text-anchor="middle" fill="#1e40af" font-size="9.2">PSRAM Ring 600 ช่อง (สำรองออฟไลน์ 10 นาที)</text>
 
-  <!-- Board 1: Sensor Node -->
-  <rect x="12" y="16" width="250" height="218" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-  <rect x="12" y="16" width="250" height="32" rx="10" fill="#1d4ed8"/>
-  <rect x="12" y="34" width="250" height="14" fill="#1d4ed8"/>
-  <text x="137" y="37" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">BOARD 1: SENSOR NODE (ESP32-S3)</text>
-  <text x="24" y="66" fill="#0f172a" font-size="10.5" font-weight="600">• INMP441 I²S Mic → MLP Audio AI (E7)</text>
-  <text x="34" y="80" fill="#475569" font-size="9.5">16 kHz PCM wiped immediately in RAM (M7)</text>
-  <text x="24" y="98" fill="#0f172a" font-size="10.5">• MPU-6050 IMU (0x69) + MAX30102 (0x57)</text>
-  <text x="24" y="116" fill="#0f172a" font-size="10.5">• DS3231 RTC (0x68) + AT24C32 (0x56)</text>
-  <text x="24" y="134" fill="#0f172a" font-size="10.5">• HLK-LD2410C mmWave (UART, opt. 5V)</text>
-  <text x="24" y="152" fill="#0f172a" font-size="10.5">• KY-004 Hardware Mute ISR (GPIO15) [E2]</text>
-  <text x="24" y="170" fill="#0f172a" font-size="10.5">• KY-016 Status RGB LED (GPIO11-13)</text>
-  <rect x="24" y="182" width="226" height="40" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
-  <text x="137" y="198" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="700">5 Pinned FreeRTOS Tasks (E1)</text>
-  <text x="137" y="213" text-anchor="middle" fill="#1e40af" font-size="9.5">600-Slot PSRAM Ring (10 min offline E4)</text>
+  <line x1="266" y1="84" x2="352" y2="84" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <text x="309" y="68" text-anchor="middle" fill="#1e40af" font-size="9.5" font-weight="700">Wi-Fi SoftAP</text>
+  <text x="309" y="79" text-anchor="middle" fill="#334155" font-size="8.8">MQTT :1883 (1 Hz)</text>
+  <line x1="354" y1="120" x2="268" y2="120" stroke="#047857" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arrGreen)"/>
+  <text x="311" y="135" text-anchor="middle" fill="#047857" font-size="9" font-weight="700">Commit-before-ACK</text>
+  <text x="311" y="147" text-anchor="middle" fill="#475569" font-size="8.6">p50 = 3.45 ms (E4)</text>
 
-  <!-- Arrow Node <-> Gateway -->
-  <line x1="264" y1="86" x2="352" y2="86" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrBlue)"/>
-  <text x="308" y="70" text-anchor="middle" fill="#1e40af" font-size="9.5" font-weight="700">SoftAP Wi-Fi</text>
-  <text x="308" y="81" text-anchor="middle" fill="#334155" font-size="8.8">MQTT :1883 (1 Hz)</text>
-  <line x1="354" y1="120" x2="266" y2="120" stroke="#047857" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arrGreen)"/>
-  <text x="310" y="135" text-anchor="middle" fill="#047857" font-size="9" font-weight="700">Commit-before-ACK</text>
-  <text x="310" y="146" text-anchor="middle" fill="#475569" font-size="8.5">p50 = 3.45 ms (E4)</text>
+  <rect x="356" y="14" width="270" height="220" rx="10" fill="#f0fdf4" stroke="#047857" stroke-width="1.8"/>
+  <rect x="356" y="14" width="270" height="32" rx="10" fill="#047857"/><rect x="356" y="32" width="270" height="14" fill="#047857"/>
+  <text x="491" y="35" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">BOARD 2: GATEWAY (ESP32-S3)</text>
+  <text x="368" y="64" fill="#0f172a" font-size="10.2" font-weight="700">• WIFI_AP_STA + PicoMQTT Broker (:1883)</text>
+  <text x="368" y="82" fill="#0f172a" font-size="10.2">• เซ็นเซอร์ห้อง I²C (SDA=8, SCL=9) [M1]:</text>
+  <text x="378" y="97" fill="#065f46" font-size="9.6" font-weight="700">AHT21 (0x38: °C/%RH) + ENS160 (0x53: eCO₂)</text>
+  <text x="368" y="115" fill="#0f172a" font-size="10.2">• 64-bit ตัดแพ็กเก็ตซ้ำ + Allowlist (E4/E5)</text>
+  <text x="368" y="133" fill="#0f172a" font-size="10.2">• Policy Engine: เตือน 20/30 วิ → ยกธง (M4)</text>
+  <text x="368" y="151" fill="#0f172a" font-size="10.2">• PSRAM Rings + LittleFS /events.json</text>
+  <text x="368" y="169" fill="#0f172a" font-size="10.2">• เว็บ Dashboard &amp; 3D ในตัว (HTTP :80)</text>
+  <rect x="368" y="180" width="246" height="42" rx="6" fill="#dcfce7" stroke="#86efac"/>
+  <text x="491" y="197" text-anchor="middle" fill="#065f46" font-size="9.8" font-weight="700">สถาปัตยกรรมไร้ Docker (Zero-Docker)</text>
+  <text x="491" y="212" text-anchor="middle" fill="#047857" font-size="9.2">Cloud Outbox 48 ช่อง · Free Heap 8,196 KB</text>
 
-  <!-- Board 2: Gateway -->
-  <rect x="356" y="16" width="268" height="218" rx="10" fill="#f0fdf4" stroke="#047857" stroke-width="1.8"/>
-  <rect x="356" y="16" width="268" height="32" rx="10" fill="#047857"/>
-  <rect x="356" y="34" width="268" height="14" fill="#047857"/>
-  <text x="490" y="37" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">BOARD 2: GATEWAY (ESP32-S3)</text>
-  <text x="368" y="66" fill="#0f172a" font-size="10.5" font-weight="600">• WIFI_AP_STA + PicoMQTT Broker (:1883)</text>
-  <text x="368" y="84" fill="#0f172a" font-size="10.5">• Room I²C (SDA=8, SCL=9) [M1/E8]:</text>
-  <text x="378" y="99" fill="#065f46" font-size="9.8" font-weight="600">AHT21 (0x38: °C/%RH) + ENS160 (0x53: eCO₂/TVOC)</text>
-  <text x="368" y="117" fill="#0f172a" font-size="10.5">• 64-bit Sliding Dedup + Allowlist (E4/E5)</text>
-  <text x="368" y="135" fill="#0f172a" font-size="10.5">• Policy Engine: 20/30s alarm → Actuator (M4)</text>
-  <text x="368" y="153" fill="#0f172a" font-size="10.5">• PSRAM Rings + LittleFS /events.json</text>
-  <text x="368" y="171" fill="#0f172a" font-size="10.5">• Embedded Web + 3D SPA (HTTP :80)</text>
-  <rect x="368" y="182" width="244" height="40" rx="6" fill="#dcfce7" stroke="#86efac"/>
-  <text x="490" y="198" text-anchor="middle" fill="#065f46" font-size="10" font-weight="700">Zero-Docker Standalone Edge</text>
-  <text x="490" y="213" text-anchor="middle" fill="#047857" font-size="9.5">48-Slot Cloud Outbox · 8,196 KB Free Heap</text>
+  <line x1="628" y1="72" x2="686" y2="72" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="657" y="59" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="700">TLS :8883</text>
+  <text x="657" y="68" text-anchor="middle" fill="#64748b" font-size="7.8">DigiCert G2</text>
 
-  <!-- Arrows to Cloud & Alerts -->
-  <line x1="626" y1="74" x2="686" y2="74" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
-  <text x="656" y="61" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="700">TLS :8883</text>
-  <text x="656" y="70" text-anchor="middle" fill="#64748b" font-size="8">DigiCert G2</text>
+  <line x1="628" y1="158" x2="686" y2="158" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="657" y="145" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="700">HTTPS :443</text>
+  <text x="657" y="154" text-anchor="middle" fill="#64748b" font-size="7.8">GlobalSign</text>
 
-  <line x1="626" y1="158" x2="686" y2="158" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
-  <text x="656" y="145" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="700">HTTPS :443</text>
-  <text x="656" y="154" text-anchor="middle" fill="#64748b" font-size="8">GlobalSign</text>
+  <rect x="690" y="24" width="178" height="84" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="779" y="46" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">ThingSpeak Cloud (M5)</text>
+  <text x="779" y="64" text-anchor="middle" fill="#475569" font-size="9.2">MQTT TLS ตรวจใบรับรอง CA (E5)</text>
+  <text x="779" y="79" text-anchor="middle" fill="#475569" font-size="9.2">เก็บข้อมูลดิบสภาพห้อง + โหนด</text>
+  <text x="779" y="94" text-anchor="middle" fill="#047857" font-size="8.8" font-weight="700">ส่งทุก 20 วิ · ไม่มีเสียงดิบ</text>
 
-  <!-- ThingSpeak -->
-  <rect x="690" y="26" width="178" height="84" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
-  <text x="779" y="48" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">ThingSpeak Cloud (M5)</text>
-  <text x="779" y="66" text-anchor="middle" fill="#475569" font-size="9.5">CA-Verified MQTT TLS (E5)</text>
-  <text x="779" y="81" text-anchor="middle" fill="#475569" font-size="9.5">Raw Room + Node Telemetry</text>
-  <text x="779" y="96" text-anchor="middle" fill="#047857" font-size="9" font-weight="600">20 s Cadence · No Raw Audio</text>
+  <rect x="690" y="120" width="178" height="82" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+  <text x="779" y="142" text-anchor="middle" fill="#312e81" font-size="11.2" font-weight="700">Discord Bot Alert (M6)</text>
+  <text x="779" y="160" text-anchor="middle" fill="#4338ca" font-size="9.2">HTTPS POST ตรวจ CA (E5)</text>
+  <text x="779" y="175" text-anchor="middle" fill="#475569" font-size="9.2">แจ้งเตือนเหตุรบกวน + Event ID</text>
+  <text x="779" y="190" text-anchor="middle" fill="#4338ca" font-size="8.8" font-weight="700">Cooldown 600 วินาที</text>
 
-  <!-- Discord -->
-  <rect x="690" y="122" width="178" height="80" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
-  <text x="779" y="144" text-anchor="middle" fill="#312e81" font-size="11.5" font-weight="700">Discord Bot Alerts (M6)</text>
-  <text x="779" y="162" text-anchor="middle" fill="#4338ca" font-size="9.5">CA-Verified HTTPS POST (E5)</text>
-  <text x="779" y="177" text-anchor="middle" fill="#475569" font-size="9.5">Sustained Alarm + Event ID</text>
-  <text x="779" y="192" text-anchor="middle" fill="#4338ca" font-size="9" font-weight="600">600 s Cooldown Guard</text>
-
-  <!-- Local Actuator Box (Bottom Left/Center) -->
   <line x1="435" y1="236" x2="435" y2="270" stroke="#c2410c" stroke-width="2" marker-end="url(#arrOrange)"/>
-  <text x="355" y="258" text-anchor="middle" fill="#c2410c" font-size="9.2" font-weight="700">Offline Closed Loop (M2/M4)</text>
+  <text x="348" y="257" text-anchor="middle" fill="#c2410c" font-size="9" font-weight="700">Closed-Loop ทำงานแม้ออฟไลน์</text>
+  <rect x="215" y="274" width="350" height="68" rx="9" fill="#fff7ed" stroke="#c2410c" stroke-width="1.6"/>
+  <text x="390" y="294" text-anchor="middle" fill="#9a3412" font-size="10.8" font-weight="700">แอคชูเอเตอร์กายภาพและสัญญาณเตือนหน้าเครื่อง (M2)</text>
+  <text x="390" y="311" text-anchor="middle" fill="#0f172a" font-size="9.6">ธงเซอร์โว SG90: GPIO 2 (LEDC Ch 6, 50 Hz, 0°↔70°, ตัด PWM 600 ms)</text>
+  <text x="390" y="328" text-anchor="middle" fill="#475569" font-size="9.2">Active Buzzer (GPIO 1, 2.4 kHz) + ไฟสถานะ RGB LED (GPIO 4/5/6)</text>
 
-  <rect x="245" y="274" width="320" height="68" rx="9" fill="#fff7ed" stroke="#c2410c" stroke-width="1.6"/>
-  <text x="405" y="294" text-anchor="middle" fill="#9a3412" font-size="11" font-weight="700">LOCAL PHYSICAL ACTUATOR &amp; FEEDBACK</text>
-  <text x="405" y="311" text-anchor="middle" fill="#0f172a" font-size="10">SG90 Alert Flag: GPIO 2 (LEDC Ch 6, 50 Hz, 0°↔70°, 600 ms release)</text>
-  <text x="405" y="328" text-anchor="middle" fill="#475569" font-size="9.5">Active Buzzer (GPIO 1, 2.4 kHz) + Status RGB LED (GPIO 4/5/6)</text>
-
-  <!-- Dashboards Box (Bottom Right) -->
   <line x1="560" y1="236" x2="660" y2="272" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
   <rect x="588" y="274" width="280" height="68" rx="9" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
-  <text x="728" y="294" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">INTERACTIVE DASHBOARDS (M5)</text>
-  <text x="728" y="311" text-anchor="middle" fill="#334155" font-size="9.8">Built-in ESP32 SPA &amp; 3D Explorer (:80, / &amp; /3d)</text>
-  <text x="728" y="328" text-anchor="middle" fill="#475569" font-size="9.5">Next.js 16 + Three.js Thai Room UI (:3000 via /api/dashboard)</text>
+  <text x="728" y="294" text-anchor="middle" fill="#0f172a" font-size="10.8" font-weight="700">แดชบอร์ดแสดงผลเรียลไทม์ (M5)</text>
+  <text x="728" y="311" text-anchor="middle" fill="#334155" font-size="9.5">ESP32 Embedded SPA &amp; 3D (:80, / และ /3d)</text>
+  <text x="728" y="328" text-anchor="middle" fill="#475569" font-size="9.2">Next.js 16 + Three.js ห้อง 3 มิติ (:3000)</text>
 </svg>
-<div class="diagram-caption">Figure 1: SleepGuardian G31 Dual ESP32-S3 Zero-Docker Architecture, Closed-Loop Local Actuation, and CA-Verified Cloud Data Flow.</div>
+<div class="diagram-caption">รูปที่ 1: สถาปัตยกรรม Dual ESP32-S3 แบบไร้ Docker การทำงานปิดวงจรแบบออฟไลน์ และการส่งข้อมูล TLS ขึ้นคลาวด์ของ SleepGuardian G31</div>
 </div>
 
 
-<p><strong>Proposal-to-Final Hardware Refinements (per Brief Section
+<p><strong>การปรับปรุงฮาร์ดแวร์จาก Proposal สู่ระบบจริง (ตามข้อกำหนด Brief หัวข้อ
 4.4):</strong></p>
 <ol type="1">
-<li><strong>Gateway Compute (Raspberry Pi 5 → ESP32-S3 N16R8):</strong>
-Replacing the Pi 5 + Docker stack with a second ESP32-S3 running
-<code>WIFI_AP_STA</code>, <code>PicoMQTT::Server</code>,
-<code>LittleFS</code>, and <code>WebServer</code> cut BOM cost by
-~฿3,000, reduced boot time to &lt;3 s, and removed all OS/Docker failure
-modes while preserving every protocol and cloud feature. An optional
-Next.js 16 + Three.js LAN dashboard (<code>:3000</code>) consumes the
-Gateway's <code>/api/dashboard</code> endpoint alongside the Gateway's
-built-in SPA (<code>:80</code>).</li>
-<li><strong>Gateway Climate Sensors (BME280 + SCD41 → ENS160 +
-AHT21):</strong> Replaced the costly SCD41 + BME280 pair with the
-compact <code>ENS160 + AHT21</code> dual-sensor module
-(<code>0x53</code> + <code>0x38</code>, providing Temp, RH, eCO₂, TVOC,
-and AQI with live temperature/humidity compensation), with optional
-<code>BH1750</code> (<code>0x23</code>) lux support ready in
-firmware.</li>
-<li><strong>Actuator Drive (PCA9685 → Direct LEDC PWM on GPIO
-2):</strong> During integration testing, our PCA9685 breakout module
-held <code>SDA (GPIO 8)</code> permanently <code>LOW</code>, blocking
-the shared I²C bus. We moved SG90 actuation directly to <strong>ESP32-S3
-LEDC Channel 6 (dedicated Timer 3, 50 Hz, 14-bit resolution) on
-<code>GPIO 2</code></strong>, powered from the 5 V rail of the expansion
-board (fed by a 9 V DC battery supply). This completely isolated servo
-current from USB power and restored clean I²C operation on
-<code>GPIO 8/9</code>.</li>
-<li><strong>Notification Channel (Telegram → Discord Bot API):</strong>
-Migrated remote alert delivery to Discord REST API over CA-verified
-HTTPS (<code>GlobalSign Root CA</code>) for direct team channel
-visibility; ThingSpeak remains our primary cloud time-series platform
-over CA-verified MQTT TLS (<code>:8883</code>).</li>
+<li><strong>หน่วยประมวลผล Gateway (Raspberry Pi 5 → ESP32-S3
+N16R8):</strong> เปลี่ยนจาก Pi 5 + Docker มาใช้ ESP32-S3 ตัวที่สองรัน
+<code>WIFI_AP_STA</code>, <code>PicoMQTT::Server</code>
+(<code>:1883</code>), <code>LittleFS</code>, และ <code>WebServer</code>
+(<code>:80</code>) ในตัว ช่วยลดงบประมาณ ~฿3,000 บูตระบบเสร็จภายใน &lt;3 วินาที
+และตัดความเสี่ยงจากปัญหา Docker/OS พร้อมมีแดชบอร์ด Next.js 16 + Three.js
+(<code>:3000</code>) เป็นส่วนเสริมดึงข้อมูลจาก
+<code>/api/dashboard</code></li>
+<li><strong>เซ็นเซอร์วัดสภาพห้องบน Gateway (BME280 + SCD41 → ENS160 +
+AHT21):</strong> ใช้โมดูลรวม <code>ENS160 + AHT21</code>
+(<code>0x53</code> + <code>0x38</code>) ที่วัดอุณหภูมิ ความชื้น eCO₂ TVOC และ
+AQI ได้ครบพร้อมการชดเชยค่า Temp/RH อัตโนมัติ และรองรับ <code>BH1750</code>
+(<code>0x23</code>) เพิ่มเติมได้ทันที</li>
+<li><strong>การขับเซอร์โว SG90 (PCA9685 → Direct LEDC PWM ที่ GPIO
+2):</strong> ระหว่างทดสอบบูรณาการพบว่าโมดูล PCA9685 ดึงขา
+<code>SDA (GPIO 8)</code> ลง <code>LOW (0V)</code> ค้าง ทำให้สแกนบัส I²C
+ไม่ผ่าน ทีมจึงย้ายไปขับ SG90 โดยตรงด้วย <strong>ESP32-S3 LEDC Channel 6 (Timer
+3 แยกอิสระ, 50 Hz, 14-bit) บน <code>GPIO 2</code></strong> และจ่ายไฟเลี้ยง 5
+V แยกจากแจ็ค DC 9 V บนบอร์ดขยาย ทำให้ทั้งบัส I²C และเซอร์โวทำงานเสถียร 100%</li>
+<li><strong>ช่องทางแจ้งเตือนระยะไกล (Telegram → Discord Bot API):</strong>
+เปลี่ยนมาใช้ Discord REST API ผ่าน HTTPS TLS
+(<code>GlobalSign Root CA</code>) เพื่อให้สมาชิกตรวจสอบแจ้งเตือนสดในห้องทีมได้ทันที
+ขณะที่ยังคงส่งข้อมูลดิบขึ้น <strong>ThingSpeak Cloud</strong> ผ่าน MQTT TLS
+(<code>:8883</code>) ตามแผนเดิม</li>
 </ol>
-<h3 id="32-hardware-bom-and-verified-pin-map">3.2 Hardware BOM and
-Verified Pin Map</h3>
+<h3 id="32-รายการอุปกรณ์และตารางการเชื่อมต่อขาจริง-hardware-bom--pin-map">3.2
+รายการอุปกรณ์และตารางการเชื่อมต่อขาจริง (Hardware BOM &amp; Pin Map)</h3>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Board</th>
-<th style="text-align: left;">Component</th>
-<th style="text-align: left;">Interface / Pins</th>
-<th style="text-align: left;">Role &amp; Rubric Item</th>
+<th style="text-align: left;">บอร์ด</th>
+<th style="text-align: left;">อุปกรณ์ / โมดูล</th>
+<th style="text-align: left;">อินเทอร์เฟซ / ขาที่ต่อจริง</th>
+<th style="text-align: left;">บทบาทและเกณฑ์ที่รองรับ</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
 <td style="text-align: left;">ESP32-S3 DevKitC-1 N16R8</td>
-<td style="text-align: left;">16 MB Flash, 8 MB Octal PSRAM</td>
-<td style="text-align: left;">Sensor Node MCU (E1, E2, E4, E7, E8)</td>
+<td style="text-align: left;">Flash 16 MB, Octal PSRAM 8 MB</td>
+<td style="text-align: left;">ไมโครคอนโทรลเลอร์ฝั่ง Sensor Node (E1, E2,
+E4, E7, E8)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
-<td style="text-align: left;"><strong>INMP441</strong> Digital MEMS
-Mic</td>
+<td style="text-align: left;"><strong>INMP441</strong> ไมโครโฟนดิจิทัล
+MEMS</td>
 <td style="text-align: left;">I²S: <code>SCK=GPIO6</code>,
 <code>WS=GPIO4</code>, <code>SD=GPIO5</code></td>
-<td style="text-align: left;"><strong>Sensor 1:</strong> 16 kHz audio
-for on-MCU AI (M1, M4, E7)</td>
+<td style="text-align: left;"><strong>เซ็นเซอร์ที่ 1:</strong> รับเสียง 16 kHz
+สำหรับ Audio AI บน MCU (M1, M4, E7)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
 <td style="text-align: left;"><strong>MPU-6050</strong> 6-Axis IMU</td>
 <td style="text-align: left;">I²C <code>0x69</code>
 (<code>AD0→3.3V</code>), <code>SDA=2, SCL=1</code></td>
-<td style="text-align: left;"><strong>Sensor 2:</strong> Bed motion
-intensity &amp; burst count (M1, E8)</td>
+<td style="text-align: left;"><strong>เซ็นเซอร์ที่ 2:</strong>
+ตรวจจับแรงสั่นสะเทือนและการพลิกตัว (M1, E8)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
 <td style="text-align: left;"><strong>MAX30102</strong> Optical PPG</td>
 <td style="text-align: left;">I²C <code>0x57</code>
 (<code>PartID=0x15</code>), <code>SDA=2, SCL=1</code></td>
-<td style="text-align: left;"><strong>Sensor 3:</strong> Optical PPG
-bedside presence/HR (M1, E8)</td>
+<td style="text-align: left;"><strong>เซ็นเซอร์ที่ 3:</strong>
+เซ็นเซอร์แสงวัดชีพจร/การอยู่ใกล้เตียง (M1, E8)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
 <td style="text-align: left;"><strong>DS3231</strong> RTC + AT24C32</td>
 <td style="text-align: left;">I²C <code>0x68</code> / <code>0x56</code>,
 <code>SDA=2, SCL=1</code></td>
-<td style="text-align: left;">Hardware timekeeping synced via Gateway
-ACK (E8)</td>
+<td style="text-align: left;">นาฬิกาเวลาจริงซิงก์อัตโนมัติผ่าน Gateway ACK
+(E8)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
-<td style="text-align: left;"><strong>HLK-LD2410C</strong> 24 GHz
-mmWave</td>
+<td style="text-align: left;"><strong>HLK-LD2410C</strong> เรดาร์ 24
+GHz</td>
 <td style="text-align: left;">UART <code>RX=18, TX=21</code>,
 <code>OUT=GPIO10</code></td>
-<td style="text-align: left;"><strong>Sensor 4 (Optional 5V):</strong>
-Non-contact bed presence</td>
+<td style="text-align: left;"><strong>เซ็นเซอร์ที่ 4 (เสริม 5V):</strong>
+ตรวจจับการมีคนนอนแบบไม่สัมผัส</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
-<td style="text-align: left;"><strong>KY-004</strong> Tactile Mute +
+<td style="text-align: left;"><strong>KY-004</strong> ปุ่ม Mute +
 <strong>KY-016</strong> RGB</td>
 <td style="text-align: left;"><code>GPIO15</code> (<code>FALLING</code>
 ISR) · <code>GPIO11/12/13</code></td>
-<td style="text-align: left;">Hardware privacy mute interrupt (E2, M7) +
-status LED</td>
+<td style="text-align: left;">อินเทอร์รัปต์ปิดไมค์เพื่อความเป็นส่วนตัว (E2, M7) +
+ไฟสถานะ</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
 <td style="text-align: left;">ESP32-S3 DevKitC-1 N16R8</td>
-<td style="text-align: left;"><code>WIFI_AP_STA</code>, LittleFS + 8 MB
-PSRAM</td>
-<td style="text-align: left;">Standalone Gateway + Broker + Web/3D
+<td style="text-align: left;"><code>WIFI_AP_STA</code>, LittleFS + PSRAM
+8 MB</td>
+<td style="text-align: left;">Standalone Gateway + MQTT Broker + Web/3D
 UI</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
-<td style="text-align: left;"><strong>AHT21</strong> Temp &amp;
-Humidity</td>
+<td style="text-align: left;"><strong>AHT21</strong> อุณหภูมิและความชื้น</td>
 <td style="text-align: left;">I²C <code>0x38</code>,
 <code>SDA=GPIO8</code>, <code>SCL=GPIO9</code></td>
-<td style="text-align: left;"><strong>Sensor 5:</strong> Room
-temperature (°C) &amp; RH (%) (M1, E8)</td>
+<td style="text-align: left;"><strong>เซ็นเซอร์ที่ 5:</strong> วัดอุณหภูมิ (°C)
+และความชื้นสัมพัทธ์ (%) (M1, E8)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
-<td style="text-align: left;"><strong>ENS160</strong> Air Quality</td>
+<td style="text-align: left;"><strong>ENS160</strong> คุณภาพอากาศ</td>
 <td style="text-align: left;">I²C <code>0x53</code>,
 <code>SDA=GPIO8</code>, <code>SCL=GPIO9</code></td>
-<td style="text-align: left;"><strong>Sensor 6:</strong> eCO₂ (ppm),
-TVOC (ppb), AQI (M1, E8)</td>
+<td style="text-align: left;"><strong>เซ็นเซอร์ที่ 6:</strong> วัดค่า eCO₂
+(ppm), TVOC (ppb), AQI (M1, E8)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
 <td style="text-align: left;"><strong>SG90</strong> Micro Servo +
-Flag</td>
+ธงแจ้งเตือน</td>
 <td style="text-align: left;"><code>GPIO 2</code> (LEDC Ch 6, Timer 3,
-50 Hz) + 5 V rail</td>
-<td style="text-align: left;"><strong>Physical Actuator (M2):</strong>
-Alert flag <code>0° ↔︎ 70°</code> + 600 ms safe PWM release (M7)</td>
+50 Hz) + ไฟ 5 V</td>
+<td style="text-align: left;"><strong>แอคชูเอเตอร์กายภาพ (M2):</strong>
+ยกธง <code>0° ↔︎ 70°</code> พร้อมตัด PWM หลัง 600 ms (M7)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
 <td style="text-align: left;">Active Buzzer + Status RGB LED</td>
 <td style="text-align: left;"><code>GPIO 1</code> (LEDC Ch 4, 2.4 kHz) ·
 <code>GPIO 4/5/6</code></td>
-<td style="text-align: left;">Local audible + visual alarm feedback</td>
+<td style="text-align: left;">สัญญาณเสียงเตือนและไฟสถานะบนกล่อง Gateway</td>
 </tr>
 </tbody>
 </table>
-<h3 id="33-embedded-engineering-depth-ii--1010-points">3.3 Embedded
-Engineering Depth (II′ — 10/10 Points)</h3>
+
+<div class="photo-grid">
+  <div class="photo-card">
+    <img src="assets/mod_esp32s3.png" style="object-fit:contain;background:#f8fafc;padding:4px;" alt="ESP32-S3 DevKitC-1"/>
+    <div class="photo-cap"><strong>ESP32-S3-DevKitC-1</strong><br/>MCU หลักทั้ง Node &amp; Gateway</div>
+  </div>
+  <div class="photo-card">
+    <img src="assets/mod_sg90.jpg" style="object-fit:contain;background:#fff;padding:4px;" alt="SG90 Servo"/>
+    <div class="photo-cap"><strong>SG90 Micro Servo (M2)</strong><br/>ขับตรงผ่าน GPIO 2 (0°↔70°)</div>
+  </div>
+  <div class="photo-card">
+    <img src="assets/hw_node_breadboard.jpg" alt="Sensor Node Wiring"/>
+    <div class="photo-cap"><strong>Board 1: Sensor Node จริง</strong><br/>INMP441 + I²C Sensors + Mute</div>
+  </div>
+  <div class="photo-card">
+    <img src="assets/hw_gateway_board.jpg" alt="Gateway Board Wiring"/>
+    <div class="photo-cap"><strong>Board 2: Gateway จริง</strong><br/>ENS160/AHT21 + SG90 + ถ่าน 9V</div>
+  </div>
+</div>
+<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 2: โมดูลฮาร์ดแวร์หลัก (ESP32-S3, SG90) และชุดวงจรจริงของ Board 1 (Sensor Node) และ Board 2 (Standalone Gateway)</div>
+
+
+<h3
+id="33-ความลึกด้านวิศวกรรมระบบฝังตัว-embedded-engineering-depth--1010-คะแนน">3.3
+ความลึกด้านวิศวกรรมระบบฝังตัว (Embedded Engineering Depth — 10/10 คะแนน)</h3>
 <ul>
-<li><strong>E1 — FreeRTOS Multitasking:</strong> Board 1 runs <strong>5
-pinned FreeRTOS tasks</strong> synchronized via queues
-(<code>qAudio</code>, <code>qMotion</code>), mutexes (<code>mI2c</code>,
-<code>mRing</code>), and event flags: <code>control</code> (Core 0, P6 —
-mute ISR + LED), <code>audio</code> (Core 1, P5 — dedicated core for 16
-kHz I²S DMA + AI inference so networking never causes audio drops),
-<code>motion</code> (Core 0, P4 — IMU/I²C), <code>packer</code> (Core 0,
-P3 — 1 Hz packet assembly into 600-slot PSRAM ring), and
-<code>net</code> (Core 0, P2 — Wi-Fi SoftAP + MQTT + ACK). Board 2 runs
-<code>gw_env</code> (Core 0, P3 — 5 s I²C polling &amp; ThingSpeak
-enqueuing) and <code>gw_uplink</code> (Core 0, P2 — STA Wi-Fi, NTP, and
-CA-verified TLS outbox draining) alongside Core 1's MQTT broker &amp;
-HTTP server.</li>
-<li><strong>E2 — Interrupt-Driven I/O:</strong> The <code>KY-004</code>
-mute switch on <code>GPIO 15</code> uses an <code>IRAM_ATTR</code>
-<code>FALLING</code>-edge hardware ISR (<code>muteIsr</code>) with 200
-ms debounce that executes <strong>zero blocking I/O</strong>, calling
-only <code>vTaskNotifyGiveFromISR()</code> to wake
-<code>control_task</code> immediately (latency &lt;1 ms) to stop I²S
-capture and switch the LED solid red.</li>
+<li><strong>E1 — FreeRTOS Multitasking:</strong> Board 1 ทำงานด้วย
+<strong>5 FreeRTOS Tasks แยก 2 Core</strong> เชื่อมต่อผ่าน Queues
+(<code>qAudio</code>, <code>qMotion</code>) และ Mutexes
+(<code>mI2c</code>, <code>mRing</code>) ได้แก่ <code>control</code> (Core
+0, P6 — รับแจ้งจาก Mute ISR และคุมไฟ RGB), <code>audio</code> (Core 1, P5 —
+แยก Core อิสระสำหรับ I²S DMA 16 kHz และ AI Inference ไม่ให้ Wi-Fi แทรก),
+<code>motion</code> (Core 0, P4 — อ่าน IMU/I²C), <code>packer</code>
+(Core 0, P3 — ประกอบ JSON ทุก 1 วินาทีลง PSRAM Ring 600 ช่อง) และ
+<code>net</code> (Core 0, P2 — ส่ง MQTT และรอ ACK) ส่วน Board 2 รัน
+<code>gw_env</code> (Core 0, P3) และ <code>gw_uplink</code> (Core 0, P2)
+ควบคู่กับ MQTT Broker และ WebServer บน Core 1</li>
+<li><strong>E2 — Interrupt-Driven I/O:</strong> ปุ่มปิดไมค์
+<code>KY-004</code> (<code>GPIO 15</code>) ใช้ฮาร์ดแวร์อินเทอร์รัปต์
+<code>IRAM_ATTR muteIsr</code> แบบ <code>FALLING</code> พร้อม debounce
+200 ms โดย<strong>ไม่มีการเรียกฟังก์ชันบล็อกหรือ I²C ใน ISR</strong> ทำเพียงเรียก
+<code>vTaskNotifyGiveFromISR()</code> ปลุก <code>control_task</code>
+ภายใน &lt;1 ms เพื่อหยุด I²S และเปลี่ยนไฟ LED เป็นสีแดงค้าง</li>
 <li><strong>E4 — Reliable Communication &amp;
-Store-and-Forward:</strong> Every 1 Hz telemetry packet carries
-<code>(node_id, boot_id, seq)</code>. Board 1 buffers up to <strong>600
-packets (10 minutes)</strong> in PSRAM and only advances its read cursor
-upon receiving <code>sg/v1/node/&lt;id&gt;/ack</code> with
-<code>status="committed"</code>. Board 2 enforces
-<strong>commit-before-ACK</strong> into its PSRAM/LittleFS store using a
-64-bit sliding deduplication bitmap (<code>seen_mask</code>) that drops
-duplicates idempotently while accepting out-of-order packets. Board 2
-also maintains a 48-slot cloud outbox and LittleFS
-<code>/events.json</code> persistence across reboots.</li>
-<li><strong>E5 — Security:</strong> Cloud uplinks enforce <strong>TLS
-1.2+ with pinned Root CA certificates</strong>
-(<code>tls_roots.h</code>: DigiCert Global Root G2 for ThingSpeak
-<code>:8883</code>, GlobalSign Root CA for Discord <code>:443</code>).
-Board 2 validates every incoming node against a strict allowlist
-(<code>kAllowedNodes</code>) and rejects any payload containing
-<code>waveform</code>, <code>pcm</code>, or <code>raw_audio</code> keys.
-All credentials reside in gitignored <code>secrets.h</code> /
-<code>.env</code> files (<code>secrets.h.example</code> provided).</li>
-<li><strong>E7 — On-Device AI on MCU:</strong> Model
-<code>sg-mlp24-esc50-v1</code> runs directly on Board 1's ESP32-S3 Core
-1. Every 1-second frame (16,000 samples @ 16 kHz) is converted into a
-20-dimensional DSP feature vector (6 time/spectral descriptors + 14
-log-Goertzel filterbank energies spanning 120–3600 Hz), normalized via
-<code>StandardScaler</code>, and classified by a 2-layer MLP
-(<code>20 → 24 ReLU → 3 Softmax</code>, <strong>579 float32 parameters ≈
-2.3 KB weights</strong>). Trained on 50% real ESC-50 (Folds 1–3) + 50%
-synthetic room audio, it achieves <strong>71.9% accuracy / 0.719
-macro-F1</strong> on the held-out real ESC-50 Fold 5 benchmark, driving
-Board 2's closed-loop policy engine (<code>≥20/30 s talking_alarm</code>
-@ conf <code>≥0.80</code> raises the SG90 flag, triggers buzzer +
-Discord alert, with 600 s cooldown).</li>
-<li><strong>E8 — Low-Level Register-Level I²C Drivers (Backup
-Depth):</strong> Custom bare-Wire register drivers were written for
-<code>MPU-6050</code> (<code>PWR_MGMT_1/2</code> wake + direct 6-byte
-<code>0x3B</code> burst), <code>MAX30102</code>
-(<code>PartID 0xFF</code> verification), <code>DS3231</code> BCD time
-sync, <code>AHT21</code> (<code>0xBE</code> init + <code>0xAC</code>
-20-bit trigger/unpack), <code>ENS160</code> (<code>0x10</code> mode +
-<code>0x13</code> T/RH compensation + <code>0x21</code> AQI/TVOC/eCO₂),
-and <code>BH1750</code> (<code>0x20</code> one-time high-res), plus a
-raw-GPIO I²C bus idle check and 9-clock bus recovery routine.</li>
+Store-and-Forward:</strong> ทุกแพ็กเก็ตระบุ
+<code>(node_id, boot_id, seq)</code> Board 1 สำรองข้อมูลได้ <strong>600
+แพ็กเก็ต (10 นาที)</strong> ใน PSRAM และจะขยับตัวชี้เมื่อได้รับ
+<code>sg/v1/node/&lt;id&gt;/ack</code> (<code>status="committed"</code>)
+เท่านั้น ฝั่ง Board 2 ใช้หลักการ <strong>Commit-before-ACK</strong> พร้อม
+<code>seen_mask</code> แบบ 64-bit sliding bitmap
+สำหรับตัดแพ็กเก็ตซ้ำและกู้คืนลำดับที่สลับกัน (Out-of-Order) รวมถึงเก็บประวัติเหตุการณ์ลง
+LittleFS <code>/events.json</code> และคิว Cloud Outbox 48 ช่อง</li>
+<li><strong>E5 — Security:</strong> การสื่อสารขึ้นคลาวด์เข้ารหัสด้วย <strong>TLS
+1.2+ แบบตรวจใบรับรอง Root CA (<code>tls_roots.h</code>)</strong> ได้แก่
+<code>DigiCert Global Root G2</code> สำหรับ ThingSpeak
+(<code>:8883</code>) และ <code>GlobalSign Root CA</code> สำหรับ Discord
+(<code>:443</code>) ไม่ใช้ <code>setInsecure()</code> มีรายการอนุญาตโหนด
+(<code>kAllowedNodes</code>) ปฏิเสธโหนดแปลกปลอมและปฏิเสธแพ็กเก็ตที่มีคีย์
+<code>waveform</code>/<code>pcm</code>/<code>raw_audio</code>
+พร้อมกันไม่ให้รหัสผ่านหลุดขึ้น Git ผ่าน <code>.gitignore</code></li>
+<li><strong>E7 — On-Device AI บนไมโครคอนโทรลเลอร์:</strong> โมเดล
+<code>sg-mlp24-esc50-v1</code> รันตรงบน ESP32-S3 Core 1 สกัดคุณลักษณะ 20 มิติ
+(6 time/spectral features + 14 log-Goertzel bands ช่วง 120–3600 Hz)
+จากเสียง 1 วินาที → <code>StandardScaler</code> → โครงข่ายประสาทเทียม MLP 2
+ชั้น (<code>20 → 24 ReLU → 3 Softmax</code>, พารามิเตอร์เพียง <strong>579
+float32 ≈ 2.3 KB</strong>) เทรนด้วยข้อมูลเสียงจริง ESC-50 (Folds 1–3) 50%
+ร่วมกับเสียงสังเคราะห์ 50% ได้ความแม่นยำ <strong>71.9% / Macro-F1
+0.719</strong> บนชุดทดสอบ ESC-50 Fold 5 และเชื่อมเข้าสู่ Policy Engine แบบ
+Closed-Loop (หากพบ <code>talking_alarm</code> ≥20 ใน 30 วินาทีที่ความมั่นใจ
+≥0.80 จะสั่งยกธง SG90 + Buzzer + ส่ง Discord ทันทีพร้อม cooldown 600
+วินาที)</li>
+<li><strong>E8 — Low-Level Register-Level I²C Drivers (เสริม):</strong>
+เขียนไดรเวอร์ระดับรีจิสเตอร์เองสำหรับ <code>MPU-6050</code>,
+<code>MAX30102</code>, <code>DS3231</code>, <code>AHT21</code>,
+<code>ENS160</code> และ <code>BH1750</code> พร้อมระบบตรวจสอบขา
+<code>SDA/SCL</code> ก่อนเปิด <code>Wire.begin()</code> และส่งสัญญาณ 9-clock
+bus recovery เมื่อบัสค้าง</li>
 </ul>
-<h3 id="34-telemetry--ack-json-contract">3.4 Telemetry &amp; ACK JSON
-Contract</h3>
+<h3 id="34-รูปแบบข้อความสื่อสาร-json-contract-และความปลอดภัย-m7">3.4
+รูปแบบข้อความสื่อสาร (JSON Contract) และความปลอดภัย (M7)</h3>
 <ul>
 <li><strong>Node → Gateway
 (<code>sg/v1/node/&lt;id&gt;/telemetry</code>, 1 Hz):</strong>
-<code>{"schema":"sg.telemetry.v1","node_id":"node-01","boot_id":"06e4f1c4","seq":1831,"ts_ms":1796559901565,"replayed":false,"muted":false,"presence":false,"label":"ambient","p_snore":0.04,"p_talking_alarm":0.02,"p_ambient":0.94,"rms_dbfs":-44.2,"motion_count":0,"motion_rms_g":0.008,"rssi":-21,"free_heap_kb":8303,"hw":{...}}</code></li>
+<code>{"schema":"sg.telemetry.v1","node_id":"node-01","boot_id":"06e4f1c4","seq":1831,"ts_ms":1796559901565,"replayed":false,"muted":false,"label":"ambient","p_snore":0.04,"p_talking_alarm":0.02,"p_ambient":0.94,"rms_dbfs":-44.2,"motion_count":0,"rssi":-21,"free_heap_kb":8303,"hw":{...}}</code></li>
 <li><strong>Gateway → Node
 (<code>sg/v1/node/&lt;id&gt;/ack</code>):</strong>
 <code>{"boot_id":"06e4f1c4","seq":1831,"status":"committed","dup":false,"gw_ts_ms":1796559901568}</code></li>
+<li><strong>ความปลอดภัย (M7):</strong> ระบบทั้งหมดใช้ไฟแรงดันต่ำ <strong>3.3 V
+และ 5 V DC</strong> (ไม่มีการต่อไฟบ้าน 220 V AC, ไม่มีของเหลว,
+ไม่มีแบตเตอรี่ลิเธียมเปลือย) เซอร์โว SG90 ถูกจำกัดมุมด้วยซอฟต์แวร์ไว้ที่
+<code>[0°, 70°]</code> และตัดสัญญาณ PWM อัตโนมัติหลัง <strong>600 ms</strong>
+(<code>GW_SERVO_RELEASE_MS</code>)
+เพื่อป้องกันมอเตอร์ค้างหรือเกิดความร้อนสะสม</li>
 </ul>
-<h3 id="35-safety-compliance-m7">3.5 Safety Compliance (M7)</h3>
-<p>All electronics operate strictly at <strong>3.3 V logic</strong> and
-<strong>5 V DC</strong> for the SG90 actuator (zero mains 220 V AC
-wiring; no liquids; no unprotected Li-ion cells). The SG90 alert flag is
-software-clamped to <code>[0°, 70°]</code>, automatically de-energizes
-PWM after <strong>600 ms</strong> (<code>GW_SERVO_RELEASE_MS</code>) to
-eliminate stall torque/heating, and can be manually lowered at any time
-via the dashboard or <code>POST /api/flag</code>.</p>
 <hr />
-<h2 id="4-testing-quantitative-metrics-and-analysis">4. Testing,
-Quantitative Metrics, and Analysis</h2>
-<h3
-id="41-test-plan-and-procedures-normal-edge-and-failure-conditions">4.1
-Test Plan and Procedures (Normal, Edge, and Failure Conditions)</h3>
+<h2
+id="4-แผนการทดสอบ-ผลการวัดเชิงปริมาณ-และการวิเคราะห์-testing--analysis">4.
+แผนการทดสอบ ผลการวัดเชิงปริมาณ และการวิเคราะห์ (Testing &amp; Analysis)</h2>
+<h3 id="41-แผนการทดสอบครอบคลุมภาวะปกติ-กรณีขอบ-และภาวะขัดข้อง-test-plan">4.1
+แผนการทดสอบครอบคลุมภาวะปกติ กรณีขอบ และภาวะขัดข้อง (Test Plan)</h3>
 <table>
 <thead>
 <tr>
-<th style="text-align: center;">ID</th>
-<th style="text-align: left;">Category</th>
-<th style="text-align: left;">Test Procedure</th>
-<th style="text-align: left;">Expected Outcome</th>
-<th style="text-align: center;">Result</th>
+<th style="text-align: center;">รหัส</th>
+<th style="text-align: left;">ประเภทการทดสอบ</th>
+<th style="text-align: left;">ขั้นตอนการทดสอบ</th>
+<th style="text-align: left;">ผลที่คาดหวัง</th>
+<th style="text-align: center;">ผลลัพธ์</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: center;"><strong>T1</strong></td>
-<td style="text-align: left;">Normal</td>
-<td style="text-align: left;">Stream live audio/IMU on
-<code>node-01</code> + live AHT21/ENS160 on Board 2; inspect embedded
-<code>:80</code> and Next.js <code>:3000</code> dashboards</td>
-<td style="text-align: left;">Live readings update every 1–5 s;
-ThingSpeak TLS &amp; Discord HTTPS succeed</td>
-<td style="text-align: center;"><strong>PASS</strong></td>
+<td style="text-align: left;">ปกติ (Normal)</td>
+<td style="text-align: left;">สตรีมเสียง/IMU บน <code>node-01</code> + อ่าน
+<code>AHT21/ENS160</code> บน Board 2 ตรวจดูหน้าเว็บ <code>:80</code>,
+<code>:3000</code> และ Cloud</td>
+<td style="text-align: left;">ค่าสดอัปเดตทุก 1–5 วิ; ThingSpeak TLS และ
+Discord HTTPS ส่งสำเร็จ</td>
+<td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>T2</strong></td>
-<td style="text-align: left;">Normal (M2/M4)</td>
-<td style="text-align: left;">Trigger <code>POST /api/flag</code>
-(<code>up</code>/<code>down</code>) and sustained alarm policy
-(<code>20/30 s</code>)</td>
-<td style="text-align: left;">SG90 rotates <code>0° ↔︎ 70°</code>,
-releases PWM after 600 ms, RGB LED + 2.4 kHz buzzer fire</td>
-<td style="text-align: center;"><strong>PASS</strong></td>
+<td style="text-align: left;">ปกติ (M2/M4)</td>
+<td style="text-align: left;">สั่งยก/ลดธงผ่าน <code>POST /api/flag</code>
+และเงื่อนไข Policy (<code>talking_alarm</code> 20/30 วิ)</td>
+<td style="text-align: left;">SG90 หมุน <code>0° ↔︎ 70°</code> ตัด PWM หลัง
+600 ms พร้อมไฟ RGB และ Buzzer 2.4 kHz</td>
+<td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>T3</strong></td>
-<td style="text-align: left;">Edge (Scalability)</td>
-<td style="text-align: left;">Run <code>scripts/run_benchmark.py</code>:
-connect <code>node-sim-01</code> &amp; <code>node-sim-02</code> at 20 Hz
-each while physical <code>node-01</code> streams live (3 concurrent
-nodes)</td>
-<td style="text-align: left;">Gateway tracks all 3 nodes independently
-with 0% loss and clean per-node stats</td>
-<td style="text-align: center;"><strong>PASS</strong></td>
+<td style="text-align: left;">กรณีขอบ (Scalability)</td>
+<td style="text-align: left;">รัน <code>scripts/run_benchmark.py</code>
+เชื่อม <code>node-sim-01</code> &amp; <code>node-sim-02</code> ที่ 20 Hz
+พร้อม <code>node-01</code> จริง (รวม 3 โหนด)</td>
+<td style="text-align: left;">Gateway แยกเก็บข้อมูลครบทั้ง 3 โหนดโดย packet
+loss = 0%</td>
+<td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>T4</strong></td>
-<td style="text-align: left;">Edge (Security/M7)</td>
-<td style="text-align: left;">Publish from unauthorized
-<code>node-sim-03</code> and inject
-<code>"raw_audio":"forbidden_pcm"</code> key</td>
-<td style="text-align: left;">Gateway rejects unknown node and rejects
-raw-audio payload without committing</td>
-<td style="text-align: center;"><strong>PASS</strong></td>
+<td style="text-align: left;">กรณีขอบ (Security/M7)</td>
+<td style="text-align: left;">ยิงแพ็กเก็ตจากโหนดที่ไม่ได้รับอนุญาต
+(<code>node-sim-03</code>) และแทรกคีย์ <code>"raw_audio"</code></td>
+<td style="text-align: left;">Gateway
+ปฏิเสธทั้งโหนดแปลกปลอมและแพ็กเก็ตเสียงดิบทันที</td>
+<td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>T5</strong></td>
-<td style="text-align: left;">Failure (E4 Dedup/OOO)</td>
-<td style="text-align: left;">Re-inject 10 duplicate
-<code>(boot_id, seq)</code> frames; send <code>seq=32</code> before
-<code>seq=31</code>; burst-replay 20 buffered frames
-(<code>replayed=true</code>)</td>
-<td style="text-align: left;">10/10 flagged <code>dup=true</code> &amp;
-dropped; <code>seq=31</code> recovered via 64-bit mask; 20/20
-committed</td>
-<td style="text-align: center;"><strong>PASS</strong></td>
+<td style="text-align: left;">ภาวะขัดข้อง (E4)</td>
+<td style="text-align: left;">ส่งแพ็กเก็ตซ้ำ 10 ชุด, ส่งข้ามลำดับ
+<code>seq=32</code> ก่อน <code>seq=31</code>, และส่ง backlog replay 20
+แพ็กเก็ต</td>
+<td style="text-align: left;">ตัดซ้ำ 10/10 (<code>dup=true</code>), กู้คืน
+<code>seq=31</code> ด้วย 64-bit mask, commit replay 20/20</td>
+<td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>T6</strong></td>
-<td style="text-align: left;">Failure (I²C Bus Fault)</td>
-<td style="text-align: left;">Faulty PCA9685 pulls
-<code>SDA (GPIO 8)</code> permanently <code>LOW</code> on boot</td>
-<td style="text-align: left;">Bus idle check detects
-<code>SDA=LOW!</code>, runs 9-clock recovery, skips scan so
-Wi-Fi/MQTT/SG90 still boot</td>
-<td style="text-align: center;"><strong>PASS</strong></td>
+<td style="text-align: left;">ภาวะขัดข้อง (I²C)</td>
+<td style="text-align: left;">จำลองโมดูลเสียดึงขา <code>SDA (GPIO 8)</code>
+ลง <code>LOW</code> ค้างตอนบูต</td>
+<td style="text-align: left;">ระบบตรวจจับ <code>SDA=LOW!</code>, รัน
+9-clock recovery และข้ามการสแกนให้ Wi-Fi/SG90 บูตต่อได้</td>
+<td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>T7</strong></td>
-<td style="text-align: left;">Failure (Hardware Mute)</td>
-<td style="text-align: left;">Press <code>KY-004</code>
-(<code>GPIO 15</code>) during live audio streaming</td>
-<td style="text-align: left;">ISR fires immediately; I²S stops, LED
-turns solid red, dashboard shows <code>muted=true</code></td>
-<td style="text-align: center;"><strong>PASS</strong></td>
+<td style="text-align: left;">ภาวะขัดข้อง (Mute)</td>
+<td style="text-align: left;">กดปุ่ม <code>KY-004</code>
+(<code>GPIO 15</code>) ระหว่างระบบสตรีมเสียงสด</td>
+<td style="text-align: left;">ISR ทำงานทันที ตัด I²S ไฟเปลี่ยนเป็นสีแดงค้าง
+แดชบอร์ดขึ้นสถานะ <code>MUTED</code></td>
+<td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
 </tbody>
 </table>
 <h3
-id="42-quantitative-performance-metrics-real-hardware-measurements">4.2
-Quantitative Performance Metrics (Real Hardware Measurements)</h3>
-<p>All metrics below were collected directly from our live Dual ESP32-S3
-deployment on <strong>6 Dec 2026</strong> via <a
+id="42-ผลการวัดประสิทธิภาพเชิงปริมาณจริงบนฮาร์ดแวร์-quantitative-metrics">4.2
+ผลการวัดประสิทธิภาพเชิงปริมาณจริงบนฮาร์ดแวร์ (Quantitative Metrics)</h3>
+<p>ข้อมูลทั้งหมดตรวจวัดจริงจากบอร์ด Dual ESP32-S3 เมื่อวันที่ <strong>6 ธันวาคม
+2569</strong> ด้วยสคริปต์ <a
 href="../scripts/run_benchmark.py"><code>scripts/run_benchmark.py</code></a>
-(full raw JSON in <a
-href="metrics/benchmark_results.json"><code>docs/metrics/benchmark_results.json</code></a>):</p>
+(ข้อมูลดิบอยู่ที่ <code>docs/metrics/benchmark_results.json</code>):</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Metric</th>
-<th style="text-align: left;">Measurement Method</th>
-<th style="text-align: center;">Trials (<span
+<th style="text-align: left;">ตัวชี้วัด (Metric)</th>
+<th style="text-align: left;">วิธีการวัดผล</th>
+<th style="text-align: center;">จำนวนครั้ง (<span
 class="math inline"><em>n</em></span>)</th>
-<th style="text-align: center;">Mean ± SD</th>
+<th style="text-align: center;">ค่าเฉลี่ย ± SD</th>
 <th style="text-align: center;">Min / p50 / p95 / Max</th>
-<th style="text-align: center;">Target</th>
+<th style="text-align: center;">เป้าหมาย</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Gateway Internal Commit-to-ACK
-Latency</strong> (<code>node-01</code> physical)</td>
-<td style="text-align: left;"><code>esp_timer_get_time()</code> delta
-from MQTT RX to PSRAM commit + ACK publish</td>
+<td style="text-align: left;"><strong>Gateway Commit-to-ACK
+Latency</strong> (<code>node-01</code> จริง)</td>
+<td style="text-align: left;">วัดด้วย <code>esp_timer_get_time()</code>
+ตั้งแต่รับ MQTT จน commit PSRAM และส่ง ACK</td>
 <td style="text-align: center;">71</td>
 <td style="text-align: center;">—</td>
 <td style="text-align: center;">p50
@@ -844,10 +874,9 @@ from MQTT RX to PSRAM commit + ACK publish</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>End-to-End Multi-Node RTT</strong>
-(<code>node-sim-01/02</code> + live <code>node-01</code>, 20 Hz
-stress)</td>
-<td style="text-align: left;">Client <code>perf_counter()</code> from
-MQTT publish to <code>status=committed</code> ACK</td>
+(3 โหนดพร้อมกัน, 20 Hz)</td>
+<td style="text-align: left;">วัดด้วย <code>perf_counter()</code> จาก
+client publish จนได้รับ <code>status=committed</code> ACK</td>
 <td style="text-align: center;">60</td>
 <td
 style="text-align: center;"><strong><code>112.69 ± 114.31 ms</code></strong></td>
@@ -857,48 +886,47 @@ style="text-align: center;"><strong><code>112.69 ± 114.31 ms</code></strong></t
 <td style="text-align: center;">&lt;500 ms p95</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Multi-Node Packet Delivery
-Rate</strong> (3 concurrent nodes)</td>
-<td style="text-align: left;">Committed ACKs / 60 stress frames across 2
-simulated + 1 physical node</td>
+<td style="text-align: left;"><strong>อัตราการส่งสำเร็จ (Packet Delivery
+Rate)</strong></td>
+<td style="text-align: left;">จำนวน ACK ที่ commit สำเร็จจาก 60 แพ็กเก็ต
+stress พร้อม <code>node-01</code> จริง</td>
 <td style="text-align: center;">60</td>
 <td style="text-align: center;"><strong>100.0% (<code>0.0%</code>
 loss)</strong></td>
-<td style="text-align: center;">60 / 60 committed in
-<code>5.644 s</code></td>
+<td style="text-align: center;">60 / 60 สำเร็จใน
+<code>5.644 วินาที</code></td>
 <td style="text-align: center;">≥99%</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>E4 Backlog Burst Replay</strong>
-(20 buffered frames)</td>
-<td style="text-align: left;">Time to drain &amp; commit 20
-<code>replayed=true</code> frames after reconnect</td>
+(20 แพ็กเก็ตค้างส่ง)</td>
+<td style="text-align: left;">เวลาในการระบายและ commit แพ็กเก็ต
+<code>replayed=true</code> หลังเชื่อมต่อใหม่</td>
 <td style="text-align: center;">20</td>
-<td style="text-align: center;"><strong>20/20 in
+<td style="text-align: center;"><strong>20/20 ใน
 <code>1,979.7 ms</code></strong></td>
 <td style="text-align: center;">p50
-<strong><code>37.99 ms</code></strong> / packet</td>
-<td style="text-align: center;">0 duplicates</td>
+<strong><code>37.99 ms</code></strong> / แพ็กเก็ต</td>
+<td style="text-align: center;">0 แพ็กเก็ตซ้ำ</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>SG90 Physical Actuator Cycle
-Time</strong> (<code>GPIO 2</code> PWM)</td>
-<td style="text-align: left;">End-to-end <code>POST /api/flag</code>
-(<code>up</code>/<code>down</code> × 4) including 600 ms safe PWM
-release + buzzer</td>
+<td style="text-align: left;"><strong>เวลาทำงานแอคชูเอเตอร์ SG90</strong>
+(<code>GPIO 2</code> PWM)</td>
+<td style="text-align: left;"><code>POST /api/flag</code>
+(<code>up</code>/<code>down</code> × 4 รอบ) รวมช่วงหน่วงตัด PWM 600 ms +
+Buzzer</td>
 <td style="text-align: center;">4</td>
 <td
 style="text-align: center;"><strong><code>958.13 ± 269.10 ms</code></strong></td>
 <td style="text-align: center;"><code>684.91</code> /
 <code>1,220.2</code> / <code>1,234.15</code> /
 <code>1,234.15 ms</code></td>
-<td style="text-align: center;">&lt;2 s</td>
+<td style="text-align: center;">&lt;2 วินาที</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Embedded HTTP
-<code>/api/dashboard</code> Latency</strong> (<code>13,017 B</code>
-JSON)</td>
-<td style="text-align: left;">Repeated HTTP GETs over iPhone Hotspot LAN
+<code>/api/dashboard</code></strong> (<code>13,017 B</code>)</td>
+<td style="text-align: left;">ทดสอบ GET ซ้ำผ่าน iPhone Hotspot LAN
 (<code>172.20.10.3:80</code>)</td>
 <td style="text-align: center;">10</td>
 <td
@@ -906,110 +934,114 @@ style="text-align: center;"><strong><code>430.43 ± 285.93 ms</code></strong></t
 <td style="text-align: center;"><code>189.91</code> /
 <strong><code>332.50</code></strong> / <code>1,217.09</code> /
 <code>1,217.09 ms</code></td>
-<td style="text-align: center;">&lt;1 s p50</td>
+<td style="text-align: center;">&lt;1 วิ p50</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>On-Device Audio AI Model
+<td style="text-align: left;"><strong>โมเดล Audio AI บน MCU
 (<code>sg-mlp24-esc50-v1</code>)</strong></td>
-<td style="text-align: left;">Held-out ESC-50 Fold 5 evaluation +
-ESP32-S3 firmware footprint</td>
+<td style="text-align: left;">ทดสอบชุดข้อมูลจริง ESC-50 Fold 5 +
+ตรวจขนาดหน่วยความจำบน ESP32-S3</td>
 <td style="text-align: center;">Fold 5</td>
 <td style="text-align: center;"><strong>71.9% Acc / 0.719
 F1</strong></td>
-<td style="text-align: center;">579 params (~2.3 KB), Gateway RAM 14.3%
-/ Flash 33.5%</td>
+<td style="text-align: center;">579 params (~2.3 KB), GW RAM 14.3% /
+Flash 33.5%</td>
 <td style="text-align: center;">≥70%</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Live Cloud &amp; Room Telemetry
-Verification</strong></td>
-<td style="text-align: left;">Direct readback from
-<code>/api/dashboard</code> on Board 2</td>
+<td style="text-align: left;"><strong>ค่าเซ็นเซอร์สดและ Cloud
+TLS</strong></td>
+<td style="text-align: left;">อ่านจริงจาก <code>/api/dashboard</code> บน
+Board 2</td>
 <td style="text-align: center;">Live</td>
 <td style="text-align: center;"><strong>AHT21:</strong>
 <code>25.75 °C, 68.6% RH</code></td>
 <td style="text-align: center;"><strong>ENS160:</strong>
 <code>517 ppm eCO₂, 81 ppb TVOC, AQI 2</code> · ThingSpeak TLS + Discord
-HTTPS verified</td>
+HTTPS ผ่าน</td>
 <td style="text-align: center;">Live TLS</td>
 </tr>
 </tbody>
 </table>
-<h3 id="43-analysis-and-comparison">4.3 Analysis and Comparison</h3>
+
+<div class="photo-grid-2">
+  <div class="photo-card">
+    <img src="assets/dash_embedded_live.jpg" style="height:155px;object-fit:cover;" alt="Embedded Dashboard"/>
+    <div class="photo-cap"><strong>Embedded Gateway Dashboard (ESP32 :80)</strong> — แสดง Data Pipeline, ค่าสดจากโหนด AI, กราฟเสียง dBFS และปุ่มยกธง SG90</div>
+  </div>
+  <div class="photo-card">
+    <img src="assets/dash_healthcheck.jpg" style="height:155px;object-fit:cover;object-position:top;" alt="Hardware Healthcheck"/>
+    <div class="photo-cap"><strong>Hardware Healthcheck</strong> — ตรวจสอบสถานะโมดูลครบทั้ง Box 1 และ Box 2 พร้อมที่อยู่ I²C/GPIO และสถานะ Cloud TLS</div>
+  </div>
+</div>
+<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 3: ภาพหน้าจอจริงของแดชบอร์ดฝังตัวบน ESP32-S3 Gateway และตารางตรวจสอบสุขภาพฮาร์ดแวร์ทั้ง 2 กล่อง</div>
+
+
+<h3 id="43-การวิเคราะห์ผลและเปรียบเทียบ">4.3 การวิเคราะห์ผลและเปรียบเทียบ</h3>
 <ol type="1">
-<li><strong>Against Project Objectives:</strong> Every core engineering
-objective was met or exceeded. Gateway-side commit-before-ACK completed
-in <strong>3.45 ms (p50)</strong>—well under our 50 ms budget—and
-sustained <strong>3 concurrent nodes</strong> (1 physical + 2 simulated
-at 20× nominal rate) with <strong>0.0% packet loss</strong> and
-<strong>8,196 KB free PSRAM/heap headroom</strong>. E4 duplicate
-injection (10/10 dropped), out-of-order recovery, backlog burst replay
-(20/20 in 1.98 s), and M7 raw-audio rejection all passed 100%.</li>
-<li><strong>Against Commercial Solutions:</strong> Unlike Withings Sleep
-(~฿5,500) or Amazon Halo Rise (~฿5,000), SleepGuardian delivers combined
-air-quality (<code>eCO₂</code>, <code>TVOC</code>, <code>Temp</code>,
-<code>RH</code>) and privacy-preserving on-MCU audio classification for
-<strong>~฿2,400</strong>, continues logging and physically raising the
-SG90 alert flag when the Internet is disconnected, and exposes open
-JSON/MQTT interfaces rather than a closed vendor cloud.</li>
-<li><strong>Observed Variance:</strong> End-to-end Wi-Fi RTT
-(<code>68.23 ms</code> p50 vs <code>268.52 ms</code> p95) and HTTP
-<code>/api/dashboard</code> latency (<code>332.5 ms</code> p50 vs
-<code>1,217 ms</code> max) exhibit occasional spikes when
-<code>uplink_task</code> performs a blocking TLS handshake to ThingSpeak
-(<code>:8883</code>) on the shared single-radio Wi-Fi interface; local
-sensing and SoftAP packet buffering absorb this completely without
-dropping data.</li>
+<li><strong>เทียบกับวัตถุประสงค์โครงการ:</strong> ระบบทำเวลา
+Commit-before-ACK ภายใน Gateway ได้เพียง <strong>3.45 ms (p50)</strong>
+ต่ำกว่าเป้าหมาย 50 ms กว่า 14 เท่า รองรับการทำงานพร้อมกัน <strong>3
+โหนด</strong> ที่ความถี่สูงกว่าปกติ 20 เท่าด้วย <strong>0.0% packet loss</strong>
+และยังมีหน่วยความจำว่างสูงถึง <strong>8,196 KB</strong> ระบบตัดซ้ำ (10/10),
+กู้คืนลำดับสลับ, ระบายคิว 20 แพ็กเก็ตใน 1.98 วินาที และปฏิเสธข้อมูลเสียงดิบทำงานสมบูรณ์
+100%</li>
+<li><strong>เทียบกับผลิตภัณฑ์ในตลาด:</strong> SleepGuardian
+รวมทั้งการวัดคุณภาพอากาศ (<code>eCO₂</code>, <code>TVOC</code>,
+<code>Temp</code>, <code>RH</code>), Audio AI
+บนไมโครคอนโทรลเลอร์ที่รักษาความเป็นส่วนตัว
+และแอคชูเอเตอร์ยกธงกายภาพที่ทำงานได้แม้เน็ตล่ม ในงบประมาณเพียง
+<strong>~฿2,400</strong> ซึ่งประหยัดกว่า Withings Sleep หรือ Amazon Halo Rise
+(~฿5,000+) กว่าเท่าตัว</li>
+<li><strong>การวิเคราะห์ความแปรปรวน (Variance):</strong> ค่า p95/Max ของ
+Wi-Fi RTT (<code>268.52 ms</code>) และ HTTP <code>/api/dashboard</code>
+(<code>1,217 ms</code>) เกิดขึ้นเป็นครั้งคราวเมื่อ <code>uplink_task</code> ทำ
+TLS handshake ขึ้น ThingSpeak (<code>:8883</code>) บนวิทยุ Wi-Fi ตัวเดียวกับ
+SoftAP แต่เนื่องจาก Board 1 มี PSRAM Ring 600 ช่อง
+จึงไม่เกิดข้อมูลสูญหายแต่อย่างใด</li>
 </ol>
 <hr />
-<h2 id="5-discussion-engineering-challenges-and-conclusion">5.
-Discussion, Engineering Challenges, and Conclusion</h2>
-<p>Building a Dual ESP32-S3 system surfaced several instructive
-low-level hardware bugs that strengthened our final design:</p>
+<h2 id="5-อภิปรายผล-ปัญหาที่พบ-และสรุป-discussion-challenges--conclusion">5.
+อภิปรายผล ปัญหาที่พบ และสรุป (Discussion, Challenges &amp; Conclusion)</h2>
+<p>ระหว่างการพัฒนาและทดสอบหน้างานจริง
+ทีมงานพบและแก้ไขปัญหาเชิงวิศวกรรมที่สำคัญหลายประการ:</p>
 <ul>
-<li><strong>ESP32-S3 Arduino <code>Wire</code> Repeated-Start
-Bug:</strong> <code>Wire.endTransmission(false)</code> triggered
-<code>i2cWriteReadNonStop Error 263</code> on Board 1's MAX30102/DS3231;
-switching to <code>endTransmission(true)</code> resolved all bus errors
-cleanly.</li>
-<li><strong>Pin &amp; Timer Conflicts:</strong>
-<code>MPU-6050 INT</code> initially collided with
-<code>INMP441 WS</code> on <code>GPIO 4</code> (resolved by moving to
-clean I²C polling while keeping <code>KY-004</code> on
-<code>GPIO 15</code> as our dedicated hardware ISR), and Board 2's SG90
-LEDC channel initially shared Timer 1 with the 5 kHz RGB LED (resolved
-by assigning SG90 to dedicated <strong>LEDC Channel 6 / Timer 3</strong>
-on <code>GPIO 2</code>).</li>
-<li><strong>Stuck-LOW I²C Bus Protection:</strong> When a faulty PCA9685
-pulled <code>SDA (GPIO 8)</code> permanently low, the boot-time I²C scan
-hung Wi-Fi startup. Adding a pre-<code>Wire.begin()</code> GPIO idle
-check + 9-clock recovery + direct <code>GPIO 2</code> PWM servo drive
-made the Gateway resilient to I²C bus faults.</li>
-<li><strong>Single-Socket HTTP Coalescing:</strong> Concurrent browser
-<code>fetch()</code> bursts previously overwhelmed the ESP32
-<code>WebServer</code>. Consolidating all dashboard state into a single
-<code>/api/dashboard</code> endpoint (~13 KB) with 1 s server-side
-coalescing in Next.js eliminated dropped updates.</li>
+<li><strong>ปัญหา ESP32-S3 <code>Wire</code> Repeated-Start Error
+263:</strong> การใช้ <code>Wire.endTransmission(false)</code> ทำให้เกิด
+Error 263 กับ MAX30102/DS3231 บน Board 1 เมื่อเปลี่ยนเป็น
+<code>endTransmission(true)</code> บัส I²C กลับมาเสถียร 0 errors</li>
+<li><strong>ปัญหาขาและ Timer ชนกัน:</strong> ขา <code>MPU-6050 INT</code>
+ชนกับ <code>INMP441 WS</code> (<code>GPIO 4</code>) จึงใช้ปุ่ม
+<code>KY-004</code> (<code>GPIO 15</code>) เป็น hardware ISR แทน และแยก
+PWM ของ SG90 ไปใช้ <strong>LEDC Channel 6 (Timer 3) บน
+<code>GPIO 2</code></strong> เพื่อไม่ให้ชนกับความถี่ 5 kHz ของไฟ RGB LED</li>
+<li><strong>การป้องกันบัส I²C ค้าง (Stuck-LOW Protection):</strong>
+เมื่อพบว่าโมดูล PCA9685 ดึง <code>SDA (GPIO 8)</code> ลงต่ำค้างจนสแกน I²C
+ค้างตอนบูต ทีมได้เพิ่มการเช็กสถานะขา <code>SDA/SCL</code> ก่อน
+<code>Wire.begin()</code> พร้อม 9-clock recovery และย้ายขับ SG90 ตรงที่
+<code>GPIO 2</code> ทำให้ Gateway บูตผ่านเสมอแม้เซ็นเซอร์ I²C มีปัญหา</li>
+<li><strong>การลดภาระ WebServer บน ESP32:</strong> เดิมหน้าเว็บยิง HTTP
+Request พร้อมกันหลายเส้นจน ESP32 ตอบไม่ทัน เมื่อยุบรวมเป็น
+<code>/api/dashboard</code> จุดเดียว (~13 KB) ร่วมกับ 1 s coalescing cache
+บน Next.js ทำให้แดชบอร์ดทั้ง 2 ระบบอัปเดตลื่นไหลไม่สะดุด</li>
 </ul>
-<p><strong>Conclusion:</strong> SleepGuardian demonstrates that a
-dual-microcontroller ESP32-S3 architecture can deliver end-to-end
-reliable IoT sensing, on-device TinyML audio classification, physical
-closed-loop actuation, CA-verified TLS cloud integration, and
-interactive 2D/3D dashboards—without requiring a Raspberry Pi, Docker,
-or raw-audio cloud uploads.</p>
+<p><strong>สรุป:</strong> SleepGuardian พิสูจน์ให้เห็นว่าสถาปัตยกรรม
+<strong>Dual ESP32-S3 แบบไร้ Docker</strong> สามารถรองรับระบบ Smart Device
+ที่ครบสมบูรณ์ ทั้งการตรวจวัดหลายเซ็นเซอร์, Edge AI บนไมโครคอนโทรลเลอร์,
+แอคชูเอเตอร์ปิดวงจรแบบ Offline, การสื่อสาร E4 ที่ไม่ทำข้อมูลหาย, การเข้ารหัส TLS
+ขึ้นคลาวด์ และแดชบอร์ด 2D/3D โดยรักษาความเป็นส่วนตัวของผู้ใช้งานได้อย่างแท้จริง</p>
 <hr />
-<h2 id="6-team-roles-git-repository-and-ai-tool-declaration">6. Team
-Roles, Git Repository, and AI Tool Declaration</h2>
-<h3 id="61-member-roles-and-contributions">6.1 Member Roles and
-Contributions</h3>
+<h2 id="6-บทบาทสมาชิก-ลิงก์-github-และการประกาศใช้เครื่องมือ-ai">6. บทบาทสมาชิก
+ลิงก์ GitHub และการประกาศใช้เครื่องมือ AI</h2>
+<h3 id="61-บทบาทและผลงานของสมาชิกแต่ละคน">6.1
+บทบาทและผลงานของสมาชิกแต่ละคน</h3>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Student ID</th>
-<th style="text-align: left;">Name</th>
-<th style="text-align: left;">Role</th>
-<th style="text-align: left;">Core Responsibilities &amp;
-Contributions</th>
+<th style="text-align: left;">รหัสนิสิต</th>
+<th style="text-align: left;">ชื่อ-นามสกุล</th>
+<th style="text-align: left;">บทบาท (Role)</th>
+<th style="text-align: left;">งานที่รับผิดชอบและผลงานหลัก</th>
 </tr>
 </thead>
 <tbody>
@@ -1020,7 +1052,7 @@ Contributions</th>
 <td style="text-align: left;">รวบรวมความต้องการของ stakeholder,
 จัดลำดับความสำคัญ (priority), บริหาร timeline
 และทรัพยากรภายใต้ข้อจำกัดให้โปรเจกต์สำเร็จครบทุกเกณฑ์ (M1–M8, E1–E8),
-วางแผนการทดสอบและเก็บผล quantitative metrics
+วางแผนทดสอบและเก็บผล quantitative metrics
 (<code>scripts/run_benchmark.py</code>) รวมถึงจัดทำรายงานสรุป</td>
 </tr>
 <tr>
@@ -1041,65 +1073,66 @@ On-Device ML</td>
 <td style="text-align: left;">รับผิดชอบการเชื่อมต่อวงจรไฟฟ้า วางแผน Blueprint
 และออกแบบสถาปัตยกรรม/แนวทางการดำเนินงานของระบบ (Node–Gateway–Cloud)
 รวมถึงพัฒนาโมเดล Machine Learning (<code>sg-mlp24-esc50-v1</code>)
-สำหรับวิเคราะห์และประมวลผลข้อมูลเสียงบน MCU
-เพื่อนำไปทดสอบและประเมินผลในสถานการณ์จริง</td>
+สำหรับวิเคราะห์และประมวลผลข้อมูลเสียงบน MCU เพื่อนำไปทดสอบในสถานการณ์จริง</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>6833249421</strong></td>
 <td style="text-align: left;"><strong>นายศรวัสย์ ศรีสาคร</strong></td>
 <td style="text-align: left;">Enclosure, Mechanical Integration &amp; 3D
-Visualization</td>
+Modeling</td>
 <td style="text-align: left;">ออกแบบกล่องและการติดตั้งอุปกรณ์ (Enclosure &amp;
-Mechanical Integration) รวมถึงสร้างโมเดล 3D ของทั้ง Sensor Node และ Gateway
+Mechanical Integration) รวมถึงสร้างโมเดล 3D ทั้ง Sensor Node และ Gateway
 (<code>3D-PRINT/</code>, <code>3d-model/sleepguardian-3d.html</code>)
-ตามข้อกำหนดบอร์ด เพื่อให้ประกอบและเปิดแก้สายง่าย เสียบพอร์ตครบ ระบายความร้อนได้ดี
-และเซ็นเซอร์อ่านค่าผ่านผนังกล่องได้ถูกต้อง พร้อมสำหรับทดสอบและ demo</td>
+ตามข้อกำหนดบอร์ด เพื่อให้ประกอบ/เปิดแก้สายง่าย เสียบพอร์ตครบ ระบายความร้อนดี
+และเซ็นเซอร์อ่านค่าผ่านผนังกล่องได้ถูกต้อง</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>Public Git Repository:</strong> <a
+<li><strong>GitHub Repository สาธารณะ:</strong> <a
 href="https://github.com/fifaak/embed_finalproj">https://github.com/fifaak/embed_finalproj</a>
-(zero credentials committed; verified via <code>.gitignore</code>
-excluding <code>secrets.h</code> and <code>.env</code>).</li>
+<em>(ตรวจสอบแล้วว่าไม่มีรหัสผ่าน Wi-Fi, API Key หรือ Token หลุดขึ้น Repository
+โดยกันไฟล์ <code>secrets.h</code> และ <code>.env</code> ไว้ใน
+<code>.gitignore</code>)</em></li>
 </ul>
 
 <div class="photo-grid">
   <div class="photo-card">
     <img src="assets/team_pm_planning.jpg" alt="Project Planning"/>
-    <div class="photo-cap"><strong>PM &amp; Milestone Tracking</strong><br/>Task prioritization &amp; test plan</div>
+    <div class="photo-cap"><strong>วางแผน &amp; บริหารโครงการ</strong><br/>จัดลำดับงานและแผนทดสอบ</div>
   </div>
   <div class="photo-card">
     <img src="assets/team_hardware_wiring.jpg" alt="Hardware Wiring"/>
-    <div class="photo-cap"><strong>Sensor Node Wiring</strong><br/>ESP32-S3 I²C/I²S breadboard build</div>
+    <div class="photo-cap"><strong>ประกอบวงจร Sensor Node</strong><br/>เชื่อมต่อ I²C/I²S และตรวจขา</div>
   </div>
   <div class="photo-card">
-    <img src="assets/team_firmware_session.jpg" alt="Firmware &amp; ML Session"/>
-    <div class="photo-cap"><strong>Firmware &amp; ML Integration</strong><br/>Code debugging &amp; SG90 bench prep</div>
+    <img src="assets/team_firmware_session.jpg" alt="Firmware &amp; ML"/>
+    <div class="photo-cap"><strong>พัฒนาเฟิร์มแวร์ &amp; โมเดล AI</strong><br/>ดีบักโค้ดและเตรียมชุด SG90</div>
   </div>
   <div class="photo-card">
-    <img src="assets/team_bench_integration.jpg" alt="Dual ESP32-S3 Bench Test"/>
-    <div class="photo-cap"><strong>Live Dual-Board Bench Test</strong><br/>3D enclosure, multimeter &amp; verify</div>
+    <img src="assets/team_bench_integration.jpg" alt="Bench Integration"/>
+    <div class="photo-cap"><strong>ทดสอบบูรณาการบอร์ดคู่</strong><br/>วัดไฟมัลติมิเตอร์และกล่อง 3D</div>
   </div>
 </div>
-<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">Figure 2: Team G31 collaborative workflow across project planning, circuit wiring, firmware/ML integration, and dual ESP32-S3 bench verification.</div>
+<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 4: บรรยากาศการทำงานร่วมกันของทีม G31 ตั้งแต่การวางแผน ต่อวงจร พัฒนาเฟิร์มแวร์/AI จนถึงทดสอบบูรณาการจริง</div>
 
-<h3 id="62-ai-tool-declaration-brief-section-46">6.2 AI Tool Declaration
-(Brief Section 4.6)</h3>
-<p>In accordance with Section 4.6 of the course brief, we declare our
-use of <strong>Google Antigravity (AI coding assistant)</strong> during
-development for: (1) accelerating firmware scaffolding and debugging
-(<code>gateway_main.cpp</code>, <code>gateway_web.h</code>,
-<code>dashboard/src/lib/data/gateway.ts</code>), (2) generating the
-pure-Python live benchmark harness
-(<code>scripts/run_benchmark.py</code>), and (3) assisting with
-documentation formatting and architecture diagrams. All hardware wiring,
-pin allocation, protocol design, live debugging, measurements, and final
-integration were executed, tested, and verified on physical ESP32-S3
-hardware by our team, and every member can explain their respective
-modules during Q&amp;A.</p>
+
+<h3
+id="62-การประกาศการใช้เครื่องมือ-ai-ai-tool-declaration--brief-section-46">6.2
+การประกาศการใช้เครื่องมือ AI (AI Tool Declaration — Brief Section 4.6)</h3>
+<p>ตามข้อกำหนดหัวข้อ 4.6 ของรายวิชา ทีมงานขอประกาศการใช้เครื่องมือ <strong>Google
+Antigravity (AI Coding Assistant)</strong> เพื่อช่วยสนับสนุนในส่วนต่อไปนี้: (1)
+ช่วยสร้างโครงสร้างและดีบักโค้ดเฟิร์มแวร์/แดชบอร์ด (<code>gateway_main.cpp</code>,
+<code>gateway_web.h</code>,
+<code>dashboard/src/lib/data/gateway.ts</code>), (2)
+ช่วยเขียนสคริปต์วัดประสิทธิภาพอัตโนมัติ (<code>scripts/run_benchmark.py</code>)
+และ (3) ช่วยจัดรูปแบบเอกสารและแผนภาพสถาปัตยกรรม ทั้งนี้การต่อวงจรฮาร์ดแวร์จริง
+การออกแบบขาและโครงสร้างกล่อง การทดสอบระบบบนบอร์ด ESP32-S3 จริง
+การแก้ปัญหาหน้างาน และการตรวจวัดข้อมูลทั้งหมดดำเนินการโดยสมาชิกในทีม
+และสมาชิกทุกคนสามารถอธิบายการทำงานในส่วนที่ตนเองรับผิดชอบได้ครบถ้วนในช่วง
+Q&amp;A</p>
 <hr />
-<h2 id="references">References</h2>
+<h2 id="เอกสารอ้างอิง-references">เอกสารอ้างอิง (References)</h2>
 <ol type="1">
 <li>Withings, <em>Sleep Analyzer Technical Specifications</em>, <a
 href="https://www.withings.com/sleep-analyzer">https://www.withings.com/sleep-analyzer</a></li>

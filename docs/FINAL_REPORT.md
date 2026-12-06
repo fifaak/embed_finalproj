@@ -1,191 +1,166 @@
-# SleepGuardian: Privacy-First Edge-AI Dormitory Sleep Environment Monitor
+# SleepGuardian: ระบบติดตามสภาพแวดล้อมการนอนในหอพักแบบเน้นความเป็นส่วนตัวด้วย Edge AI
 
-**Course:** 2110366 / CEDT Embedded Systems Final Project 2026 — Smart Devices  
-**Institution:** Department of Computer Engineering, Faculty of Engineering, Chulalongkorn University  
-**Team:** G31 (`putterlovemom2`)
-- **6833211521** — นายภัทรดนัย อัคราช (Pattaradanai Akkharat)
+**รายวิชา:** 2110366 / CEDT Embedded Systems Final Project 2026 — Smart Devices  
+**สังกัด:** ภาควิชาวิศวกรรมคอมพิวเตอร์ คณะวิศวกรรมศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย  
+**กลุ่ม:** G31 (`putterlovemom2`)
+- **6833211521** — นายภัทรดนัย อัคราช
 - **6833028021** — นายจิรณินท์ พิริยะวัฒน์
 - **6833072621** — นายณภัทร ศรวิชัย
-- **6833249421** — นายศรวัสย์ ศรีสาคร (Sorawat Srisakorn)  
-**Repository:** https://github.com/fifaak/embed_finalproj  
-**Date:** December 2026  
+- **6833249421** — นายศรวัสย์ ศรีสาคร  
+**GitHub Repository:** https://github.com/fifaak/embed_finalproj  
+**วันที่จัดทำ:** ธันวาคม 2569  
 
 ---
 
-## 1. Introduction and Problem Statement
+## 1. บทนำและปัญหาที่ต้องการแก้ไข (Introduction and Problem Statement)
 
-University students living in dormitories and rented rooms frequently experience fragmented rest caused by environmental disturbances—elevated CO₂ from poorly ventilated air-conditioned rooms, warm or humid air, ambient light, corridor talking, roommate snoring, and unattended alarms. Although individual consumer gadgets exist, environmental telemetry and acoustic disturbance logs are scattered across incompatible ecosystems, and residents typically only realize their room environment degraded after waking up fatigued.
+นิสิตที่พักอาศัยในหอพักและห้องเช่ามักประสบปัญหาการพักผ่อนไม่เต็มอิ่มจากปัจจัยแวดล้อมภายในห้อง ได้แก่ **ระดับก๊าซคาร์บอนไดออกไซด์ (eCO₂) สะสมสูง** ในห้องปรับอากาศที่ปิดทึบ อุณหภูมิและความชื้นไม่เหมาะสม แสงสว่างรบกวน รวมถึง**เสียงรบกวนยามวิกาล** เช่น เสียงกรน เสียงพูดคุยบริเวณโถงทางเดิน หรือเสียงนาฬิกาปลุกที่ดังค้างโดยไม่มีคนปิด แม้จะมีอุปกรณ์เชิงพาณิชย์จำหน่ายหลายชนิด แต่ข้อมูลสภาพอากาศและเหตุการณ์เสียงรบกวนมักกระจัดกระจายอยู่คนละแอปพลิเคชัน ทำให้ผู้อยู่อาศัยไม่ทราบสาเหตุที่รบกวนการนอนจนกระทั่งตื่นขึ้นมาพร้อมอาการอ่อนล้า
 
-**Problem Statement:** Dormitory residents lack an affordable, unified, privacy-preserving embedded monitoring system that continuously measures bedroom climate, classifies acoustic disturbances locally without ever recording or uploading speech, alerts residents immediately even during campus Wi-Fi outages, and correlates room conditions with disturbance events on a single timeline.
+**นิยามปัญหา (Problem Statement):** นิสิตหอพักยังขาดระบบติดตามสภาพแวดล้อมการนอนแบบฝังตัวที่ราคาเข้าถึงได้ สามารถตรวจวัดสภาพอากาศร่วมกับจำแนกประเภทเสียงรบกวนได้ภายในอุปกรณ์โดยไม่บันทึกหรืออัปโหลดเสียงพูดขึ้นคลาวด์ แจ้งเตือนแบบกายภาพได้ทันทีแม้เครือข่ายอินเทอร์เน็ตล่ม และเชื่อมโยงสภาพห้องกับเหตุการณ์เสียงรบกวนไว้บนไทม์ไลน์เดียว
 
-**Target Users & Scope:** Our target users are dormitory students (starting with a single consenting student room, scaling cleanly to multiple rooms/nodes). Because bedrooms are private spaces, we enforce two strict boundaries:
-1. **Non-medical scope:** SleepGuardian performs room-environment monitoring and 3-class acoustic disturbance classification (`snore`, `talking_alarm`, `ambient`); it does **not** perform clinical sleep staging or medical diagnosis.
-2. **Privacy by design:** Raw 16 kHz PCM audio never leaves the Sensor Node's SRAM—after on-MCU feature extraction and inference, the buffer is immediately zeroed (`memset`), and a physical hardware mute button (`KY-004` on `GPIO 15`) stops the I²S DMA peripheral completely.
+**กลุ่มผู้ใช้เป้าหมายและขอบเขต (Target Users & Scope):** กลุ่มเป้าหมายคือนิสิตหอพัก โดยเริ่มทดสอบในห้องพักจริง 1 ห้อง และออกแบบให้ขยายรองรับหลายโหนด/หลายห้องได้ทันที (Scalable) เพื่อเคารพความเป็นส่วนตัวในห้องนอน ระบบกำหนดขอบเขตสำคัญ 2 ข้อ ได้แก่:
+1. **ขอบเขตที่ไม่ใช่เครื่องมือแพทย์ (Non-Medical Scope):** ระบบเฝ้าระวังสภาพอากาศในห้องและจำแนกประเภทเสียงรบกวน 3 คลาส (`snore`, `talking_alarm`, `ambient`) เท่านั้น ไม่ทำการแยกช่วงการหลับ (Sleep Staging) หรือวินิจฉัยโรค
+2. **ความเป็นส่วนตัวตั้งแต่การออกแบบ (Privacy by Design):** ข้อมูลเสียงดิบความถี่ 16 kHz PCM ไม่เคยถูกบันทึกหรือส่งออกจากหน่วยความจำ SRAM ของ Sensor Node หลังการประมวลผล AI บนไมโครคอนโทรลเลอร์เสร็จสิ้น ระบบจะล้างหน่วยความจำทันทีด้วย `memset()` พร้อมติดตั้ง**ปุ่มปิดไมโครโฟนเชิงกายภาพ (`KY-004` ที่ `GPIO 15`)** เพื่อตัดการทำงานของ I²S DMA โดยตรง
 
 ---
 
-## 2. Related Work and Comparison with Similar Solutions
+## 2. งานวิจัยและผลิตภัณฑ์ที่เกี่ยวข้อง (Related Work and Comparison)
 
-To position SleepGuardian against commercial and academic alternatives, we evaluated four representative sleep and room-monitoring products:
+ทีมงานได้เปรียบเทียบ SleepGuardian กับผลิตภัณฑ์ติดตามการนอนและเครื่องวัดคุณภาพอากาศในท้องตลาด 4 รุ่น ดังตารางต่อไปนี้:
 
-| System | Sensing Modalities | On-Device Audio AI | Local Physical Actuator | Works Offline (No Internet) | Raw Audio Privacy | Approx. Cost (THB) |
+| ระบบ / ผลิตภัณฑ์ | เซ็นเซอร์ที่ติดตั้ง | Audio AI บนอุปกรณ์ | แอคชูเอเตอร์กายภาพ | ทำงานแบบ Offline ได้ | ความเป็นส่วนตัวเสียงดิบ | ราคาโดยประมาณ |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Withings Sleep Analyzer** [1] | Pneumatic mat (HR, breathing, snore) | Cloud / companion app | None | Partial (syncs via cloud) | Proprietary | ~฿5,500 |
-| **Qingping Air Monitor Lite** [2] | CO₂, PM2.5, Temp, RH | None | None (screen only) | Local display only | N/A | ~฿2,600 |
-| **Eve Room (HomeKit)** [3] | VOC, Temp, RH | None | None | Local Thread/BLE | N/A | ~฿3,800 |
-| **Amazon Halo Rise** [4] | mmWave radar, Temp, RH, Light | Cloud-dependent | Wake light | No (cloud required) | Cloud service | ~฿5,000 |
-| **SleepGuardian G31 (Ours)** | **Audio AI, IMU, PPG, RTC, mmWave, eCO₂/TVOC/AQI, Temp, RH (+Light)** | **Yes (ESP32-S3 MLP, 579 params)** | **Yes (SG90 Flag + Buzzer + RGB)** | **Full (SoftAP + PSRAM/LittleFS + LAN UI)** | **Strict (RAM wiped, hardware mute)** | **~฿2,400** |
+| **Withings Sleep Analyzer** [1] | แผ่นวัดแรงดันใต้ที่นอน (ชีพจร, หายใจ, กรน) | พึ่ง Cloud / แอป | ไม่มี | บางส่วน (ต้องซิงก์ Cloud) | ระบบปิด | ~฿5,500 |
+| **Qingping Air Monitor Lite** [2] | CO₂, PM2.5, อุณหภูมิ, ความชื้น | ไม่มี | ไม่มี (หน้าจออย่างเดียว) | แสดงผลเฉพาะหน้าจอ | ไม่เกี่ยวข้อง | ~฿2,600 |
+| **Eve Room (HomeKit)** [3] | VOC, อุณหภูมิ, ความชื้น | ไม่มี | ไม่มี | Local Thread / BLE | ไม่เกี่ยวข้อง | ~฿3,800 |
+| **Amazon Halo Rise** [4] | เรดาร์ mmWave, อุณหภูมิ, ความชื้น, แสง | พึ่ง Cloud | โคมไฟปลุก | ไม่ได้ (ต้องต่อ Cloud) | ส่งขึ้น Cloud | ~฿5,000 |
+| **SleepGuardian G31 (ของเรา)** | **ไมค์ AI, IMU, PPG, RTC, mmWave, eCO₂/TVOC/AQI, Temp, RH (+Light)** | **มี (MLP บน ESP32-S3, 579 params)** | **มี (ธง SG90 + Buzzer + RGB)** | **เต็มรูปแบบ (SoftAP + PSRAM/LittleFS + เว็บ LAN)** | **เข้มงวด (ล้าง RAM + ปุ่ม Mute กายภาพ)** | **~฿2,400** |
 
-Commercial air-quality monitors lack acoustic disturbance awareness and physical closed-loop actuation, while commercial sleep trackers omit bedroom CO₂/TVOC sensing, require cloud subscriptions, or rely on wearables that students find uncomfortable overnight. SleepGuardian bridges this gap using a **Dual ESP32-S3 Zero-Docker architecture** that eliminates the cost and setup complexity of a single-board Linux computer while retaining full local persistence, an embedded MQTT broker, an embedded web/3D dashboard, and CA-verified TLS cloud uplinks.
+จากตารางเปรียบเทียบจะเห็นว่า เครื่องวัดคุณภาพอากาศเชิงพาณิชย์ไม่สามารถรับรู้เสียงรบกวนหรือสั่งงานแอคชูเอเตอร์เชิงกายภาพได้ ส่วนอุปกรณ์ติดตามการนอนราคาแพงมักขาดการวัด eCO₂/TVOC และต้องพึ่งพาคลาวด์ตลอดเวลา SleepGuardian จึงอุดช่องว่างดังกล่าวด้วยสถาปัตยกรรม **Dual ESP32-S3 แบบไร้ Docker (Zero-Docker)** ที่ลดต้นทุนและความซับซ้อนลง แต่ยังคงความน่าเชื่อถือระดับวิศวกรรมครบทุกด้าน
 
 ---
 
-## 3. System Architecture and Engineering Design
+## 3. การออกแบบสถาปัตยกรรมและวิศวกรรมระบบ (System Architecture & Design)
 
-### 3.1 Dual ESP32-S3 Architecture and Data Flow
+### 3.1 สถาปัตยกรรม Dual ESP32-S3 และการไหลของข้อมูล
 
-```text
-┌─────────────────────────────────────────────┐       Wi-Fi SoftAP ("SleepGuardian-GW")
-│  BOARD 1: SENSOR NODE (ESP32-S3 N16R8)      │       192.168.4.1 · MQTT TCP :1883
-│  • INMP441 I2S Mic -> 3-Class MLP AI (E7)   │ ────────────────────────────────────────────┐
-│  • MPU-6050 IMU (0x69) + MAX30102 (0x57)    │   sg/v1/node/<id>/telemetry (1 Hz JSON)     │
-│  • DS3231 RTC (0x68) + AT24C32 (0x56)       │ <───────────────────────────────────────────┤
-│  • HLK-LD2410C mmWave (UART)                │   sg/v1/node/<id>/ack (Commit-before-ACK)   │
-│  • KY-004 Hardware Mute ISR (GPIO15) (E2)   │                                             ▼
-│  • KY-016 Status RGB LED (GPIO11-13)        │   ┌─────────────────────────────────────────────────┐
-│  • 5 FreeRTOS Tasks + 600-slot PSRAM Ring   │   │  BOARD 2: STANDALONE GATEWAY (ESP32-S3 N16R8)   │
-└─────────────────────────────────────────────┘   │  • WIFI_AP_STA (SoftAP + Internet Hotspot STA)  │
-                                                  │  • Embedded PicoMQTT Broker (:1883)             │
-         ┌────────────────────────────────────────┤  • Room I2C Bus (SDA=8, SCL=9):                 │
-         │  Local Real-Time Closed Loop (M2/M4)   │      ENS160 (0x53: eCO2/TVOC/AQI)               │
-         ▼                                        │      AHT21  (0x38: Temp/RH) + BH1750 (0x23 opt) │
-┌─────────────────────────┐                       │  • PSRAM Rings + LittleFS /events.json (E4)     │
-│ • SG90 Flag (GPIO2 PWM) │                       │  • Policy Engine: 20/30s alarm -> Flag + Alert  │
-│ • Buzzer (GPIO1 2.4kHz) │                       │  • Embedded Web + 3D Dashboard (HTTP :80)       │
-│ • RGB LED (GPIO4/5/6)   │                       └──────────────┬──────────────────┬───────────────┘
-└─────────────────────────┘                                      │                  │
-                                  MQTT over TLS 1.2 (:8883)      │                  │ HTTPS TLS 1.2 (:443)
-                                  DigiCert Global Root G2 (E5)   ▼                  ▼ GlobalSign Root CA (E5)
-                                                  ┌─────────────────────┐  ┌────────────────────────┐
-                                                  │ ThingSpeak Cloud    │  │ Discord Bot API (M6)   │
-                                                  │ (Raw Time Series)   │  │ Real-Time Room Alerts  │
-                                                  └─────────────────────┘  └────────────────────────┘
-```
+<!--ARCH_SVG_PLACEHOLDER-->
 
-**Proposal-to-Final Hardware Refinements (per Brief Section 4.4):**
-1. **Gateway Compute (Raspberry Pi 5 → ESP32-S3 N16R8):** Replacing the Pi 5 + Docker stack with a second ESP32-S3 running `WIFI_AP_STA`, `PicoMQTT::Server`, `LittleFS`, and `WebServer` cut BOM cost by ~฿3,000, reduced boot time to <3 s, and removed all OS/Docker failure modes while preserving every protocol and cloud feature. An optional Next.js 16 + Three.js LAN dashboard (`:3000`) consumes the Gateway's `/api/dashboard` endpoint alongside the Gateway's built-in SPA (`:80`).
-2. **Gateway Climate Sensors (BME280 + SCD41 → ENS160 + AHT21):** Replaced the costly SCD41 + BME280 pair with the compact `ENS160 + AHT21` dual-sensor module (`0x53` + `0x38`, providing Temp, RH, eCO₂, TVOC, and AQI with live temperature/humidity compensation), with optional `BH1750` (`0x23`) lux support ready in firmware.
-3. **Actuator Drive (PCA9685 → Direct LEDC PWM on GPIO 2):** During integration testing, our PCA9685 breakout module held `SDA (GPIO 8)` permanently `LOW`, blocking the shared I²C bus. We moved SG90 actuation directly to **ESP32-S3 LEDC Channel 6 (dedicated Timer 3, 50 Hz, 14-bit resolution) on `GPIO 2`**, powered from the 5 V rail of the expansion board (fed by a 9 V DC battery supply). This completely isolated servo current from USB power and restored clean I²C operation on `GPIO 8/9`.
-4. **Notification Channel (Telegram → Discord Bot API):** Migrated remote alert delivery to Discord REST API over CA-verified HTTPS (`GlobalSign Root CA`) for direct team channel visibility; ThingSpeak remains our primary cloud time-series platform over CA-verified MQTT TLS (`:8883`).
+**การปรับปรุงฮาร์ดแวร์จาก Proposal สู่ระบบจริง (ตามข้อกำหนด Brief หัวข้อ 4.4):**
+1. **หน่วยประมวลผล Gateway (Raspberry Pi 5 → ESP32-S3 N16R8):** เปลี่ยนจาก Pi 5 + Docker มาใช้ ESP32-S3 ตัวที่สองรัน `WIFI_AP_STA`, `PicoMQTT::Server` (`:1883`), `LittleFS`, และ `WebServer` (`:80`) ในตัว ช่วยลดงบประมาณ ~฿3,000 บูตระบบเสร็จภายใน <3 วินาที และตัดความเสี่ยงจากปัญหา Docker/OS พร้อมมีแดชบอร์ด Next.js 16 + Three.js (`:3000`) เป็นส่วนเสริมดึงข้อมูลจาก `/api/dashboard`
+2. **เซ็นเซอร์วัดสภาพห้องบน Gateway (BME280 + SCD41 → ENS160 + AHT21):** ใช้โมดูลรวม `ENS160 + AHT21` (`0x53` + `0x38`) ที่วัดอุณหภูมิ ความชื้น eCO₂ TVOC และ AQI ได้ครบพร้อมการชดเชยค่า Temp/RH อัตโนมัติ และรองรับ `BH1750` (`0x23`) เพิ่มเติมได้ทันที
+3. **การขับเซอร์โว SG90 (PCA9685 → Direct LEDC PWM ที่ GPIO 2):** ระหว่างทดสอบบูรณาการพบว่าโมดูล PCA9685 ดึงขา `SDA (GPIO 8)` ลง `LOW (0V)` ค้าง ทำให้สแกนบัส I²C ไม่ผ่าน ทีมจึงย้ายไปขับ SG90 โดยตรงด้วย **ESP32-S3 LEDC Channel 6 (Timer 3 แยกอิสระ, 50 Hz, 14-bit) บน `GPIO 2`** และจ่ายไฟเลี้ยง 5 V แยกจากแจ็ค DC 9 V บนบอร์ดขยาย ทำให้ทั้งบัส I²C และเซอร์โวทำงานเสถียร 100%
+4. **ช่องทางแจ้งเตือนระยะไกล (Telegram → Discord Bot API):** เปลี่ยนมาใช้ Discord REST API ผ่าน HTTPS TLS (`GlobalSign Root CA`) เพื่อให้สมาชิกตรวจสอบแจ้งเตือนสดในห้องทีมได้ทันที ขณะที่ยังคงส่งข้อมูลดิบขึ้น **ThingSpeak Cloud** ผ่าน MQTT TLS (`:8883`) ตามแผนเดิม
 
-### 3.2 Hardware BOM and Verified Pin Map
+### 3.2 รายการอุปกรณ์และตารางการเชื่อมต่อขาจริง (Hardware BOM & Pin Map)
 
-| Board | Component | Interface / Pins | Role & Rubric Item |
+| บอร์ด | อุปกรณ์ / โมดูล | อินเทอร์เฟซ / ขาที่ต่อจริง | บทบาทและเกณฑ์ที่รองรับ |
 | :--- | :--- | :--- | :--- |
-| **Board 1** (Node) | ESP32-S3 DevKitC-1 N16R8 | 16 MB Flash, 8 MB Octal PSRAM | Sensor Node MCU (E1, E2, E4, E7, E8) |
-| **Board 1** (Node) | **INMP441** Digital MEMS Mic | I²S: `SCK=GPIO6`, `WS=GPIO4`, `SD=GPIO5` | **Sensor 1:** 16 kHz audio for on-MCU AI (M1, M4, E7) |
-| **Board 1** (Node) | **MPU-6050** 6-Axis IMU | I²C `0x69` (`AD0→3.3V`), `SDA=2, SCL=1` | **Sensor 2:** Bed motion intensity & burst count (M1, E8) |
-| **Board 1** (Node) | **MAX30102** Optical PPG | I²C `0x57` (`PartID=0x15`), `SDA=2, SCL=1` | **Sensor 3:** Optical PPG bedside presence/HR (M1, E8) |
-| **Board 1** (Node) | **DS3231** RTC + AT24C32 | I²C `0x68` / `0x56`, `SDA=2, SCL=1` | Hardware timekeeping synced via Gateway ACK (E8) |
-| **Board 1** (Node) | **HLK-LD2410C** 24 GHz mmWave | UART `RX=18, TX=21`, `OUT=GPIO10` | **Sensor 4 (Optional 5V):** Non-contact bed presence |
-| **Board 1** (Node) | **KY-004** Tactile Mute + **KY-016** RGB | `GPIO15` (`FALLING` ISR) · `GPIO11/12/13` | Hardware privacy mute interrupt (E2, M7) + status LED |
-| **Board 2** (GW) | ESP32-S3 DevKitC-1 N16R8 | `WIFI_AP_STA`, LittleFS + 8 MB PSRAM | Standalone Gateway + Broker + Web/3D UI |
-| **Board 2** (GW) | **AHT21** Temp & Humidity | I²C `0x38`, `SDA=GPIO8`, `SCL=GPIO9` | **Sensor 5:** Room temperature (°C) & RH (%) (M1, E8) |
-| **Board 2** (GW) | **ENS160** Air Quality | I²C `0x53`, `SDA=GPIO8`, `SCL=GPIO9` | **Sensor 6:** eCO₂ (ppm), TVOC (ppb), AQI (M1, E8) |
-| **Board 2** (GW) | **SG90** Micro Servo + Flag | `GPIO 2` (LEDC Ch 6, Timer 3, 50 Hz) + 5 V rail | **Physical Actuator (M2):** Alert flag `0° ↔ 70°` + 600 ms safe PWM release (M7) |
-| **Board 2** (GW) | Active Buzzer + Status RGB LED | `GPIO 1` (LEDC Ch 4, 2.4 kHz) · `GPIO 4/5/6` | Local audible + visual alarm feedback |
+| **Board 1** (Node) | ESP32-S3 DevKitC-1 N16R8 | Flash 16 MB, Octal PSRAM 8 MB | ไมโครคอนโทรลเลอร์ฝั่ง Sensor Node (E1, E2, E4, E7, E8) |
+| **Board 1** (Node) | **INMP441** ไมโครโฟนดิจิทัล MEMS | I²S: `SCK=GPIO6`, `WS=GPIO4`, `SD=GPIO5` | **เซ็นเซอร์ที่ 1:** รับเสียง 16 kHz สำหรับ Audio AI บน MCU (M1, M4, E7) |
+| **Board 1** (Node) | **MPU-6050** 6-Axis IMU | I²C `0x69` (`AD0→3.3V`), `SDA=2, SCL=1` | **เซ็นเซอร์ที่ 2:** ตรวจจับแรงสั่นสะเทือนและการพลิกตัว (M1, E8) |
+| **Board 1** (Node) | **MAX30102** Optical PPG | I²C `0x57` (`PartID=0x15`), `SDA=2, SCL=1` | **เซ็นเซอร์ที่ 3:** เซ็นเซอร์แสงวัดชีพจร/การอยู่ใกล้เตียง (M1, E8) |
+| **Board 1** (Node) | **DS3231** RTC + AT24C32 | I²C `0x68` / `0x56`, `SDA=2, SCL=1` | นาฬิกาเวลาจริงซิงก์อัตโนมัติผ่าน Gateway ACK (E8) |
+| **Board 1** (Node) | **HLK-LD2410C** เรดาร์ 24 GHz | UART `RX=18, TX=21`, `OUT=GPIO10` | **เซ็นเซอร์ที่ 4 (เสริม 5V):** ตรวจจับการมีคนนอนแบบไม่สัมผัส |
+| **Board 1** (Node) | **KY-004** ปุ่ม Mute + **KY-016** RGB | `GPIO15` (`FALLING` ISR) · `GPIO11/12/13` | อินเทอร์รัปต์ปิดไมค์เพื่อความเป็นส่วนตัว (E2, M7) + ไฟสถานะ |
+| **Board 2** (GW) | ESP32-S3 DevKitC-1 N16R8 | `WIFI_AP_STA`, LittleFS + PSRAM 8 MB | Standalone Gateway + MQTT Broker + Web/3D UI |
+| **Board 2** (GW) | **AHT21** อุณหภูมิและความชื้น | I²C `0x38`, `SDA=GPIO8`, `SCL=GPIO9` | **เซ็นเซอร์ที่ 5:** วัดอุณหภูมิ (°C) และความชื้นสัมพัทธ์ (%) (M1, E8) |
+| **Board 2** (GW) | **ENS160** คุณภาพอากาศ | I²C `0x53`, `SDA=GPIO8`, `SCL=GPIO9` | **เซ็นเซอร์ที่ 6:** วัดค่า eCO₂ (ppm), TVOC (ppb), AQI (M1, E8) |
+| **Board 2** (GW) | **SG90** Micro Servo + ธงแจ้งเตือน | `GPIO 2` (LEDC Ch 6, Timer 3, 50 Hz) + ไฟ 5 V | **แอคชูเอเตอร์กายภาพ (M2):** ยกธง `0° ↔ 70°` พร้อมตัด PWM หลัง 600 ms (M7) |
+| **Board 2** (GW) | Active Buzzer + Status RGB LED | `GPIO 1` (LEDC Ch 4, 2.4 kHz) · `GPIO 4/5/6` | สัญญาณเสียงเตือนและไฟสถานะบนกล่อง Gateway |
 
-### 3.3 Embedded Engineering Depth (II′ — 10/10 Points)
+<!--HW_PHOTO_PLACEHOLDER-->
 
-- **E1 — FreeRTOS Multitasking:** Board 1 runs **5 pinned FreeRTOS tasks** synchronized via queues (`qAudio`, `qMotion`), mutexes (`mI2c`, `mRing`), and event flags: `control` (Core 0, P6 — mute ISR + LED), `audio` (Core 1, P5 — dedicated core for 16 kHz I²S DMA + AI inference so networking never causes audio drops), `motion` (Core 0, P4 — IMU/I²C), `packer` (Core 0, P3 — 1 Hz packet assembly into 600-slot PSRAM ring), and `net` (Core 0, P2 — Wi-Fi SoftAP + MQTT + ACK). Board 2 runs `gw_env` (Core 0, P3 — 5 s I²C polling & ThingSpeak enqueuing) and `gw_uplink` (Core 0, P2 — STA Wi-Fi, NTP, and CA-verified TLS outbox draining) alongside Core 1's MQTT broker & HTTP server.
-- **E2 — Interrupt-Driven I/O:** The `KY-004` mute switch on `GPIO 15` uses an `IRAM_ATTR` `FALLING`-edge hardware ISR (`muteIsr`) with 200 ms debounce that executes **zero blocking I/O**, calling only `vTaskNotifyGiveFromISR()` to wake `control_task` immediately (latency <1 ms) to stop I²S capture and switch the LED solid red.
-- **E4 — Reliable Communication & Store-and-Forward:** Every 1 Hz telemetry packet carries `(node_id, boot_id, seq)`. Board 1 buffers up to **600 packets (10 minutes)** in PSRAM and only advances its read cursor upon receiving `sg/v1/node/<id>/ack` with `status="committed"`. Board 2 enforces **commit-before-ACK** into its PSRAM/LittleFS store using a 64-bit sliding deduplication bitmap (`seen_mask`) that drops duplicates idempotently while accepting out-of-order packets. Board 2 also maintains a 48-slot cloud outbox and LittleFS `/events.json` persistence across reboots.
-- **E5 — Security:** Cloud uplinks enforce **TLS 1.2+ with pinned Root CA certificates** (`tls_roots.h`: DigiCert Global Root G2 for ThingSpeak `:8883`, GlobalSign Root CA for Discord `:443`). Board 2 validates every incoming node against a strict allowlist (`kAllowedNodes`) and rejects any payload containing `waveform`, `pcm`, or `raw_audio` keys. All credentials reside in gitignored `secrets.h` / `.env` files (`secrets.h.example` provided).
-- **E7 — On-Device AI on MCU:** Model `sg-mlp24-esc50-v1` runs directly on Board 1's ESP32-S3 Core 1. Every 1-second frame (16,000 samples @ 16 kHz) is converted into a 20-dimensional DSP feature vector (6 time/spectral descriptors + 14 log-Goertzel filterbank energies spanning 120–3600 Hz), normalized via `StandardScaler`, and classified by a 2-layer MLP (`20 → 24 ReLU → 3 Softmax`, **579 float32 parameters ≈ 2.3 KB weights**). Trained on 50% real ESC-50 (Folds 1–3) + 50% synthetic room audio, it achieves **71.9% accuracy / 0.719 macro-F1** on the held-out real ESC-50 Fold 5 benchmark, driving Board 2's closed-loop policy engine (`≥20/30 s talking_alarm` @ conf `≥0.80` raises the SG90 flag, triggers buzzer + Discord alert, with 600 s cooldown).
-- **E8 — Low-Level Register-Level I²C Drivers (Backup Depth):** Custom bare-Wire register drivers were written for `MPU-6050` (`PWR_MGMT_1/2` wake + direct 6-byte `0x3B` burst), `MAX30102` (`PartID 0xFF` verification), `DS3231` BCD time sync, `AHT21` (`0xBE` init + `0xAC` 20-bit trigger/unpack), `ENS160` (`0x10` mode + `0x13` T/RH compensation + `0x21` AQI/TVOC/eCO₂), and `BH1750` (`0x20` one-time high-res), plus a raw-GPIO I²C bus idle check and 9-clock bus recovery routine.
+### 3.3 ความลึกด้านวิศวกรรมระบบฝังตัว (Embedded Engineering Depth — 10/10 คะแนน)
 
-### 3.4 Telemetry & ACK JSON Contract
+- **E1 — FreeRTOS Multitasking:** Board 1 ทำงานด้วย **5 FreeRTOS Tasks แยก 2 Core** เชื่อมต่อผ่าน Queues (`qAudio`, `qMotion`) และ Mutexes (`mI2c`, `mRing`) ได้แก่ `control` (Core 0, P6 — รับแจ้งจาก Mute ISR และคุมไฟ RGB), `audio` (Core 1, P5 — แยก Core อิสระสำหรับ I²S DMA 16 kHz และ AI Inference ไม่ให้ Wi-Fi แทรก), `motion` (Core 0, P4 — อ่าน IMU/I²C), `packer` (Core 0, P3 — ประกอบ JSON ทุก 1 วินาทีลง PSRAM Ring 600 ช่อง) และ `net` (Core 0, P2 — ส่ง MQTT และรอ ACK) ส่วน Board 2 รัน `gw_env` (Core 0, P3) และ `gw_uplink` (Core 0, P2) ควบคู่กับ MQTT Broker และ WebServer บน Core 1
+- **E2 — Interrupt-Driven I/O:** ปุ่มปิดไมค์ `KY-004` (`GPIO 15`) ใช้ฮาร์ดแวร์อินเทอร์รัปต์ `IRAM_ATTR muteIsr` แบบ `FALLING` พร้อม debounce 200 ms โดย**ไม่มีการเรียกฟังก์ชันบล็อกหรือ I²C ใน ISR** ทำเพียงเรียก `vTaskNotifyGiveFromISR()` ปลุก `control_task` ภายใน <1 ms เพื่อหยุด I²S และเปลี่ยนไฟ LED เป็นสีแดงค้าง
+- **E4 — Reliable Communication & Store-and-Forward:** ทุกแพ็กเก็ตระบุ `(node_id, boot_id, seq)` Board 1 สำรองข้อมูลได้ **600 แพ็กเก็ต (10 นาที)** ใน PSRAM และจะขยับตัวชี้เมื่อได้รับ `sg/v1/node/<id>/ack` (`status="committed"`) เท่านั้น ฝั่ง Board 2 ใช้หลักการ **Commit-before-ACK** พร้อม `seen_mask` แบบ 64-bit sliding bitmap สำหรับตัดแพ็กเก็ตซ้ำและกู้คืนลำดับที่สลับกัน (Out-of-Order) รวมถึงเก็บประวัติเหตุการณ์ลง LittleFS `/events.json` และคิว Cloud Outbox 48 ช่อง
+- **E5 — Security:** การสื่อสารขึ้นคลาวด์เข้ารหัสด้วย **TLS 1.2+ แบบตรวจใบรับรอง Root CA (`tls_roots.h`)** ได้แก่ `DigiCert Global Root G2` สำหรับ ThingSpeak (`:8883`) และ `GlobalSign Root CA` สำหรับ Discord (`:443`) ไม่ใช้ `setInsecure()` มีรายการอนุญาตโหนด (`kAllowedNodes`) ปฏิเสธโหนดแปลกปลอมและปฏิเสธแพ็กเก็ตที่มีคีย์ `waveform`/`pcm`/`raw_audio` พร้อมกันไม่ให้รหัสผ่านหลุดขึ้น Git ผ่าน `.gitignore`
+- **E7 — On-Device AI บนไมโครคอนโทรลเลอร์:** โมเดล `sg-mlp24-esc50-v1` รันตรงบน ESP32-S3 Core 1 สกัดคุณลักษณะ 20 มิติ (6 time/spectral features + 14 log-Goertzel bands ช่วง 120–3600 Hz) จากเสียง 1 วินาที → `StandardScaler` → โครงข่ายประสาทเทียม MLP 2 ชั้น (`20 → 24 ReLU → 3 Softmax`, พารามิเตอร์เพียง **579 float32 ≈ 2.3 KB**) เทรนด้วยข้อมูลเสียงจริง ESC-50 (Folds 1–3) 50% ร่วมกับเสียงสังเคราะห์ 50% ได้ความแม่นยำ **71.9% / Macro-F1 0.719** บนชุดทดสอบ ESC-50 Fold 5 และเชื่อมเข้าสู่ Policy Engine แบบ Closed-Loop (หากพบ `talking_alarm` ≥20 ใน 30 วินาทีที่ความมั่นใจ ≥0.80 จะสั่งยกธง SG90 + Buzzer + ส่ง Discord ทันทีพร้อม cooldown 600 วินาที)
+- **E8 — Low-Level Register-Level I²C Drivers (เสริม):** เขียนไดรเวอร์ระดับรีจิสเตอร์เองสำหรับ `MPU-6050`, `MAX30102`, `DS3231`, `AHT21`, `ENS160` และ `BH1750` พร้อมระบบตรวจสอบขา `SDA/SCL` ก่อนเปิด `Wire.begin()` และส่งสัญญาณ 9-clock bus recovery เมื่อบัสค้าง
 
-- **Node → Gateway (`sg/v1/node/<id>/telemetry`, 1 Hz):**
-  `{"schema":"sg.telemetry.v1","node_id":"node-01","boot_id":"06e4f1c4","seq":1831,"ts_ms":1796559901565,"replayed":false,"muted":false,"presence":false,"label":"ambient","p_snore":0.04,"p_talking_alarm":0.02,"p_ambient":0.94,"rms_dbfs":-44.2,"motion_count":0,"motion_rms_g":0.008,"rssi":-21,"free_heap_kb":8303,"hw":{...}}`
-- **Gateway → Node (`sg/v1/node/<id>/ack`):**
-  `{"boot_id":"06e4f1c4","seq":1831,"status":"committed","dup":false,"gw_ts_ms":1796559901568}`
+### 3.4 รูปแบบข้อความสื่อสาร (JSON Contract) และความปลอดภัย (M7)
 
-### 3.5 Safety Compliance (M7)
-
-All electronics operate strictly at **3.3 V logic** and **5 V DC** for the SG90 actuator (zero mains 220 V AC wiring; no liquids; no unprotected Li-ion cells). The SG90 alert flag is software-clamped to `[0°, 70°]`, automatically de-energizes PWM after **600 ms** (`GW_SERVO_RELEASE_MS`) to eliminate stall torque/heating, and can be manually lowered at any time via the dashboard or `POST /api/flag`.
+- **Node → Gateway (`sg/v1/node/<id>/telemetry`, 1 Hz):** `{"schema":"sg.telemetry.v1","node_id":"node-01","boot_id":"06e4f1c4","seq":1831,"ts_ms":1796559901565,"replayed":false,"muted":false,"label":"ambient","p_snore":0.04,"p_talking_alarm":0.02,"p_ambient":0.94,"rms_dbfs":-44.2,"motion_count":0,"rssi":-21,"free_heap_kb":8303,"hw":{...}}`
+- **Gateway → Node (`sg/v1/node/<id>/ack`):** `{"boot_id":"06e4f1c4","seq":1831,"status":"committed","dup":false,"gw_ts_ms":1796559901568}`
+- **ความปลอดภัย (M7):** ระบบทั้งหมดใช้ไฟแรงดันต่ำ **3.3 V และ 5 V DC** (ไม่มีการต่อไฟบ้าน 220 V AC, ไม่มีของเหลว, ไม่มีแบตเตอรี่ลิเธียมเปลือย) เซอร์โว SG90 ถูกจำกัดมุมด้วยซอฟต์แวร์ไว้ที่ `[0°, 70°]` และตัดสัญญาณ PWM อัตโนมัติหลัง **600 ms** (`GW_SERVO_RELEASE_MS`) เพื่อป้องกันมอเตอร์ค้างหรือเกิดความร้อนสะสม
 
 ---
 
-## 4. Testing, Quantitative Metrics, and Analysis
+## 4. แผนการทดสอบ ผลการวัดเชิงปริมาณ และการวิเคราะห์ (Testing & Analysis)
 
-### 4.1 Test Plan and Procedures (Normal, Edge, and Failure Conditions)
+### 4.1 แผนการทดสอบครอบคลุมภาวะปกติ กรณีขอบ และภาวะขัดข้อง (Test Plan)
 
-| ID | Category | Test Procedure | Expected Outcome | Result |
+| รหัส | ประเภทการทดสอบ | ขั้นตอนการทดสอบ | ผลที่คาดหวัง | ผลลัพธ์ |
 | :---: | :--- | :--- | :--- | :---: |
-| **T1** | Normal | Stream live audio/IMU on `node-01` + live AHT21/ENS160 on Board 2; inspect embedded `:80` and Next.js `:3000` dashboards | Live readings update every 1–5 s; ThingSpeak TLS & Discord HTTPS succeed | **PASS** |
-| **T2** | Normal (M2/M4) | Trigger `POST /api/flag` (`up`/`down`) and sustained alarm policy (`20/30 s`) | SG90 rotates `0° ↔ 70°`, releases PWM after 600 ms, RGB LED + 2.4 kHz buzzer fire | **PASS** |
-| **T3** | Edge (Scalability) | Run `scripts/run_benchmark.py`: connect `node-sim-01` & `node-sim-02` at 20 Hz each while physical `node-01` streams live (3 concurrent nodes) | Gateway tracks all 3 nodes independently with 0% loss and clean per-node stats | **PASS** |
-| **T4** | Edge (Security/M7) | Publish from unauthorized `node-sim-03` and inject `"raw_audio":"forbidden_pcm"` key | Gateway rejects unknown node and rejects raw-audio payload without committing | **PASS** |
-| **T5** | Failure (E4 Dedup/OOO) | Re-inject 10 duplicate `(boot_id, seq)` frames; send `seq=32` before `seq=31`; burst-replay 20 buffered frames (`replayed=true`) | 10/10 flagged `dup=true` & dropped; `seq=31` recovered via 64-bit mask; 20/20 committed | **PASS** |
-| **T6** | Failure (I²C Bus Fault) | Faulty PCA9685 pulls `SDA (GPIO 8)` permanently `LOW` on boot | Bus idle check detects `SDA=LOW!`, runs 9-clock recovery, skips scan so Wi-Fi/MQTT/SG90 still boot | **PASS** |
-| **T7** | Failure (Hardware Mute) | Press `KY-004` (`GPIO 15`) during live audio streaming | ISR fires immediately; I²S stops, LED turns solid red, dashboard shows `muted=true` | **PASS** |
+| **T1** | ปกติ (Normal) | สตรีมเสียง/IMU บน `node-01` + อ่าน `AHT21/ENS160` บน Board 2 ตรวจดูหน้าเว็บ `:80`, `:3000` และ Cloud | ค่าสดอัปเดตทุก 1–5 วิ; ThingSpeak TLS และ Discord HTTPS ส่งสำเร็จ | **ผ่าน** |
+| **T2** | ปกติ (M2/M4) | สั่งยก/ลดธงผ่าน `POST /api/flag` และเงื่อนไข Policy (`talking_alarm` 20/30 วิ) | SG90 หมุน `0° ↔ 70°` ตัด PWM หลัง 600 ms พร้อมไฟ RGB และ Buzzer 2.4 kHz | **ผ่าน** |
+| **T3** | กรณีขอบ (Scalability) | รัน `scripts/run_benchmark.py` เชื่อม `node-sim-01` & `node-sim-02` ที่ 20 Hz พร้อม `node-01` จริง (รวม 3 โหนด) | Gateway แยกเก็บข้อมูลครบทั้ง 3 โหนดโดย packet loss = 0% | **ผ่าน** |
+| **T4** | กรณีขอบ (Security/M7) | ยิงแพ็กเก็ตจากโหนดที่ไม่ได้รับอนุญาต (`node-sim-03`) และแทรกคีย์ `"raw_audio"` | Gateway ปฏิเสธทั้งโหนดแปลกปลอมและแพ็กเก็ตเสียงดิบทันที | **ผ่าน** |
+| **T5** | ภาวะขัดข้อง (E4) | ส่งแพ็กเก็ตซ้ำ 10 ชุด, ส่งข้ามลำดับ `seq=32` ก่อน `seq=31`, และส่ง backlog replay 20 แพ็กเก็ต | ตัดซ้ำ 10/10 (`dup=true`), กู้คืน `seq=31` ด้วย 64-bit mask, commit replay 20/20 | **ผ่าน** |
+| **T6** | ภาวะขัดข้อง (I²C) | จำลองโมดูลเสียดึงขา `SDA (GPIO 8)` ลง `LOW` ค้างตอนบูต | ระบบตรวจจับ `SDA=LOW!`, รัน 9-clock recovery และข้ามการสแกนให้ Wi-Fi/SG90 บูตต่อได้ | **ผ่าน** |
+| **T7** | ภาวะขัดข้อง (Mute) | กดปุ่ม `KY-004` (`GPIO 15`) ระหว่างระบบสตรีมเสียงสด | ISR ทำงานทันที ตัด I²S ไฟเปลี่ยนเป็นสีแดงค้าง แดชบอร์ดขึ้นสถานะ `MUTED` | **ผ่าน** |
 
-### 4.2 Quantitative Performance Metrics (Real Hardware Measurements)
+### 4.2 ผลการวัดประสิทธิภาพเชิงปริมาณจริงบนฮาร์ดแวร์ (Quantitative Metrics)
 
-All metrics below were collected directly from our live Dual ESP32-S3 deployment on **6 Dec 2026** via [`scripts/run_benchmark.py`](../scripts/run_benchmark.py) (full raw JSON in [`docs/metrics/benchmark_results.json`](metrics/benchmark_results.json)):
+ข้อมูลทั้งหมดตรวจวัดจริงจากบอร์ด Dual ESP32-S3 เมื่อวันที่ **6 ธันวาคม 2569** ด้วยสคริปต์ [`scripts/run_benchmark.py`](../scripts/run_benchmark.py) (ข้อมูลดิบอยู่ที่ `docs/metrics/benchmark_results.json`):
 
-| Metric | Measurement Method | Trials ($n$) | Mean ± SD | Min / p50 / p95 / Max | Target |
+| ตัวชี้วัด (Metric) | วิธีการวัดผล | จำนวนครั้ง ($n$) | ค่าเฉลี่ย ± SD | Min / p50 / p95 / Max | เป้าหมาย |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Gateway Internal Commit-to-ACK Latency** (`node-01` physical) | `esp_timer_get_time()` delta from MQTT RX to PSRAM commit + ACK publish | 71 | — | p50 **`3.45 ms`** · p95 **`3.72 ms`** | <50 ms |
-| **End-to-End Multi-Node RTT** (`node-sim-01/02` + live `node-01`, 20 Hz stress) | Client `perf_counter()` from MQTT publish to `status=committed` ACK | 60 | **`112.69 ± 114.31 ms`** | `20.35` / **`68.23`** / `268.52` / `580.52 ms` | <500 ms p95 |
-| **Multi-Node Packet Delivery Rate** (3 concurrent nodes) | Committed ACKs / 60 stress frames across 2 simulated + 1 physical node | 60 | **100.0% (`0.0%` loss)** | 60 / 60 committed in `5.644 s` | ≥99% |
-| **E4 Backlog Burst Replay** (20 buffered frames) | Time to drain & commit 20 `replayed=true` frames after reconnect | 20 | **20/20 in `1,979.7 ms`** | p50 **`37.99 ms`** / packet | 0 duplicates |
-| **SG90 Physical Actuator Cycle Time** (`GPIO 2` PWM) | End-to-end `POST /api/flag` (`up`/`down` × 4) including 600 ms safe PWM release + buzzer | 4 | **`958.13 ± 269.10 ms`** | `684.91` / `1,220.2` / `1,234.15` / `1,234.15 ms` | <2 s |
-| **Embedded HTTP `/api/dashboard` Latency** (`13,017 B` JSON) | Repeated HTTP GETs over iPhone Hotspot LAN (`172.20.10.3:80`) | 10 | **`430.43 ± 285.93 ms`** | `189.91` / **`332.50`** / `1,217.09` / `1,217.09 ms` | <1 s p50 |
-| **On-Device Audio AI Model (`sg-mlp24-esc50-v1`)** | Held-out ESC-50 Fold 5 evaluation + ESP32-S3 firmware footprint | Fold 5 | **71.9% Acc / 0.719 F1** | 579 params (~2.3 KB), Gateway RAM 14.3% / Flash 33.5% | ≥70% |
-| **Live Cloud & Room Telemetry Verification** | Direct readback from `/api/dashboard` on Board 2 | Live | **AHT21:** `25.75 °C, 68.6% RH` | **ENS160:** `517 ppm eCO₂, 81 ppb TVOC, AQI 2` · ThingSpeak TLS + Discord HTTPS verified | Live TLS |
+| **Gateway Commit-to-ACK Latency** (`node-01` จริง) | วัดด้วย `esp_timer_get_time()` ตั้งแต่รับ MQTT จน commit PSRAM และส่ง ACK | 71 | — | p50 **`3.45 ms`** · p95 **`3.72 ms`** | <50 ms |
+| **End-to-End Multi-Node RTT** (3 โหนดพร้อมกัน, 20 Hz) | วัดด้วย `perf_counter()` จาก client publish จนได้รับ `status=committed` ACK | 60 | **`112.69 ± 114.31 ms`** | `20.35` / **`68.23`** / `268.52` / `580.52 ms` | <500 ms p95 |
+| **อัตราการส่งสำเร็จ (Packet Delivery Rate)** | จำนวน ACK ที่ commit สำเร็จจาก 60 แพ็กเก็ต stress พร้อม `node-01` จริง | 60 | **100.0% (`0.0%` loss)** | 60 / 60 สำเร็จใน `5.644 วินาที` | ≥99% |
+| **E4 Backlog Burst Replay** (20 แพ็กเก็ตค้างส่ง) | เวลาในการระบายและ commit แพ็กเก็ต `replayed=true` หลังเชื่อมต่อใหม่ | 20 | **20/20 ใน `1,979.7 ms`** | p50 **`37.99 ms`** / แพ็กเก็ต | 0 แพ็กเก็ตซ้ำ |
+| **เวลาทำงานแอคชูเอเตอร์ SG90** (`GPIO 2` PWM) | `POST /api/flag` (`up`/`down` × 4 รอบ) รวมช่วงหน่วงตัด PWM 600 ms + Buzzer | 4 | **`958.13 ± 269.10 ms`** | `684.91` / `1,220.2` / `1,234.15` / `1,234.15 ms` | <2 วินาที |
+| **Embedded HTTP `/api/dashboard`** (`13,017 B`) | ทดสอบ GET ซ้ำผ่าน iPhone Hotspot LAN (`172.20.10.3:80`) | 10 | **`430.43 ± 285.93 ms`** | `189.91` / **`332.50`** / `1,217.09` / `1,217.09 ms` | <1 วิ p50 |
+| **โมเดล Audio AI บน MCU (`sg-mlp24-esc50-v1`)** | ทดสอบชุดข้อมูลจริง ESC-50 Fold 5 + ตรวจขนาดหน่วยความจำบน ESP32-S3 | Fold 5 | **71.9% Acc / 0.719 F1** | 579 params (~2.3 KB), GW RAM 14.3% / Flash 33.5% | ≥70% |
+| **ค่าเซ็นเซอร์สดและ Cloud TLS** | อ่านจริงจาก `/api/dashboard` บน Board 2 | Live | **AHT21:** `25.75 °C, 68.6% RH` | **ENS160:** `517 ppm eCO₂, 81 ppb TVOC, AQI 2` · ThingSpeak TLS + Discord HTTPS ผ่าน | Live TLS |
 
-### 4.3 Analysis and Comparison
+<!--DASH_PHOTO_PLACEHOLDER-->
 
-1. **Against Project Objectives:** Every core engineering objective was met or exceeded. Gateway-side commit-before-ACK completed in **3.45 ms (p50)**—well under our 50 ms budget—and sustained **3 concurrent nodes** (1 physical + 2 simulated at 20× nominal rate) with **0.0% packet loss** and **8,196 KB free PSRAM/heap headroom**. E4 duplicate injection (10/10 dropped), out-of-order recovery, backlog burst replay (20/20 in 1.98 s), and M7 raw-audio rejection all passed 100%.
-2. **Against Commercial Solutions:** Unlike Withings Sleep (~฿5,500) or Amazon Halo Rise (~฿5,000), SleepGuardian delivers combined air-quality (`eCO₂`, `TVOC`, `Temp`, `RH`) and privacy-preserving on-MCU audio classification for **~฿2,400**, continues logging and physically raising the SG90 alert flag when the Internet is disconnected, and exposes open JSON/MQTT interfaces rather than a closed vendor cloud.
-3. **Observed Variance:** End-to-end Wi-Fi RTT (`68.23 ms` p50 vs `268.52 ms` p95) and HTTP `/api/dashboard` latency (`332.5 ms` p50 vs `1,217 ms` max) exhibit occasional spikes when `uplink_task` performs a blocking TLS handshake to ThingSpeak (`:8883`) on the shared single-radio Wi-Fi interface; local sensing and SoftAP packet buffering absorb this completely without dropping data.
+### 4.3 การวิเคราะห์ผลและเปรียบเทียบ
 
----
-
-## 5. Discussion, Engineering Challenges, and Conclusion
-
-Building a Dual ESP32-S3 system surfaced several instructive low-level hardware bugs that strengthened our final design:
-- **ESP32-S3 Arduino `Wire` Repeated-Start Bug:** `Wire.endTransmission(false)` triggered `i2cWriteReadNonStop Error 263` on Board 1's MAX30102/DS3231; switching to `endTransmission(true)` resolved all bus errors cleanly.
-- **Pin & Timer Conflicts:** `MPU-6050 INT` initially collided with `INMP441 WS` on `GPIO 4` (resolved by moving to clean I²C polling while keeping `KY-004` on `GPIO 15` as our dedicated hardware ISR), and Board 2's SG90 LEDC channel initially shared Timer 1 with the 5 kHz RGB LED (resolved by assigning SG90 to dedicated **LEDC Channel 6 / Timer 3** on `GPIO 2`).
-- **Stuck-LOW I²C Bus Protection:** When a faulty PCA9685 pulled `SDA (GPIO 8)` permanently low, the boot-time I²C scan hung Wi-Fi startup. Adding a pre-`Wire.begin()` GPIO idle check + 9-clock recovery + direct `GPIO 2` PWM servo drive made the Gateway resilient to I²C bus faults.
-- **Single-Socket HTTP Coalescing:** Concurrent browser `fetch()` bursts previously overwhelmed the ESP32 `WebServer`. Consolidating all dashboard state into a single `/api/dashboard` endpoint (~13 KB) with 1 s server-side coalescing in Next.js eliminated dropped updates.
-
-**Conclusion:** SleepGuardian demonstrates that a dual-microcontroller ESP32-S3 architecture can deliver end-to-end reliable IoT sensing, on-device TinyML audio classification, physical closed-loop actuation, CA-verified TLS cloud integration, and interactive 2D/3D dashboards—without requiring a Raspberry Pi, Docker, or raw-audio cloud uploads.
+1. **เทียบกับวัตถุประสงค์โครงการ:** ระบบทำเวลา Commit-before-ACK ภายใน Gateway ได้เพียง **3.45 ms (p50)** ต่ำกว่าเป้าหมาย 50 ms กว่า 14 เท่า รองรับการทำงานพร้อมกัน **3 โหนด** ที่ความถี่สูงกว่าปกติ 20 เท่าด้วย **0.0% packet loss** และยังมีหน่วยความจำว่างสูงถึง **8,196 KB** ระบบตัดซ้ำ (10/10), กู้คืนลำดับสลับ, ระบายคิว 20 แพ็กเก็ตใน 1.98 วินาที และปฏิเสธข้อมูลเสียงดิบทำงานสมบูรณ์ 100%
+2. **เทียบกับผลิตภัณฑ์ในตลาด:** SleepGuardian รวมทั้งการวัดคุณภาพอากาศ (`eCO₂`, `TVOC`, `Temp`, `RH`), Audio AI บนไมโครคอนโทรลเลอร์ที่รักษาความเป็นส่วนตัว และแอคชูเอเตอร์ยกธงกายภาพที่ทำงานได้แม้เน็ตล่ม ในงบประมาณเพียง **~฿2,400** ซึ่งประหยัดกว่า Withings Sleep หรือ Amazon Halo Rise (~฿5,000+) กว่าเท่าตัว
+3. **การวิเคราะห์ความแปรปรวน (Variance):** ค่า p95/Max ของ Wi-Fi RTT (`268.52 ms`) และ HTTP `/api/dashboard` (`1,217 ms`) เกิดขึ้นเป็นครั้งคราวเมื่อ `uplink_task` ทำ TLS handshake ขึ้น ThingSpeak (`:8883`) บนวิทยุ Wi-Fi ตัวเดียวกับ SoftAP แต่เนื่องจาก Board 1 มี PSRAM Ring 600 ช่อง จึงไม่เกิดข้อมูลสูญหายแต่อย่างใด
 
 ---
 
-## 6. Team Roles, Git Repository, and AI Tool Declaration
+## 5. อภิปรายผล ปัญหาที่พบ และสรุป (Discussion, Challenges & Conclusion)
 
-### 6.1 Member Roles and Contributions
+ระหว่างการพัฒนาและทดสอบหน้างานจริง ทีมงานพบและแก้ไขปัญหาเชิงวิศวกรรมที่สำคัญหลายประการ:
+- **ปัญหา ESP32-S3 `Wire` Repeated-Start Error 263:** การใช้ `Wire.endTransmission(false)` ทำให้เกิด Error 263 กับ MAX30102/DS3231 บน Board 1 เมื่อเปลี่ยนเป็น `endTransmission(true)` บัส I²C กลับมาเสถียร 0 errors
+- **ปัญหาขาและ Timer ชนกัน:** ขา `MPU-6050 INT` ชนกับ `INMP441 WS` (`GPIO 4`) จึงใช้ปุ่ม `KY-004` (`GPIO 15`) เป็น hardware ISR แทน และแยก PWM ของ SG90 ไปใช้ **LEDC Channel 6 (Timer 3) บน `GPIO 2`** เพื่อไม่ให้ชนกับความถี่ 5 kHz ของไฟ RGB LED
+- **การป้องกันบัส I²C ค้าง (Stuck-LOW Protection):** เมื่อพบว่าโมดูล PCA9685 ดึง `SDA (GPIO 8)` ลงต่ำค้างจนสแกน I²C ค้างตอนบูต ทีมได้เพิ่มการเช็กสถานะขา `SDA/SCL` ก่อน `Wire.begin()` พร้อม 9-clock recovery และย้ายขับ SG90 ตรงที่ `GPIO 2` ทำให้ Gateway บูตผ่านเสมอแม้เซ็นเซอร์ I²C มีปัญหา
+- **การลดภาระ WebServer บน ESP32:** เดิมหน้าเว็บยิง HTTP Request พร้อมกันหลายเส้นจน ESP32 ตอบไม่ทัน เมื่อยุบรวมเป็น `/api/dashboard` จุดเดียว (~13 KB) ร่วมกับ 1 s coalescing cache บน Next.js ทำให้แดชบอร์ดทั้ง 2 ระบบอัปเดตลื่นไหลไม่สะดุด
 
-| Student ID | Name | Role | Core Responsibilities & Contributions |
+**สรุป:** SleepGuardian พิสูจน์ให้เห็นว่าสถาปัตยกรรม **Dual ESP32-S3 แบบไร้ Docker** สามารถรองรับระบบ Smart Device ที่ครบสมบูรณ์ ทั้งการตรวจวัดหลายเซ็นเซอร์, Edge AI บนไมโครคอนโทรลเลอร์, แอคชูเอเตอร์ปิดวงจรแบบ Offline, การสื่อสาร E4 ที่ไม่ทำข้อมูลหาย, การเข้ารหัส TLS ขึ้นคลาวด์ และแดชบอร์ด 2D/3D โดยรักษาความเป็นส่วนตัวของผู้ใช้งานได้อย่างแท้จริง
+
+---
+
+## 6. บทบาทสมาชิก ลิงก์ GitHub และการประกาศใช้เครื่องมือ AI
+
+### 6.1 บทบาทและผลงานของสมาชิกแต่ละคน
+
+| รหัสนิสิต | ชื่อ-นามสกุล | บทบาท (Role) | งานที่รับผิดชอบและผลงานหลัก |
 | :--- | :--- | :--- | :--- |
-| **6833211521** | **นายภัทรดนัย อัคราช** | Project Manager & Test Lead | รวบรวมความต้องการของ stakeholder, จัดลำดับความสำคัญ (priority), บริหาร timeline และทรัพยากรภายใต้ข้อจำกัดให้โปรเจกต์สำเร็จครบทุกเกณฑ์ (M1–M8, E1–E8), วางแผนการทดสอบและเก็บผล quantitative metrics (`scripts/run_benchmark.py`) รวมถึงจัดทำรายงานสรุป |
+| **6833211521** | **นายภัทรดนัย อัคราช** | Project Manager & Test Lead | รวบรวมความต้องการของ stakeholder, จัดลำดับความสำคัญ (priority), บริหาร timeline และทรัพยากรภายใต้ข้อจำกัดให้โปรเจกต์สำเร็จครบทุกเกณฑ์ (M1–M8, E1–E8), วางแผนทดสอบและเก็บผล quantitative metrics (`scripts/run_benchmark.py`) รวมถึงจัดทำรายงานสรุป |
 | **6833028021** | **นายจิรณินท์ พิริยะวัฒน์** | Embedded Hardware Assembly & Wiring | ต่อวงจรและประกอบบอร์ดฮาร์ดแวร์จริงทั้งฝั่ง Sensor Node (ESP32-S3 #1) และ Gateway (ESP32-S3 #2), เชื่อมต่อเซ็นเซอร์ I²C/I²S/UART และแอคชูเอเตอร์ SG90/Buzzer/RGB LED รวมถึงตรวจเช็กหน้างานให้ระบบทำงานได้จริง |
-| **6833072621** | **นายณภัทร ศรวิชัย** | System Architect, Circuit Blueprint & On-Device ML | รับผิดชอบการเชื่อมต่อวงจรไฟฟ้า วางแผน Blueprint และออกแบบสถาปัตยกรรม/แนวทางการดำเนินงานของระบบ (Node–Gateway–Cloud) รวมถึงพัฒนาโมเดล Machine Learning (`sg-mlp24-esc50-v1`) สำหรับวิเคราะห์และประมวลผลข้อมูลเสียงบน MCU เพื่อนำไปทดสอบและประเมินผลในสถานการณ์จริง |
-| **6833249421** | **นายศรวัสย์ ศรีสาคร** | Enclosure, Mechanical Integration & 3D Visualization | ออกแบบกล่องและการติดตั้งอุปกรณ์ (Enclosure & Mechanical Integration) รวมถึงสร้างโมเดล 3D ของทั้ง Sensor Node และ Gateway (`3D-PRINT/`, `3d-model/sleepguardian-3d.html`) ตามข้อกำหนดบอร์ด เพื่อให้ประกอบและเปิดแก้สายง่าย เสียบพอร์ตครบ ระบายความร้อนได้ดี และเซ็นเซอร์อ่านค่าผ่านผนังกล่องได้ถูกต้อง พร้อมสำหรับทดสอบและ demo |
+| **6833072621** | **นายณภัทร ศรวิชัย** | System Architect, Circuit Blueprint & On-Device ML | รับผิดชอบการเชื่อมต่อวงจรไฟฟ้า วางแผน Blueprint และออกแบบสถาปัตยกรรม/แนวทางการดำเนินงานของระบบ (Node–Gateway–Cloud) รวมถึงพัฒนาโมเดล Machine Learning (`sg-mlp24-esc50-v1`) สำหรับวิเคราะห์และประมวลผลข้อมูลเสียงบน MCU เพื่อนำไปทดสอบในสถานการณ์จริง |
+| **6833249421** | **นายศรวัสย์ ศรีสาคร** | Enclosure, Mechanical Integration & 3D Modeling | ออกแบบกล่องและการติดตั้งอุปกรณ์ (Enclosure & Mechanical Integration) รวมถึงสร้างโมเดล 3D ทั้ง Sensor Node และ Gateway (`3D-PRINT/`, `3d-model/sleepguardian-3d.html`) ตามข้อกำหนดบอร์ด เพื่อให้ประกอบ/เปิดแก้สายง่าย เสียบพอร์ตครบ ระบายความร้อนดี และเซ็นเซอร์อ่านค่าผ่านผนังกล่องได้ถูกต้อง |
 
-- **Public Git Repository:** https://github.com/fifaak/embed_finalproj (zero credentials committed; verified via `.gitignore` excluding `secrets.h` and `.env`).
+- **GitHub Repository สาธารณะ:** https://github.com/fifaak/embed_finalproj *(ตรวจสอบแล้วว่าไม่มีรหัสผ่าน Wi-Fi, API Key หรือ Token หลุดขึ้น Repository โดยกันไฟล์ `secrets.h` และ `.env` ไว้ใน `.gitignore`)*
 
-### 6.2 AI Tool Declaration (Brief Section 4.6)
+<!--TEAM_GALLERY_PLACEHOLDER-->
 
-In accordance with Section 4.6 of the course brief, we declare our use of **Google Antigravity (AI coding assistant)** during development for: (1) accelerating firmware scaffolding and debugging (`gateway_main.cpp`, `gateway_web.h`, `dashboard/src/lib/data/gateway.ts`), (2) generating the pure-Python live benchmark harness (`scripts/run_benchmark.py`), and (3) assisting with documentation formatting and architecture diagrams. All hardware wiring, pin allocation, protocol design, live debugging, measurements, and final integration were executed, tested, and verified on physical ESP32-S3 hardware by our team, and every member can explain their respective modules during Q&A.
+### 6.2 การประกาศการใช้เครื่องมือ AI (AI Tool Declaration — Brief Section 4.6)
+
+ตามข้อกำหนดหัวข้อ 4.6 ของรายวิชา ทีมงานขอประกาศการใช้เครื่องมือ **Google Antigravity (AI Coding Assistant)** เพื่อช่วยสนับสนุนในส่วนต่อไปนี้: (1) ช่วยสร้างโครงสร้างและดีบักโค้ดเฟิร์มแวร์/แดชบอร์ด (`gateway_main.cpp`, `gateway_web.h`, `dashboard/src/lib/data/gateway.ts`), (2) ช่วยเขียนสคริปต์วัดประสิทธิภาพอัตโนมัติ (`scripts/run_benchmark.py`) และ (3) ช่วยจัดรูปแบบเอกสารและแผนภาพสถาปัตยกรรม ทั้งนี้การต่อวงจรฮาร์ดแวร์จริง การออกแบบขาและโครงสร้างกล่อง การทดสอบระบบบนบอร์ด ESP32-S3 จริง การแก้ปัญหาหน้างาน และการตรวจวัดข้อมูลทั้งหมดดำเนินการโดยสมาชิกในทีม และสมาชิกทุกคนสามารถอธิบายการทำงานในส่วนที่ตนเองรับผิดชอบได้ครบถ้วนในช่วง Q&A
 
 ---
 
-## References
+## เอกสารอ้างอิง (References)
 
 1. Withings, *Sleep Analyzer Technical Specifications*, https://www.withings.com/sleep-analyzer
 2. Qingping Technology, *Qingping Air Monitor Lite Product Specifications*, https://www.qingping.co
