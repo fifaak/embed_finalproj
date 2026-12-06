@@ -213,7 +213,7 @@ SLIDES_HTML = f"""<!doctype html>
   </div>
   <div class="footer">
     <span>GitHub: https://github.com/fifaak/embed_finalproj</span>
-    <span>สไลด์ 1 / 13 · 0:00</span>
+    <span>สไลด์ 1 / 14 · 0:00</span>
   </div>
 </section>
 
@@ -244,7 +244,37 @@ SLIDES_HTML = f"""<!doctype html>
       </div>
     </div>
   </div>
-  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 2 / 13</span></div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 2 / 14</span></div>
+</section>
+
+<!-- SLIDE 3: 3D BEDROOM USE-CASE PLACEMENT -->
+<section class="slide">
+  <div class="top-bar">
+    <div class="brand-left">{LOGO_SM}<span class="pill green">I.2 แบบจำลอง 3 มิติ · ตำแหน่งติดตั้งจริงในห้องนอน (3D Digital Twin)</span></div>
+    <span class="speaker">ผู้บรรยาย: นายศรวัสย์ ศรีสาคร · Enclosure &amp; 3D Model (0:50–1:25)</span>
+  </div>
+  <h2>ภาพจำลอง 3 มิติการใช้งานจริงในห้องนอนหอพัก (แบบเดียวกับบน Dashboard <code>/3d</code>)</h2>
+  <div class="content">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.16in;">
+      <div class="photo-tile">
+        <img src="assets/3d_dorm_overview.jpg" style="height:2.18in;object-fit:cover;"/>
+        <div class="cap"><strong>1. ภาพรวมตำแหน่งในห้องนอน:</strong> <strong>Box 1 (Sensor Node)</strong> วางที่โต๊ะหัวเตียงข้างหมอน · <strong>Box 2 (Gateway)</strong> วางที่โต๊ะทำงานข้างโน้ตบุ๊กแดชบอร์ด</div>
+      </div>
+      <div class="photo-tile">
+        <img src="assets/3d_dorm_dataflow.jpg" style="height:2.18in;object-fit:cover;"/>
+        <div class="cap"><strong>2. เส้นทางข้อมูล End-to-End ในห้องนอน:</strong> Wi-Fi SoftAP <code>Node → Gateway MQTT + ACK</code> · แดชบอร์ด <code>:80/:3000</code> · <code>ThingSpeak TLS</code> &amp; <code>Discord HTTPS</code></div>
+      </div>
+      <div class="photo-tile">
+        <img src="assets/3d_node_xray.jpg" style="height:2.05in;object-fit:cover;"/>
+        <div class="cap"><strong>3. ภายในกล่อง Box 1 (หัวเตียง — X-ray):</strong> ไมค์ <code>INMP441</code> หันหาเตียง · ปุ่ม Mute <code>KY-004</code> เอื้อมกดได้ทันทีจากเตียง · <code>MPU-6050</code> + <code>DS3231</code> + <code>RGB LED</code></div>
+      </div>
+      <div class="photo-tile">
+        <img src="assets/3d_gateway_xray.jpg" style="height:2.05in;object-fit:cover;"/>
+        <div class="cap"><strong>4. ภายในกล่อง Box 2 (โต๊ะทำงาน — X-ray):</strong> <code>ENS160+AHT21</code> ชิดช่องลมวัด eCO₂ จริง · ธง <strong>SG90 ยก 70° (GPIO 2)</strong> มองเห็นชัดจากเตียง · รางไฟ 5 V แยก</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>แบบจำลอง 3 มิติโต้ตอบได้จริง (Three.js) บน ESP32 Gateway (/3d) และ Next.js Dashboard (:3000)</span><span>สไลด์ 3 / 14</span></div>
 </section>
 
 <!-- SLIDE 3: ARCHITECTURE -->
@@ -319,7 +349,7 @@ SLIDES_HTML = f"""<!doctype html>
       <text x="749" y="301" text-anchor="middle" font-size="10.4" fill="#334155">ESP32 SPA (:80 &amp; /3d) + Next.js 16 3D (:3000)</text>
     </svg>
   </div>
-  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 3 / 13</span></div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 4 / 14</span></div>
 </section>
 
 <!-- SLIDE 4: PROPOSAL EVOLUTION -->
@@ -342,7 +372,7 @@ SLIDES_HTML = f"""<!doctype html>
       </tbody>
     </table>
   </div>
-  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 4 / 13</span></div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 5 / 14</span></div>
 </section>
 
 <!-- SLIDE 5: HARDWARE & MODULES WITH REAL PHOTOS -->
@@ -378,7 +408,7 @@ SLIDES_HTML = f"""<!doctype html>
       <div class="photo-tile"><img src="assets/hw_gateway_board.jpg" style="height:1.52in;"/><div class="cap"><strong>บอร์ดจริง: Board 2 GW</strong><br/>Expansion + SG90 + ถ่าน 9V</div></div>
     </div>
   </div>
-  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 5 / 13</span></div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 6 / 14</span></div>
 </section>
 
 <!-- SLIDE 6: ENCLOSURE & 3D MODEL -->
@@ -412,7 +442,7 @@ SLIDES_HTML = f"""<!doctype html>
       </div>
     </div>
   </div>
-  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 6 / 13</span></div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 7 / 14</span></div>
 </section>
 
 <!-- SLIDE 7: EMBEDDED DEPTH -->
@@ -432,7 +462,7 @@ SLIDES_HTML = f"""<!doctype html>
       <div class="card green"><h3 style="color:#047857;">{ICO_WRENCH}E8 · Custom I²C Drivers</h3><p style="font-size:11.3pt;margin:0;">เขียน register-level driver เองสำหรับ MPU-6050, MAX30102, DS3231, AHT21, ENS160 พร้อม pre-boot bus check + 9-clock recovery</p></div>
     </div>
   </div>
-  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 7 / 13</span></div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 8 / 14</span></div>
 </section>
 
 <!-- SLIDE 8: ON-DEVICE AI -->
@@ -468,7 +498,7 @@ SLIDES_HTML = f"""<!doctype html>
       </div>
     </div>
   </div>
-  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 8 / 13</span></div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 9 / 14</span></div>
 </section>
 
 <!-- SLIDE 9: LIVE DEMO -->
@@ -500,7 +530,7 @@ SLIDES_HTML = f"""<!doctype html>
       </div>
     </div>
   </div>
-  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 9 / 13</span></div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 10 / 14</span></div>
 </section>
 
 <!-- SLIDE 10: REAL DASHBOARD SCREENSHOTS -->
@@ -522,7 +552,7 @@ SLIDES_HTML = f"""<!doctype html>
       </div>
     </div>
   </div>
-  <div class="footer"><span>SleepGuardian G31 · รองรับทั้ง ESP32 SPA (:80, /3d) และ Next.js 16 3D (:3000)</span><span>สไลด์ 10 / 13</span></div>
+  <div class="footer"><span>SleepGuardian G31 · รองรับทั้ง ESP32 SPA (:80, /3d) และ Next.js 16 3D (:3000)</span><span>สไลด์ 11 / 14</span></div>
 </section>
 
 <!-- SLIDE 11: QUANTITATIVE METRICS + VISUAL CHARTS -->
@@ -636,7 +666,7 @@ SLIDES_HTML = f"""<!doctype html>
       </svg>
     </div>
   </div>
-  <div class="footer"><span>SleepGuardian G31 · ข้อมูลดิบจาก docs/metrics/benchmark_results.json</span><span>สไลด์ 11 / 13</span></div>
+  <div class="footer"><span>SleepGuardian G31 · ข้อมูลดิบจาก docs/metrics/benchmark_results.json</span><span>สไลด์ 12 / 14</span></div>
 </section>
 
 <!-- SLIDE 12: TEAMWORK GALLERY -->
@@ -654,7 +684,7 @@ SLIDES_HTML = f"""<!doctype html>
       <div class="photo-tile"><img src="assets/team_bench_integration.jpg" style="height:3.45in;"/><div class="cap"><strong>ทดสอบบูรณาการบอร์ดคู่</strong><br/>วัดไฟมัลติมิเตอร์และกล่อง 3D</div></div>
     </div>
   </div>
-  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 12 / 13</span></div>
+  <div class="footer"><span>SleepGuardian G31 · CEDT Embedded Systems 2026</span><span>สไลด์ 13 / 14</span></div>
 </section>
 
 <!-- SLIDE 13: CONCLUSION -->
@@ -688,7 +718,7 @@ SLIDES_HTML = f"""<!doctype html>
       </div>
     </div>
   </div>
-  <div class="footer"><span>กลุ่ม G31 (putterlovemom2) · ภาควิชาวิศวกรรมคอมพิวเตอร์ จุฬาลงกรณ์มหาวิทยาลัย</span><span>สไลด์ 13 / 13</span></div>
+  <div class="footer"><span>กลุ่ม G31 (putterlovemom2) · ภาควิชาวิศวกรรมคอมพิวเตอร์ จุฬาลงกรณ์มหาวิทยาลัย</span><span>สไลด์ 14 / 14</span></div>
 </section>
 
 </body>

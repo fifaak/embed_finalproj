@@ -28,6 +28,24 @@ LOGO_SVG = """
 </svg>
 """
 
+ROOM_3D_BLOCK = """
+<div class="photo-grid" style="grid-template-columns:1.28fr 1fr 1fr;gap:7px;">
+  <div class="photo-card">
+    <img src="assets/3d_dorm_dataflow.jpg" style="height:132px;object-fit:cover;" alt="3D Dorm Bedroom Use-Case Placement"/>
+    <div class="photo-cap"><strong>ห้องนอนหอพักจำลอง (3D Use-Case &amp; Dataflow)</strong><br/>Box 1 หัวเตียง · Box 2 โต๊ะทำงาน · Dashboard &amp; Cloud</div>
+  </div>
+  <div class="photo-card">
+    <img src="assets/3d_node_xray.jpg" style="height:132px;object-fit:cover;" alt="Sensor Node X-ray"/>
+    <div class="photo-cap"><strong>ภายใน Box 1 (หัวเตียง — X-ray)</strong><br/>ESP32-S3 #1 · ไมค์ INMP441 · ปุ่ม Mute KY-004 · IMU/RTC</div>
+  </div>
+  <div class="photo-card">
+    <img src="assets/3d_gateway_xray.jpg" style="height:132px;object-fit:cover;" alt="Gateway X-ray"/>
+    <div class="photo-cap"><strong>ภายใน Box 2 (โต๊ะทำงาน — X-ray)</strong><br/>ESP32-S3 #2 · ENS160+AHT21 · ธง SG90 ยก 70° (GPIO 2)</div>
+  </div>
+</div>
+<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 2: แบบจำลอง 3 มิติแสดงตำแหน่งติดตั้งอุปกรณ์จริงในห้องนอนหอพัก (Use-Case Placement) และการจัดวางชิ้นส่วนภายในกล่อง Box 1 และ Box 2</div>
+"""
+
 ARCH_SVG = """
 <div class="diagram-box">
 <svg viewBox="0 0 880 355" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
@@ -105,7 +123,7 @@ ARCH_SVG = """
   <text x="728" y="311" text-anchor="middle" fill="#334155" font-size="9.5">ESP32 Embedded SPA &amp; 3D (:80, / และ /3d)</text>
   <text x="728" y="328" text-anchor="middle" fill="#475569" font-size="9.2">Next.js 16 + Three.js ห้อง 3 มิติ (:3000)</text>
 </svg>
-<div class="diagram-caption">รูปที่ 2: สถาปัตยกรรม Dual ESP32-S3 แบบไร้ Docker การทำงานปิดวงจรแบบออฟไลน์ และการส่งข้อมูล TLS ขึ้นคลาวด์ของ SleepGuardian G31</div>
+<div class="diagram-caption">รูปที่ 3: สถาปัตยกรรม Dual ESP32-S3 แบบไร้ Docker การทำงานปิดวงจรแบบออฟไลน์ และการส่งข้อมูล TLS ขึ้นคลาวด์ของ SleepGuardian G31</div>
 </div>
 """
 
@@ -128,7 +146,7 @@ HW_PHOTO_BLOCK = """
     <div class="photo-cap"><strong>Board 2: Gateway จริง</strong><br/>ENS160/AHT21 + SG90 + ถ่าน 9V</div>
   </div>
 </div>
-<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 3: โมดูลฮาร์ดแวร์หลัก (ESP32-S3, SG90) และชุดวงจรจริงของ Board 1 (Sensor Node) และ Board 2 (Standalone Gateway)</div>
+<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 4: โมดูลฮาร์ดแวร์หลัก (ESP32-S3, SG90) และชุดวงจรจริงของ Board 1 (Sensor Node) และ Board 2 (Standalone Gateway)</div>
 """
 
 COST_CHART_SVG = """
@@ -281,7 +299,7 @@ METRICS_CHARTS_SVG = """
   <text x="805" y="190" text-anchor="middle" font-size="9.5" font-weight="800" fill="#065f46">8.2 MB</text>
   <text x="805" y="226" text-anchor="middle" font-size="8.2" fill="#475569">PSRAM Heap ว่าง</text>
 </svg>
-<div class="diagram-caption">รูปที่ 4: กราฟวิเคราะห์ผลทดสอบจริง — (ก) การกระจายตัวของความหน่วง (Min/p50/p95/Max) และ (ข) อัตราความสำเร็จ E4/AI พร้อมสัดส่วนการใช้หน่วยความจำ ESP32-S3</div>
+<div class="diagram-caption">รูปที่ 5: กราฟวิเคราะห์ผลทดสอบจริง — (ก) การกระจายตัวของความหน่วง (Min/p50/p95/Max) และ (ข) อัตราความสำเร็จ E4/AI พร้อมสัดส่วนการใช้หน่วยความจำ ESP32-S3</div>
 </div>
 """
 
@@ -296,7 +314,7 @@ DASH_PHOTO_BLOCK = """
     <div class="photo-cap"><strong>Hardware Healthcheck</strong> — ตรวจสอบสถานะโมดูลครบทั้ง Box 1 และ Box 2 พร้อมที่อยู่ I²C/GPIO และสถานะ Cloud TLS</div>
   </div>
 </div>
-<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 5: ภาพหน้าจอจริงของแดชบอร์ดฝังตัวบน ESP32-S3 Gateway และตารางตรวจสอบสุขภาพฮาร์ดแวร์ทั้ง 2 กล่อง</div>
+<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 6: ภาพหน้าจอจริงของแดชบอร์ดฝังตัวบน ESP32-S3 Gateway และตารางตรวจสอบสุขภาพฮาร์ดแวร์ทั้ง 2 กล่อง</div>
 """
 
 TEAM_GALLERY = """
@@ -318,7 +336,7 @@ TEAM_GALLERY = """
     <div class="photo-cap"><strong>ทดสอบบูรณาการบอร์ดคู่</strong><br/>วัดไฟมัลติมิเตอร์และกล่อง 3D</div>
   </div>
 </div>
-<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 6: บรรยากาศการทำงานร่วมกันของทีม G31 ตั้งแต่การวางแผน ต่อวงจร พัฒนาเฟิร์มแวร์/AI จนถึงทดสอบบูรณาการจริง</div>
+<div class="diagram-caption" style="margin-top:-4px;margin-bottom:8px;">รูปที่ 7: บรรยากาศการทำงานร่วมกันของทีม G31 ตั้งแต่การวางแผน ต่อวงจร พัฒนาเฟิร์มแวร์/AI จนถึงทดสอบบูรณาการจริง</div>
 """
 
 
@@ -335,6 +353,7 @@ def main():
     )
     body_html = proc.stdout.decode("utf-8")
     body_html = body_html.replace("<!--COST_CHART_PLACEHOLDER-->", COST_CHART_SVG)
+    body_html = body_html.replace("<!--ROOM_3D_PLACEHOLDER-->", ROOM_3D_BLOCK)
     body_html = body_html.replace("<!--ARCH_SVG_PLACEHOLDER-->", ARCH_SVG)
     body_html = body_html.replace("<!--HW_PHOTO_PLACEHOLDER-->", HW_PHOTO_BLOCK)
     body_html = body_html.replace("<!--DASH_PHOTO_PLACEHOLDER-->", METRICS_CHARTS_SVG + "\n" + DASH_PHOTO_BLOCK)
