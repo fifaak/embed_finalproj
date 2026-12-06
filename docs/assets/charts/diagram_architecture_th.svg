@@ -1,0 +1,75 @@
+<svg style="font-family:'Sukhumvit Set','Thonburi',-apple-system,sans-serif;background:#ffffff;" viewBox="0 0 880 355" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#334155"/></marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#1d4ed8"/></marker>
+    <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#c2410c"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#047857"/></marker>
+  </defs>
+  <rect x="12" y="14" width="252" height="220" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+  <rect x="12" y="14" width="252" height="32" rx="10" fill="#1d4ed8"/><rect x="12" y="32" width="252" height="14" fill="#1d4ed8"/>
+  <text x="138" y="35" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">BOARD 1: SENSOR NODE (ESP32-S3)</text>
+  <text x="24" y="64" fill="#0f172a" font-size="10.2" font-weight="700">• INMP441 I²S → โมเดลเสียง AI (E7)</text>
+  <text x="34" y="78" fill="#475569" font-size="9.2">ล้างเสียงดิบ 16 kHz ใน RAM ทันที (M7)</text>
+  <text x="24" y="96" fill="#0f172a" font-size="10.2">• MPU-6050 (0x69) + MAX30102 (0x57)</text>
+  <text x="24" y="114" fill="#0f172a" font-size="10.2">• DS3231 RTC (0x68) + AT24C32 (0x56)</text>
+  <text x="24" y="132" fill="#0f172a" font-size="10.2">• HLK-LD2410C mmWave (UART เสริม)</text>
+  <text x="24" y="150" fill="#0f172a" font-size="10.2">• ปุ่ม Mute KY-004 (GPIO15 ISR) [E2]</text>
+  <text x="24" y="168" fill="#0f172a" font-size="10.2">• ไฟสถานะ RGB LED (GPIO11–13)</text>
+  <rect x="24" y="180" width="228" height="42" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="138" y="197" text-anchor="middle" fill="#1e3a8a" font-size="9.8" font-weight="700">5 FreeRTOS Tasks แยก Core 0/1 (E1)</text>
+  <text x="138" y="212" text-anchor="middle" fill="#1e40af" font-size="9.2">PSRAM Ring 600 ช่อง (สำรองออฟไลน์ 10 นาที)</text>
+
+  <line x1="266" y1="84" x2="352" y2="84" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <text x="309" y="68" text-anchor="middle" fill="#1e40af" font-size="9.5" font-weight="700">Wi-Fi SoftAP</text>
+  <text x="309" y="79" text-anchor="middle" fill="#334155" font-size="8.8">MQTT :1883 (1 Hz)</text>
+  <line x1="354" y1="120" x2="268" y2="120" stroke="#047857" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arrGreen)"/>
+  <text x="311" y="135" text-anchor="middle" fill="#047857" font-size="9" font-weight="700">Commit-before-ACK</text>
+  <text x="311" y="147" text-anchor="middle" fill="#475569" font-size="8.6">p50 = 3.45 ms (E4)</text>
+
+  <rect x="356" y="14" width="270" height="220" rx="10" fill="#f0fdf4" stroke="#047857" stroke-width="1.8"/>
+  <rect x="356" y="14" width="270" height="32" rx="10" fill="#047857"/><rect x="356" y="32" width="270" height="14" fill="#047857"/>
+  <text x="491" y="35" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">BOARD 2: GATEWAY (ESP32-S3)</text>
+  <text x="368" y="64" fill="#0f172a" font-size="10.2" font-weight="700">• WIFI_AP_STA + PicoMQTT Broker (:1883)</text>
+  <text x="368" y="82" fill="#0f172a" font-size="10.2">• เซ็นเซอร์ห้อง I²C (SDA=8, SCL=9) [M1]:</text>
+  <text x="378" y="97" fill="#065f46" font-size="9.6" font-weight="700">AHT21 (0x38: °C/%RH) + ENS160 (0x53: eCO₂)</text>
+  <text x="368" y="115" fill="#0f172a" font-size="10.2">• 64-bit ตัดแพ็กเก็ตซ้ำ + Allowlist (E4/E5)</text>
+  <text x="368" y="133" fill="#0f172a" font-size="10.2">• Policy Engine: เตือน 20/30 วิ → ยกธง (M4)</text>
+  <text x="368" y="151" fill="#0f172a" font-size="10.2">• PSRAM Rings + LittleFS /events.json</text>
+  <text x="368" y="169" fill="#0f172a" font-size="10.2">• เว็บ Dashboard &amp; 3D ในตัว (HTTP :80)</text>
+  <rect x="368" y="180" width="246" height="42" rx="6" fill="#dcfce7" stroke="#86efac"/>
+  <text x="491" y="197" text-anchor="middle" fill="#065f46" font-size="9.8" font-weight="700">สถาปัตยกรรมไร้ Docker (Zero-Docker)</text>
+  <text x="491" y="212" text-anchor="middle" fill="#047857" font-size="9.2">Cloud Outbox 48 ช่อง · Free Heap 8,196 KB</text>
+
+  <line x1="628" y1="72" x2="686" y2="72" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="657" y="59" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="700">TLS :8883</text>
+  <text x="657" y="68" text-anchor="middle" fill="#64748b" font-size="7.8">DigiCert G2</text>
+
+  <line x1="628" y1="158" x2="686" y2="158" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="657" y="145" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="700">HTTPS :443</text>
+  <text x="657" y="154" text-anchor="middle" fill="#64748b" font-size="7.8">GlobalSign</text>
+
+  <rect x="690" y="24" width="178" height="84" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="779" y="46" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">ThingSpeak Cloud (M5)</text>
+  <text x="779" y="64" text-anchor="middle" fill="#475569" font-size="9.2">MQTT TLS ตรวจใบรับรอง CA (E5)</text>
+  <text x="779" y="79" text-anchor="middle" fill="#475569" font-size="9.2">เก็บข้อมูลดิบสภาพห้อง + โหนด</text>
+  <text x="779" y="94" text-anchor="middle" fill="#047857" font-size="8.8" font-weight="700">ส่งทุก 20 วิ · ไม่มีเสียงดิบ</text>
+
+  <rect x="690" y="120" width="178" height="82" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+  <text x="779" y="142" text-anchor="middle" fill="#312e81" font-size="11.2" font-weight="700">Discord Bot Alert (M6)</text>
+  <text x="779" y="160" text-anchor="middle" fill="#4338ca" font-size="9.2">HTTPS POST ตรวจ CA (E5)</text>
+  <text x="779" y="175" text-anchor="middle" fill="#475569" font-size="9.2">แจ้งเตือนเหตุรบกวน + Event ID</text>
+  <text x="779" y="190" text-anchor="middle" fill="#4338ca" font-size="8.8" font-weight="700">Cooldown 600 วินาที</text>
+
+  <line x1="435" y1="236" x2="435" y2="270" stroke="#c2410c" stroke-width="2" marker-end="url(#arrOrange)"/>
+  <text x="348" y="257" text-anchor="middle" fill="#c2410c" font-size="9" font-weight="700">Closed-Loop ทำงานแม้ออฟไลน์</text>
+  <rect x="215" y="274" width="350" height="68" rx="9" fill="#fff7ed" stroke="#c2410c" stroke-width="1.6"/>
+  <text x="390" y="294" text-anchor="middle" fill="#9a3412" font-size="10.8" font-weight="700">แอคชูเอเตอร์กายภาพและสัญญาณเตือนหน้าเครื่อง (M2)</text>
+  <text x="390" y="311" text-anchor="middle" fill="#0f172a" font-size="9.6">ธงเซอร์โว SG90: GPIO 2 (LEDC Ch 6, 50 Hz, 0°↔70°, ตัด PWM 600 ms)</text>
+  <text x="390" y="328" text-anchor="middle" fill="#475569" font-size="9.2">Active Buzzer (GPIO 1, 2.4 kHz) + ไฟสถานะ RGB LED (GPIO 4/5/6)</text>
+
+  <line x1="560" y1="236" x2="660" y2="272" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="588" y="274" width="280" height="68" rx="9" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="728" y="294" text-anchor="middle" fill="#0f172a" font-size="10.8" font-weight="700">แดชบอร์ดแสดงผลเรียลไทม์ (M5)</text>
+  <text x="728" y="311" text-anchor="middle" fill="#334155" font-size="9.5">ESP32 Embedded SPA &amp; 3D (:80, / และ /3d)</text>
+  <text x="728" y="328" text-anchor="middle" fill="#475569" font-size="9.2">Next.js 16 + Three.js ห้อง 3 มิติ (:3000)</text>
+</svg>

@@ -1,0 +1,104 @@
+<svg style="font-family:'Sukhumvit Set','Thonburi',-apple-system,sans-serif;background:#ffffff;" viewBox="0 0 880 245" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+  <!-- LEFT PANEL: Latency Distribution (Min - p50 - Mean - p95/Max) -->
+  <rect x="4" y="4" width="470" height="236" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="16" y="24" font-size="10.8" font-weight="700" fill="#0f172a">ก) การกระจายตัวของค่าความหน่วงจริง (ms) — Min / p50 / p95 / Max</text>
+
+  <!-- X-axis grid: 0 to 1400 ms mapped to x=165..455 (290px -> 0.207 px/ms) -->
+  <line x1="165" y1="36" x2="165" y2="202" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="227" y1="36" x2="227" y2="202" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <line x1="289" y1="36" x2="289" y2="202" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <line x1="351" y1="36" x2="351" y2="202" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <line x1="413" y1="36" x2="413" y2="202" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <text x="165" y="216" text-anchor="middle" font-size="8.2" fill="#64748b">0</text>
+  <text x="227" y="216" text-anchor="middle" font-size="8.2" fill="#64748b">300</text>
+  <text x="289" y="216" text-anchor="middle" font-size="8.2" fill="#64748b">600</text>
+  <text x="351" y="216" text-anchor="middle" font-size="8.2" fill="#64748b">900</text>
+  <text x="413" y="216" text-anchor="middle" font-size="8.2" fill="#64748b">1200 ms</text>
+
+  <!-- Row 1: GW Commit-to-ACK p50=3.45, p95=3.72 -->
+  <text x="158" y="56" text-anchor="end" font-size="9" font-weight="700" fill="#1e293b">GW Commit→ACK (n=71)</text>
+  <rect x="165" y="45" width="4" height="14" rx="2" fill="#059669"/>
+  <text x="175" y="56" font-size="8.5" font-weight="700" fill="#047857">p50 3.45 · p95 3.72 ms</text>
+
+  <!-- Row 2: Backlog Replay p50=37.99 -->
+  <text x="158" y="88" text-anchor="end" font-size="9" font-weight="700" fill="#1e293b">E4 Replay/pkt (n=20)</text>
+  <rect x="165" y="77" width="10" height="14" rx="2" fill="#0284c7"/>
+  <text x="181" y="88" font-size="8.5" font-weight="700" fill="#0369a1">p50 37.99 ms (รวม 1.98 วิ)</text>
+
+  <!-- Row 3: 3-Node RTT min=20.35 (169), p50=68.23 (179), p95=268.52 (221), max=580.52 (285) -->
+  <text x="158" y="120" text-anchor="end" font-size="9" font-weight="700" fill="#1e293b">3-Node RTT 20Hz (n=60)</text>
+  <line x1="169" y1="116" x2="285" y2="116" stroke="#64748b" stroke-width="2"/>
+  <line x1="169" y1="110" x2="169" y2="122" stroke="#64748b" stroke-width="2"/>
+  <line x1="285" y1="110" x2="285" y2="122" stroke="#64748b" stroke-width="2"/>
+  <rect x="174" y="109" width="47" height="14" rx="3" fill="#2563eb"/>
+  <line x1="179" y1="109" x2="179" y2="123" stroke="#fff" stroke-width="2"/>
+  <text x="291" y="120" font-size="8.3" fill="#1e40af" font-weight="700">p50 68.2 · p95 268.5 ms</text>
+
+  <!-- Row 4: HTTP /api/dashboard min=189.9 (204), p50=332.5 (234), max=1217.1 (417) -->
+  <text x="158" y="152" text-anchor="end" font-size="9" font-weight="700" fill="#1e293b">HTTP Dashboard (n=10)</text>
+  <line x1="204" y1="148" x2="417" y2="148" stroke="#64748b" stroke-width="2"/>
+  <line x1="204" y1="142" x2="204" y2="154" stroke="#64748b" stroke-width="2"/>
+  <line x1="417" y1="142" x2="417" y2="154" stroke="#64748b" stroke-width="2"/>
+  <rect x="218" y="141" width="70" height="14" rx="3" fill="#6366f1"/>
+  <line x1="234" y1="141" x2="234" y2="155" stroke="#fff" stroke-width="2"/>
+  <text x="294" y="139" font-size="8.2" fill="#4338ca" font-weight="700">p50 332.5 ms (max 1,217)</text>
+
+  <!-- Row 5: SG90 Cycle min=684.9 (307), mean=958.1 (363), max=1234.2 (420) -->
+  <text x="158" y="184" text-anchor="end" font-size="9" font-weight="700" fill="#1e293b">SG90 Cycle GPIO2 (n=4)</text>
+  <line x1="307" y1="180" x2="420" y2="180" stroke="#9a3412" stroke-width="2"/>
+  <rect x="307" y="173" width="113" height="14" rx="3" fill="#ea580c"/>
+  <line x1="363" y1="173" x2="363" y2="187" stroke="#fff" stroke-width="2.2"/>
+  <text x="172" y="184" font-size="8" fill="#9a3412" font-weight="700">mean 958.1 ms (รวม 600ms release)</text>
+
+  <!-- Legend -->
+  <rect x="16" y="224" width="10" height="8" rx="2" fill="#2563eb"/><text x="30" y="231" font-size="7.8" fill="#475569">ช่วง p50–p95</text>
+  <line x1="95" y1="228" x2="112" y2="228" stroke="#64748b" stroke-width="2"/><text x="116" y="231" font-size="7.8" fill="#475569">ช่วง Min–Max</text>
+  <line x1="185" y1="223" x2="185" y2="233" stroke="#0f172a" stroke-width="2"/><text x="190" y="231" font-size="7.8" fill="#475569">ค่ากลาง (p50 / Mean)</text>
+
+  <!-- RIGHT PANEL: Reliability Bars + Memory Gauges -->
+  <rect x="484" y="4" width="392" height="236" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="496" y="24" font-size="10.8" font-weight="700" fill="#0f172a">ข) อัตราความสำเร็จ E4/AI และทรัพยากร ESP32-S3</text>
+
+  <!-- Reliability Horizontal Bars (max width 190px) -->
+  <text x="496" y="48" font-size="8.8" fill="#1e293b">3-Node Delivery (60/60)</text>
+  <rect x="625" y="38" width="190" height="12" rx="6" fill="#e2e8f0"/>
+  <rect x="625" y="38" width="190" height="12" rx="6" fill="#059669"/>
+  <text x="822" y="48" font-size="8.8" font-weight="700" fill="#047857">100%</text>
+
+  <text x="496" y="69" font-size="8.8" fill="#1e293b">E4 ตัดแพ็กเก็ตซ้ำ (10/10)</text>
+  <rect x="625" y="59" width="190" height="12" rx="6" fill="#e2e8f0"/>
+  <rect x="625" y="59" width="190" height="12" rx="6" fill="#059669"/>
+  <text x="822" y="69" font-size="8.8" font-weight="700" fill="#047857">100%</text>
+
+  <text x="496" y="90" font-size="8.8" fill="#1e293b">E4 Backlog Replay (20/20)</text>
+  <rect x="625" y="80" width="190" height="12" rx="6" fill="#e2e8f0"/>
+  <rect x="625" y="80" width="190" height="12" rx="6" fill="#0284c7"/>
+  <text x="822" y="90" font-size="8.8" font-weight="700" fill="#0369a1">100%</text>
+
+  <text x="496" y="111" font-size="8.8" fill="#1e293b">AI ESC-50 Fold 5 (Macro-F1)</text>
+  <rect x="625" y="101" width="190" height="12" rx="6" fill="#e2e8f0"/>
+  <rect x="625" y="101" width="136.6" height="12" rx="6" fill="#ea580c"/>
+  <text x="822" y="111" font-size="8.8" font-weight="700" fill="#c2410c">71.9%</text>
+
+  <!-- Donut Gauges for ESP32-S3 Gateway Resources (r=26, circ=163.4) -->
+  <line x1="496" y1="127" x2="864" y2="127" stroke="#cbd5e1"/>
+  <text x="496" y="143" font-size="9.2" font-weight="700" fill="#334155">การใช้หน่วยความจำ Gateway (ESP32-S3 N16R8)</text>
+
+  <!-- Donut 1: RAM 14.3% -> 23.4 of 163.4 -->
+  <circle cx="555" cy="186" r="26" fill="none" stroke="#e2e8f0" stroke-width="9"/>
+  <circle cx="555" cy="186" r="26" fill="none" stroke="#2563eb" stroke-width="9" stroke-dasharray="23.4 163.4" transform="rotate(-90 555 186)"/>
+  <text x="555" y="190" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">14.3%</text>
+  <text x="555" y="226" text-anchor="middle" font-size="8.2" fill="#475569">Internal RAM</text>
+
+  <!-- Donut 2: Flash 33.5% -> 54.7 of 163.4 -->
+  <circle cx="680" cy="186" r="26" fill="none" stroke="#e2e8f0" stroke-width="9"/>
+  <circle cx="680" cy="186" r="26" fill="none" stroke="#4f46e5" stroke-width="9" stroke-dasharray="54.7 163.4" transform="rotate(-90 680 186)"/>
+  <text x="680" y="190" text-anchor="middle" font-size="10.5" font-weight="800" fill="#3730a3">33.5%</text>
+  <text x="680" y="226" text-anchor="middle" font-size="8.2" fill="#475569">App Flash (1.12 MB)</text>
+
+  <!-- Donut 3: PSRAM Headroom 99% free (8196 KB free) -->
+  <circle cx="805" cy="186" r="26" fill="none" stroke="#e2e8f0" stroke-width="9"/>
+  <circle cx="805" cy="186" r="26" fill="none" stroke="#059669" stroke-width="9" stroke-dasharray="155 163.4" transform="rotate(-90 805 186)"/>
+  <text x="805" y="190" text-anchor="middle" font-size="9.5" font-weight="800" fill="#065f46">8.2 MB</text>
+  <text x="805" y="226" text-anchor="middle" font-size="8.2" fill="#475569">PSRAM Heap ว่าง</text>
+</svg>

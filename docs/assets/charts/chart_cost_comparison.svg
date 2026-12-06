@@ -1,0 +1,38 @@
+<svg style="font-family:'Sukhumvit Set','Thonburi',-apple-system,sans-serif;background:#ffffff;" viewBox="0 0 860 170" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+  <text x="12" y="18" font-size="11" font-weight="700" fill="#0f172a">เปรียบเทียบต้นทุนโดยประมาณ (บาท) และความสามารถหลักเทียบกับผลิตภัณฑ์ในท้องตลาด</text>
+  <!-- Gridlines -->
+  <line x1="190" y1="28" x2="190" y2="148" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="350" y1="28" x2="350" y2="148" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <line x1="510" y1="28" x2="510" y2="148" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <line x1="670" y1="28" x2="670" y2="148" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <text x="190" y="162" text-anchor="middle" font-size="8.5" fill="#64748b">฿0</text>
+  <text x="350" y="162" text-anchor="middle" font-size="8.5" fill="#64748b">฿2,000</text>
+  <text x="510" y="162" text-anchor="middle" font-size="8.5" fill="#64748b">฿4,000</text>
+  <text x="670" y="162" text-anchor="middle" font-size="8.5" fill="#64748b">฿6,000</text>
+
+  <!-- Bars (scale: ฿6,000 = 480px -> 0.08 px/THB) -->
+  <!-- SleepGuardian 2400 = 192px -->
+  <text x="182" y="47" text-anchor="end" font-size="9.5" font-weight="700" fill="#047857">SleepGuardian G31 (ของเรา)</text>
+  <rect x="190" y="34" width="192" height="17" rx="4" fill="#059669"/>
+  <text x="390" y="47" font-size="9" font-weight="700" fill="#047857">~฿2,400  [eCO₂ + On-MCU AI + SG90 ออฟไลน์ + Privacy]</text>
+
+  <!-- Qingping 2600 = 208px -->
+  <text x="182" y="71" text-anchor="end" font-size="9.2" fill="#334155">Qingping Air Monitor Lite</text>
+  <rect x="190" y="58" width="208" height="16" rx="4" fill="#94a3b8"/>
+  <text x="406" y="70" font-size="8.8" fill="#475569">~฿2,600  (ไม่มี Audio AI / ไม่มีแอคชูเอเตอร์)</text>
+
+  <!-- Eve Room 3800 = 304px -->
+  <text x="182" y="95" text-anchor="end" font-size="9.2" fill="#334155">Eve Room (HomeKit)</text>
+  <rect x="190" y="82" width="304" height="16" rx="4" fill="#94a3b8"/>
+  <text x="502" y="94" font-size="8.8" fill="#475569">~฿3,800  (วัดเฉพาะ VOC/Temp/RH)</text>
+
+  <!-- Halo Rise 5000 = 400px -->
+  <text x="182" y="119" text-anchor="end" font-size="9.2" fill="#334155">Amazon Halo Rise</text>
+  <rect x="190" y="106" width="400" height="16" rx="4" fill="#64748b"/>
+  <text x="598" y="118" font-size="8.8" fill="#475569">~฿5,000  (พึ่ง Cloud / ไม่วัด CO₂)</text>
+
+  <!-- Withings 5500 = 440px -->
+  <text x="182" y="143" text-anchor="end" font-size="9.2" fill="#334155">Withings Sleep Analyzer</text>
+  <rect x="190" y="130" width="440" height="16" rx="4" fill="#475569"/>
+  <text x="638" y="142" font-size="8.8" fill="#475569">~฿5,500  (ระบบปิด / ไม่วัดอากาศ)</text>
+</svg>
