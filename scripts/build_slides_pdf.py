@@ -437,39 +437,43 @@ SLIDES_HTML = f"""<!doctype html>
   <div class="footer"><span>II′. Embedded Engineering Depth — 5×2 = 10/10 pts (E1, E2, E4, E5, E7 + E8 Backup)</span><span>สไลด์ 6 / 12 · 3:25–4:20</span></div>
 </section>
 
-<!-- ==================== SLIDE 7: E7 ON-MCU AUDIO AI + CONFUSION MATRIX ==================== -->
+<!-- ==================== SLIDE 7: E7 ON-MCU AUDIO AI + ARCHITECTURE + CONFUSION MATRIX ==================== -->
 <section class="slide">
   <div class="top-bar">
-    <div class="brand-left">{LOGO_SM}<span class="pill">II′. E7 On-MCU Audio AI &amp; M4 Closed-Loop Policy</span></div>
+    <div class="brand-left">{LOGO_SM}<span class="pill">II′. E7 On-MCU Audio AI Architecture &amp; M4 Closed-Loop Policy</span></div>
     <span class="speaker">ผู้บรรยาย: นายณภัทร ศรวิชัย (4:20–5:05)</span>
   </div>
-  <h2>Audio AI บน ESP32-S3 (<code>sg-mlp24-esc50-v1</code>) · พิสูจน์ด้วย Confusion Matrix เสียงจริง</h2>
+  <h2>สถาปัตยกรรมโมเดล Audio AI บน ESP32-S3 (<code>sg-mlp24-esc50-v1</code>) &amp; ผลทดสอบจริง</h2>
   <div class="content">
-    <div style="display:grid;grid-template-columns:1.2fr 0.92fr;gap:0.2in;align-items:stretch;">
-      <div style="display:flex;flex-direction:column;gap:0.13in;">
-        <div class="card blue" style="padding:0.13in 0.16in;">
-          <h3>{ICO_MIC}สถาปัตยกรรม TinyML &amp; ชุดข้อมูล (Zero Data Leakage)</h3>
-          <ul style="font-size:10.5pt;line-height:1.42;">
-            <li><strong>DSP + MLP บน Core 1:</strong> เฟรมเสียง 1 วิ @ 16 kHz → <strong>20 ฟีเจอร์</strong> (6 time/spectral + 14 log-Goertzel 120–3600 Hz) → <code>20 → 24 ReLU → 3 Softmax</code> (<strong>579 params ≈ 2.3 KB</strong>)</li>
-            <li><strong>Dataset 50/50:</strong> เทรน 333 เฟรมจริง <strong>ESC-50 (Folds 1–3)</strong> + 333 เฟรมสังเคราะห์ · Validate บน <strong>Fold 4 จริง 100%</strong> (F1 = 0.776)</li>
-            <li><strong>Held-out Test (Fold 5 เสียงจริง 100%, 114 เฟรม):</strong> ได้ <strong>71.9% Accuracy / 0.719 Macro-F1</strong> (เทียบเดาสุ่ม 33.3%)</li>
+    <div class="card" style="padding:7px 10px;margin-bottom:0.12in;">
+      <img src="assets/charts/diagram_ai_model_arch.png" style="width:100%;height:2.42in;object-fit:contain;display:block;"/>
+    </div>
+    <div style="display:grid;grid-template-columns:1.35fr 0.95fr;gap:0.16in;align-items:stretch;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.12in;">
+        <div class="card blue" style="padding:0.1in 0.13in;">
+          <h3 style="font-size:10.8pt;">{ICO_MIC}Dataset &amp; Zero Data Leakage</h3>
+          <ul style="font-size:9.3pt;line-height:1.38;">
+            <li><strong>Train (666 เฟรม):</strong> 50% เสียงจริง ESC-50 (Folds 1–3) + 50% เสียงสังเคราะห์ (1 วิ @ 16 kHz)</li>
+            <li><strong>Val (Fold 4 จริง 100%, 116 เฟรม):</strong> Macro-F1 = <strong>0.776</strong></li>
+            <li><strong>Test (Fold 5 จริง 100%, 114 เฟรม):</strong> <strong>71.9% Acc / 0.719 F1</strong> (เทียบเดาสุ่ม 33.3%)</li>
           </ul>
         </div>
-        <div class="card orange" style="padding:0.13in 0.16in;flex:1;">
-          <h3 style="color:#c2410c;">{ICO_BELL}Closed-Loop Policy Engine (ลด False Alarm ≈ 0%)</h3>
-          <ul style="font-size:10.5pt;line-height:1.42;">
+        <div class="card orange" style="padding:0.1in 0.13in;">
+          <h3 style="font-size:10.8pt;color:#c2410c;">{ICO_BELL}Closed-Loop Policy (M4)</h3>
+          <ul style="font-size:9.3pt;line-height:1.38;">
             <li><strong><code>ambient</code>:</strong> ไฟเขียว · ธง SG90 พักที่ <code>0°</code></li>
-            <li><strong><code>snore</code> (≥0.70):</strong> บันทึกเป็น marker บนไทม์ไลน์ (cooldown 300 วิ · <strong>ไม่ยกธงรบกวนคนนอน</strong>)</li>
-            <li><strong><code>talking_alarm</code> (≥20 ใน 30 วิ ที่ conf ≥0.80):</strong> ใช้ Temporal Voting แทนการตัดสินจากเฟรมเดียว → <strong>ยกธง SG90 70° + Buzzer 2× + ส่ง Discord</strong> (cooldown 600 วิ)</li>
+            <li><strong><code>snore</code> (≥0.70):</strong> บันทึก marker ไทม์ไลน์ (cooldown 300 วิ · <strong>ไม่ยกธง</strong>)</li>
+            <li><strong><code>talking_alarm</code> (≥20/30 วิ, conf ≥0.80):</strong> Temporal Voting ลด False Alarm ≈ 0% → <strong>ยกธง 70° + Buzzer + Discord</strong></li>
           </ul>
         </div>
       </div>
-      <div class="photo-tile" style="padding:10px;justify-content:space-between;">
-        <img src="assets/charts/confusion_matrix_real_benchmark.png" style="width:100%;height:3.65in;object-fit:contain;background:#fff;"/>
-        <div class="cap" style="border-top:1px solid #e2e8f0;padding-top:7px;">
-          <strong>Confusion Matrix บน ESC-50 Fold 5 (เสียงจริง 100%, n=114):</strong><br/>
-          • <code>snore</code> Recall <strong>85.7% (30/35)</strong> — หลุดเป็น <code>talking_alarm</code> แค่ <strong>1 เฟรม</strong> (ไม่ยกธงปลุกผิด!)<br/>
-          • <code>talking_alarm</code> Precision <strong>77.1%</strong> · F1 <strong>0.730</strong>
+      <div class="photo-tile" style="padding:6px 8px;flex-direction:row;align-items:center;gap:10px;">
+        <img src="assets/charts/confusion_matrix_real_benchmark.png" style="width:2.35in;height:2.02in;object-fit:contain;background:#fff;flex-shrink:0;"/>
+        <div style="font-size:8.8pt;color:#334155;line-height:1.38;">
+          <strong style="color:#0f172a;font-size:9.3pt;">Confusion Matrix (ESC-50 Fold 5):</strong><br/>
+          • <code>snore</code> Recall <strong>85.7%</strong> (30/35) — พลาดเป็น <code>talking_alarm</code> แค่ <strong>1 เฟรม</strong>!<br/>
+          • <code>talking_alarm</code> Precision <strong>77.1%</strong> · F1 <strong>0.730</strong><br/>
+          • ขนาดเพียง <strong>2.3 KB</strong> รันสดบน ESP32-S3
         </div>
       </div>
     </div>
