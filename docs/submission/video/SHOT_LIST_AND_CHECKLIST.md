@@ -32,7 +32,7 @@ not Private).
 - [ ] Board 2 joined the hotspot (Serial shows the STA IP) and `AHT21` + `ENS160` read `ok` on `/devices`
 - [ ] Board 1 (Node) on, LED green, `node-01` **online** on `http://<GW_IP>/`
 - [ ] Next.js 3D dashboard: `cd dashboard && DATA_SOURCE=gateway GATEWAY_URL=http://<GW_IP> npm run dev` → `http://localhost:3000`
-- [ ] Discord channel open in a tab, ThingSpeak channel **3599802** open in a tab
+- [ ] Discord channel open in a tab
 - [ ] Phone with an **alarm-clock sound** or a talking video ready next to Board 1 (for the flag shot)
 - [ ] Browser zoom 125–150 %, bookmarks bar hidden, notifications off (Do Not Disturb)
 
@@ -65,7 +65,7 @@ Film every FILM/SCREEN shot **3 s longer at both ends** than listed. This table 
 | S14 | 2:08.0–2:23.0 | 3D SIM ✓ | mute on -> dashboard shows muted -> mute off (recorded by tools/demo3d). | `ov_co_mute.png` |
 | S15 | 2:23.0–2:43.0 | 3D SIM ✓ | talking_alarm -> flag 70 deg -> ack -> flag down (recorded by tools/demo3d). | `ov_co_flag.png` |
 | S16 | 2:43.0–2:50.0 | REAL ✓ | FIFA's Discord screenshot of the Sound Alert @ node-01 (footage/S16.png). |  |
-| **S17** | 2:50.0–2:58.0 | SCREEN | ThingSpeak channel 3599802 charts updating. | `ov_co_thingspeak.png` |
+| S17 | 2:50.0–2:58.0 | GFX | Cloud card (ThingSpeak MQTT/TLS); no screenshot needed. |  |
 | S18 | 2:58.0–3:10.0 | GFX | REAL numbers: run_benchmark.py results card from docs/metrics/benchmark_results.json. |  |
 | S19 | 3:10.0–3:23.5 | SLIDE | Deck slide 10 (test matrix). → `graphics/slides/slide_10.png` |  |
 | S20 | 3:23.5–3:35.0 | SLIDE | Deck slide 11 (benchmark charts & cost). → `graphics/slides/slide_11.png` |  |
@@ -79,7 +79,6 @@ Film every FILM/SCREEN shot **3 s longer at both ends** than listed. This table 
 |---|---|
 | Flag doesn't rise from the alarm sound (S15) | Click **Up** on the gateway web page (or `curl -X POST http://<GW_IP>/api/flag -H 'Content-Type: application/json' -d '{"action":"up"}'`). The script line says "เมื่อเกิดเหตุ…", which stays true either way. |
 | No Discord message (S16) | Click **Test Alert** on the gateway web page (`POST /api/notify/test`) and film it arriving |
-| ThingSpeak looks stale (S17) | It posts about every 20 s: wait for 2–3 new points, then record |
 | No hotspot / internet | Join `SleepGuardian-GW`, open `http://192.168.4.1/`. S12–S15 still work; film S16–S18 later |
 
 ---

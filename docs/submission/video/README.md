@@ -29,7 +29,7 @@ The video follows the 12-slide deck (`../G31_SleepGuardian_Slides.pdf`) and **FI
 | 0:35–1:00 | สถาปัตยกรรม | Slides 3–4 |
 | 1:00–1:30 | ฮาร์ดแวร์ & Embedded | Slide 5, Board 2 + SG90 power footage, slide 6 |
 | 1:30–1:50 | TinyML & Logic | Slide 7 |
-| 1:50–3:10 | ระบบจริง & Demo | Slide 9, then live: `:80`, `:3000`, mute ISR, SG90 flag + Ack, Discord, ThingSpeak, 3-node benchmark |
+| 1:50–3:10 | ระบบจริง & Demo | Slide 9, then live: `:80`, `:3000`, mute ISR, SG90 flag + Ack, Discord, ThingSpeak card, 3-node benchmark |
 | 3:10–4:00 | ผลทดสอบ & สรุป | Slides 10–12, end card with QR |
 
 ## Facts used (do not change without changing the source)

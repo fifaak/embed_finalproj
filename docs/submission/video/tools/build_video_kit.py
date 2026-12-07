@@ -273,8 +273,17 @@ def card_benchmark():
   <div style="position:absolute;left:140px;bottom:64px;font-size:22px;color:#71717A" class="mono">docs/metrics/benchmark_results.json · {b["timestamp"][:10]}</div>
 </div>""")
 
+def card_cloud():
+    return page(f"""<div class="card">{brand_mark()}
+  <div class="eyebrow">M5 · E5 · Cloud</div>
+  <div style="font-size:84px;font-weight:800;margin-top:120px;letter-spacing:-.03em">ThingSpeak <span class="blue">MQTT/TLS :8883</span></div>
+  <div class="th" style="font-size:40px;margin-top:30px">ส่งค่าเซนเซอร์ขึ้นคลาวด์ทุกประมาณ 20 วินาที · ส่งเฉพาะตัวเลข ไม่มีเสียง</div>
+  <div class="mono muted" style="font-size:30px;margin-top:70px;line-height:1.8">Channel 3599802<br>8 fields: eCO₂ · TVOC · temp · RH · lux · presence · alerts/15 min · online nodes<br>CA-verified TLS · no raw audio</div>
+  {foot()}
+</div>""")
+
 def graphics_jobs():
-    jobs = {"card_end": card_end(), "card_benchmark": card_benchmark()}
+    jobs = {"card_end": card_end(), "card_benchmark": card_benchmark(), "card_cloud": card_cloud()}
     for k, (e, t, s_) in OVERLAYS.items():
         jobs[f"ov_{k}"] = lower_third(e, t, s_)
     for sid, *_ in SECTIONS:
