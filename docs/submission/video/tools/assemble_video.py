@@ -81,7 +81,7 @@ def caption_png(text, path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vo", required=True); ap.add_argument("--footage", default=str(KIT / "footage")); ap.add_argument("--music")
+    ap.add_argument("--vo", required=True); ap.add_argument("--footage", default=str(KIT / "footage")); ap.add_argument("--music", help="background bed, e.g. docs/checkpoint/SleepGuardian_bgm_original.mp3 (original, royalty-free)")
     ap.add_argument("--out", default=str(KIT / "G31_SleepGuardian_Demo.mp4"))
     ap.add_argument("--tight", action="store_true", help="slides/cards follow the VO length instead of the scripted slot")
     ap.add_argument("--captions", help='JSON {"S01": {"th": [...], "en": [...]}} to replace a shot\'s captions when the take differs from the script')
@@ -190,8 +190,18 @@ def main():
     run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
     out = Path(a.out)
     if a.music:
-        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(joined), "-stream_loop", "-1", "-i", a.music, "-filter_complex",
-             "[1:a]volume=0.08,afade=t=in:d=2[m];[0:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5[a]",
+        # loop the bed with 3 s cross-fades, -17 dB, ducked under the VO (sidechain), 5 s fade-out
+        total_d = probe_dur(joined); md = probe_dur(Path(a.music)); n_loops = int(total_d // max(md - 3, 1)) + 1
+        mins = sum((["-i", a.music] for _ in range(n_loops + 1)), [])
+        chain = "[1:a]" if n_loops == 0 else ""
+        fc = ""; last = "1:a"
+        for k in range(n_loops):
+            fc += f"[{last}][{k + 2}:a]acrossfade=d=3:c1=tri:c2=tri[x{k}];"; last = f"x{k}"
+        fc += (f"[{last}]atrim=0:{total_d + 0.5:.2f},afade=t=in:d=1.5,afade=t=out:st={total_d - 4.5:.2f}:d=5,aresample=48000,"
+               f"aformat=channel_layouts=stereo,volume=-17dB[m];[0:a]asplit=2[vo][key];"
+               f"[m][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md];"
+               f"[vo][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]")
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(joined), *mins, "-filter_complex", fc,
              "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)])
     else:
         run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(joined), "-af", "loudnorm=I=-16:TP=-1.5", "-c:v", "copy",
