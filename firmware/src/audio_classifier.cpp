@@ -8,6 +8,8 @@
 #ifdef USE_EDGE_IMPULSE
 #include EI_HEADER_NAME
 static const int16_t* s_eiPcmPtr = nullptr;
+// Edge Impulse signal_t callback: copies `length` samples starting at `offset`
+// from the current PCM window (s_eiPcmPtr) into `outPtr` as floats. Always returns 0.
 static int eiSignalRead(size_t offset, size_t length, float* outPtr) {
     for (size_t i = 0; i < length; ++i) {
         outPtr[i] = static_cast<float>(s_eiPcmPtr[offset + i]);
@@ -19,10 +21,14 @@ static int eiSignalRead(size_t offset, size_t length, float* outPtr) {
 #include "model_weights.h"
 #endif
 
+// Initialises the classifier. Nothing to set up for any backend yet; always returns true.
 bool AudioClassifier::begin() {
     return true;
 }
 
+// Goertzel filter: returns the signal power at `freqHz`, normalised by n^2.
+// Uses every 2nd sample (effective rate fsHz / 2, no anti-alias filter) to match
+// the feature extraction in ml/train_and_benchmark.py. Returns 0 if there are no samples.
 float AudioClassifier::bandEnergy(const int16_t* samples, size_t count, float freqHz, float fsHz) {
     const size_t step = 2;  // 8 kHz effective rate (matches ml/train_and_benchmark.py)
     const float effFs = fsHz / static_cast<float>(step);
@@ -43,6 +49,14 @@ float AudioClassifier::bandEnergy(const int16_t* samples, size_t count, float fr
     return fmaxf(pwr, 0.0f) / (static_cast<float>(n) * static_cast<float>(n));
 }
 
+// Classifies one PCM window into {ambient, snore, talking_alarm}, then zeroes `pcm`.
+// Always computes rms_dbfs, then uses the backend selected at compile time:
+//   USE_EDGE_IMPULSE : Edge Impulse run_classifier()
+//   USE_TRAINED_MLP  : 20 hand-crafted features (RMS, ZCR, 20-frame stats, 14 Goertzel
+//                      bands) -> StandardScaler -> 1 ReLU hidden layer -> softmax
+//   otherwise        : fallback that always reports ambient (p_ambient = 1)
+// The label is the class with the highest probability. Also fills model_version
+// and inference_ms. The raw PCM is always wiped before returning (privacy M7).
 AudioResult AudioClassifier::classifyAndWipe(int16_t* pcm, size_t nSamples) {
     const uint32_t t0 = millis();
     AudioResult out{};
