@@ -539,7 +539,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
     <div style="display:flex;align-items:center;gap:12px;">
       {LOGO_COVER}
       <div>
-        <div style="font-size:9.5pt;font-weight:700;color:#2563eb;letter-spacing:0.4px;">2110366 CEDT EMBEDDED SYSTEMS · FINAL PROJECT 2026</div>
+        <div style="font-size:9.5pt;font-weight:700;color:#2563eb;letter-spacing:0.4px;">2110356 CEDT EMBEDDED SYSTEMS · FINAL PROJECT 2026</div>
         <div style="font-size:8.6pt;color:#71717a;">Chulalongkorn University · Group G31 (PutterLove67)</div>
       </div>
     </div>

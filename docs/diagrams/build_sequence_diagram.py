@@ -131,7 +131,7 @@ def build():
 {''.join(heads)}
 <line x1="{40}" x2="{W-40}" y1="{H-58}" y2="{H-58}" stroke="{LINE}"/>
 <text x="{40}" y="{H-26}" class="foot">เส้นทึบ = คำสั่ง/ข้อมูล · เส้นประฟ้า = ตอบกลับ (ACK) · เส้นประส้ม = ยังไม่เปิดใช้ (PR #1) · ที่มา: firmware/src/main.cpp, gateway_main.cpp, gateway_config.h</text>
-<text x="{W-40}" y="{H-26}" class="foot" text-anchor="end">2110366 CEDT Embedded Systems · Team G31 · Chulalongkorn University</text>
+<text x="{W-40}" y="{H-26}" class="foot" text-anchor="end">2110356 CEDT Embedded Systems · Team G31 · Chulalongkorn University</text>
 </svg>'''
     return svg, W, H
 

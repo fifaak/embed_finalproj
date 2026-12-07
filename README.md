@@ -1,6 +1,6 @@
 # SleepGuardian — Privacy-First Edge-AI Dormitory Sleep Monitor
 
-**Course:** 2110366 / CEDT Embedded Systems Final Project 2026 — Smart Devices  
+**Course:** 2110356 / CEDT Embedded Systems Final Project 2026 — Smart Devices  
 **Institution:** Department of Computer Engineering, Faculty of Engineering, Chulalongkorn University  
 **Team:** G31 (`PutterLove67`)  
 **Demo video (3:59):** https://youtu.be/GLb5ocw7mF0

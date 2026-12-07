@@ -67,7 +67,7 @@ body{{font-family:'Inter','IBM Plex Sans Thai',sans-serif;color:{INK};-webkit-fo
 def brand_mark():
     return f'<div class="mark"><img src="{LOGO}"><span>SleepGuardian</span><span class="muted" style="font-weight:500">· G31</span></div>'
 
-def foot(left="2110366 CEDT Embedded Systems · Final Project 2026", right="Team G31 · Chulalongkorn University"):
+def foot(left="2110356 CEDT Embedded Systems · Final Project 2026", right="Team G31 · Chulalongkorn University"):
     return f'<div class="foot"><span>{left}</span><span>{right}</span></div>'
 
 def page(body: str, transparent=False) -> str:
@@ -77,7 +77,7 @@ def page(body: str, transparent=False) -> str:
 # ------------------------------------------------------------------ full-frame cards
 def card_title():
     return page(f"""<div class="card">
-  <div style="display:flex;align-items:center;gap:22px"><img src="{LOGO}" style="width:84px"><div class="eyebrow">2110366 CEDT Embedded Systems · Final Project 2026</div></div>
+  <div style="display:flex;align-items:center;gap:22px"><img src="{LOGO}" style="width:84px"><div class="eyebrow">2110356 CEDT Embedded Systems · Final Project 2026</div></div>
   <div style="margin-top:120px;font-weight:800;font-size:200px;letter-spacing:-.045em;line-height:.95">Sleep<span class="blue">Guardian</span></div>
   <div class="th" style="margin-top:44px;font-size:48px;font-weight:500;line-height:1.35">ระบบดูแลเสียงรบกวนและคุณภาพอากาศในห้องนอนหอพัก</div>
   <div style="margin-top:18px;font-size:34px" class="muted">Privacy-first · Dual ESP32-S3 · Zero Docker · On-MCU TinyML</div>

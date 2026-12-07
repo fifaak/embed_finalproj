@@ -1,6 +1,6 @@
 # SleepGuardian G31 — Documentation Index
 
-ศูนย์รวมเอกสารทั้งหมดของโครงงาน **SleepGuardian (กลุ่ม G31 — `PutterLove67`)** รายวิชา 2110366 / CEDT Embedded Systems Final Project 2026 จุฬาลงกรณ์มหาวิทยาลัย
+ศูนย์รวมเอกสารทั้งหมดของโครงงาน **SleepGuardian (กลุ่ม G31 — `PutterLove67`)** รายวิชา 2110356 / CEDT Embedded Systems Final Project 2026 จุฬาลงกรณ์มหาวิทยาลัย
 
 ---
 

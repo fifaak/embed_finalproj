@@ -1,6 +1,6 @@
 # SleepGuardian: ระบบติดตามสภาพแวดล้อมการนอนในหอพักแบบเน้นความเป็นส่วนตัวด้วย Edge AI
 
-**รายวิชา:** 2110366 / CEDT Embedded Systems Final Project 2026 — Smart Devices  
+**รายวิชา:** 2110356 / CEDT Embedded Systems Final Project 2026 — Smart Devices  
 **สังกัด:** ภาควิชาวิศวกรรมคอมพิวเตอร์ คณะวิศวกรรมศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย  
 **กลุ่ม:** G31 (`PutterLove67`)
 - **6833211521** — นายภัทรดนัย อัคราช

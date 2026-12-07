@@ -10,7 +10,7 @@
 ## 1. Project & Team Identity
 
 - **Project Name:** **SleepGuardian** — Privacy-First, Zero-Docker Dormitory Noise & Air-Quality Monitoring System with Closed-Loop Physical Actuation
-- **Course:** `2110366` CEDT Embedded Systems Final Project 2026, Chulalongkorn University
+- **Course:** `2110356` CEDT Embedded Systems Final Project 2026, Chulalongkorn University
 - **Team:** **Group G31 (`PutterLove67`)**
 
 | Student ID | Full Name (Thai) | Role |
