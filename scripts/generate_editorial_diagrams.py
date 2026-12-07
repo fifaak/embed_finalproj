@@ -357,10 +357,10 @@ def build_ml_logic_editorial():
         f'letter-spacing="0.8" fill="{ACCENT}">CLOSED-LOOP BUSINESS LOGIC  ·  GATEWAY POLICY STATE MACHINE</text>'
     )
     bl_nodes = [
-        ("eye", 110, 200, "1. Monitor", "Audio 1Hz + eCO₂"),
-        ("clock", 370, 200, "2. Confirm Rule", "≥20/30s หรือ >1200 ppm"),
+        ("eye", 110, 200, "1. Monitor", "Audio AI ทุก 1 วิ"),
+        ("clock", 370, 200, "2. Confirm Rule", "talking ≥20 ใน 30 วิ · conf ≥0.80"),
         ("bell", 665, 200, "3. Actuate & Alert", "SG90 70° · Buzzer · Discord"),
-        ("shield", 970, 200, "4. Cooldown / Mute", "60s Hold · KY-004 Override"),
+        ("shield", 970, 200, "4. Cooldown / Mute", "Cooldown 600 วิ · KY-004 Mute"),
     ]
     for i, (ico, x, y, t, s) in enumerate(bl_nodes):
         parts.append(node_el(ico, x, y, t, s, scale=1.25, title_size=14, sub_size=12))
