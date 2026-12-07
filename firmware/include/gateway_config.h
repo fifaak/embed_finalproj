@@ -61,6 +61,11 @@
 #define GW_ALARM_COOLDOWN_S         600
 #define GW_REQUIRE_PRESENCE         0       // Set 1 to require mmWave presence=1
 
+// --- Room Air Alert (ENS160 eCO2) ---
+#define GW_ECO2_ALERT_PPM           1200    // Stuffy-room threshold (ventilate)
+#define GW_ECO2_ALERT_SAMPLES       6       // Consecutive polls above threshold (6 x 5 s = 30 s)
+#define GW_ECO2_COOLDOWN_S          1800    // At most one eCO2 alert per 30 min
+
 // --- Cloud Uplink & Cadence (M5 / E5) ---
 #define GW_ENV_POLL_MS              5000
 #define GW_CLOUD_PERIOD_S           20      // Strict >= 15 s ThingSpeak limit
