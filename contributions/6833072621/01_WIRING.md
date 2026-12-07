@@ -1,5 +1,9 @@
 # 1. การเชื่อมต่อวงจรไฟฟ้า
 
+## Pin map image
+
+![pin map](images/wiring_pinmap.png)
+
 ## Wiring diagram
 
 ```mermaid

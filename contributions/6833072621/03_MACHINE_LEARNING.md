@@ -15,7 +15,11 @@ flowchart LR
   E -.export.-> H["model_weights.h<br/>579 params ~2.3 KB"]
 ```
 
+![model size](images/ml_model_size.png)
+
 ## Dataset split
+
+![dataset split](images/ml_dataset_split.png)
 
 ```mermaid
 pie showData title Training windows (666)
@@ -30,6 +34,8 @@ pie showData title Training windows (666)
 | Test | ESC-50 Fold 5 (real, hold-out) | 114 | Acc 71.9% / Macro-F1 0.719 |
 
 ## ผลต่อคลาส (Test, Fold 5)
+
+![per class](images/ml_per_class.png)
 
 ```mermaid
 xychart-beta
@@ -56,7 +62,7 @@ xychart-beta
 | snore | 4 | **30** | 1 |
 | talking_alarm | 8 | 4 | **27** |
 
-![confusion matrix](../../ml/confusion_matrix_real_benchmark.png)
+![confusion matrix](images/ml_confusion_matrix.png)
 
 ## วิเคราะห์
 - `snore` recall สูงสุด (0.857) — เสียงกรนมีพลังงานความถี่ต่ำชัด แยกได้ง่าย

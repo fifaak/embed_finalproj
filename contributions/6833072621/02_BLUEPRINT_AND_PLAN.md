@@ -11,6 +11,8 @@ flowchart LR
   G -- "TLS :443" --> DC[Discord alert]
 ```
 
+![blueprint](images/blueprint.png)
+
 ## หลักการออกแบบ
 
 | หลักการ | เหตุผล |
@@ -21,6 +23,8 @@ flowchart LR
 | Commit-before-ACK | ข้อมูลไม่หายเมื่อเน็ตหลุด (dedup + backlog replay) |
 
 ## แผนการดำเนินงาน (Gantt)
+
+![gantt](images/plan_gantt.png)
 
 ```mermaid
 gantt

@@ -16,6 +16,8 @@ flowchart LR
 
 ## Latency (Commit-to-ACK, n=71)
 
+![latency](images/eval_latency.png)
+
 ```mermaid
 xychart-beta
   title "Gateway Commit-to-ACK latency (ms)"
@@ -26,6 +28,8 @@ xychart-beta
 
 ## Fault tolerance (E4)
 
+![reliability](images/eval_reliability.png)
+
 ```mermaid
 xychart-beta
   title "E4 reliability — handled / injected"
@@ -35,6 +39,8 @@ xychart-beta
 ```
 
 ## Gateway memory usage
+
+![memory](images/eval_memory.png)
 
 ```mermaid
 pie showData title Gateway RAM used (%)

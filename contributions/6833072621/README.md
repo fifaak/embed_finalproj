@@ -8,7 +8,10 @@
 | 2 | Blueprint ระบบ + แผนการดำเนินงาน (Gantt) | [02_BLUEPRINT_AND_PLAN.md](02_BLUEPRINT_AND_PLAN.md) |
 | 3 | Machine Learning (pipeline, ผลทดสอบ, กราฟ) | [03_MACHINE_LEARNING.md](03_MACHINE_LEARNING.md) |
 | 4 | ทดสอบและประเมินผลระบบ (กราฟ benchmark) | [04_TESTING_AND_EVALUATION.md](04_TESTING_AND_EVALUATION.md) |
+| — | รูปกราฟทั้งหมด (สร้างจาก `make_charts.py`) | [images/](images/) |
 | — | สรุปแบบ text | [SUMMARY.txt](SUMMARY.txt) |
+
+![blueprint](images/blueprint.png)
 
 ```mermaid
 mindmap
