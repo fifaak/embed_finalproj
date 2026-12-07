@@ -13,6 +13,7 @@ Design System:
   - Open horizontal-rule tables & 300-DPI Matplotlib real-data plots
 """
 import os
+import re
 import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -72,6 +73,41 @@ def mini_ico(kind: str) -> str:
 def tech_item(icon: str, text: str) -> str:
     return f'<div class="tech-row">{mini_ico(icon)}<span>{text}</span></div>'
 
+# ---------------------------------------------------------------------------
+# Bundled fonts (docs/assets/fonts) so the deck renders the same on any OS.
+# ---------------------------------------------------------------------------
+FONT_FILES = [
+    ("IBM Plex Sans Thai", 400, "IBMPlexSansThai-Regular.ttf"),
+    ("IBM Plex Sans Thai", 500, "IBMPlexSansThai-Medium.ttf"),
+    ("IBM Plex Sans Thai", 600, "IBMPlexSansThai-SemiBold.ttf"),
+    ("IBM Plex Sans Thai", 700, "IBMPlexSansThai-Bold.ttf"),
+    ("IBM Plex Mono", 400, "IBMPlexMono-Regular.ttf"),
+    ("IBM Plex Mono", 500, "IBMPlexMono-Medium.ttf"),
+    ("SG Symbols", 400, "SGSymbols-Regular.ttf"),
+    ("SG Symbols", 700, "SGSymbols-Bold.ttf"),
+]
+FONT_FACES = "\n".join(
+    f'  @font-face {{{{ font-family: "{fam}"; font-weight: {w}; font-style: normal; '
+    f'src: url("assets/fonts/{fn}") format("truetype"); }}}}'
+    for fam, w, fn in FONT_FILES
+).replace("{{", "{").replace("}}", "}")
+
+
+def inline_svg(name: str, max_h: str = "none") -> str:
+    """Inline a generated SVG so it inherits the bundled @font-face fonts
+    (an <img>-loaded SVG can only see system fonts). Marker ids are
+    namespaced per diagram so several inlined SVGs can share one page."""
+    path = os.path.join(DOCS, "assets", "charts", name)
+    svg = open(path, encoding="utf-8").read()
+    svg = re.sub(r"<\?xml[^>]*>", "", svg)
+    ns = re.sub(r"[^a-z0-9]", "", name.split(".")[0].replace("diagram_", ""))
+    svg = re.sub(r'id="([^"]+)"', lambda m: f'id="{ns}-{m.group(1)}"', svg)
+    svg = re.sub(r"url\(#([^)]+)\)", lambda m: f"url(#{ns}-{m.group(1)})", svg)
+    svg = re.sub(r'(<svg[^>]*?) width="[\d.]+" height="[\d.]+"', r"\1", svg, count=1)
+    style = f' style="max-height:{max_h};"' if max_h != "none" else ""
+    return f'<div class="diagram"{style}>{svg}</div>'
+
+
 
 def top_nav(active_idx: int, page_num: int) -> str:
     tabs = []
@@ -85,7 +121,7 @@ def top_nav(active_idx: int, page_num: int) -> str:
 
 
 # Inline clean SVG for Slide 9 (Live Demo 5-Step Flow + Subtle Timeline Track)
-DEMO_FLOW_SVG = '''<svg viewBox="0 0 1120 238" width="100%" xmlns="http://www.w3.org/2000/svg">
+DEMO_FLOW_SVG = '''<svg class="flow" viewBox="0 0 1120 238" width="100%" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="dArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
       <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -103,7 +139,7 @@ DEMO_FLOW_SVG = '''<svg viewBox="0 0 1120 238" width="100%" xmlns="http://www.w3
   <path d="M 158 58 C 192 58, 212 58, 255 58" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#dArr)"/>
 
   <!-- Step 02 -->
-  <text x="325" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">STEP 02 · E1 · E5</text>
+  <text x="325" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">STEP 02 · E2 · E5</text>
   <g transform="translate(305,40) scale(1.6)" fill="none" stroke="#2563eb" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
   </g>
@@ -130,7 +166,7 @@ DEMO_FLOW_SVG = '''<svg viewBox="0 0 1120 238" width="100%" xmlns="http://www.w3
     <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
   </g>
   <text x="795" y="114" text-anchor="middle" font-size="14.2" font-weight="700" fill="#18181b">Cloud TLS &amp; Discord</text>
-  <text x="795" y="135" text-anchor="middle" font-size="11.6" fill="#71717a">ThingSpeak :8883 + Webhook</text>
+  <text x="795" y="135" text-anchor="middle" font-size="11.6" fill="#71717a">ThingSpeak :8883 + Discord Bot</text>
   <text x="795" y="153" text-anchor="middle" font-size="11" fill="#a1a1aa">CA-Verified · Zero Raw Audio</text>
 
   <path d="M 858 58 C 892 58, 912 58, 955 58" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#dArr)"/>
@@ -154,7 +190,7 @@ DEMO_FLOW_SVG = '''<svg viewBox="0 0 1120 238" width="100%" xmlns="http://www.w3
 </svg>'''
 
 # Inline clean SVG for Slide 10 (Auto-Recovery Flow — Flush Full-Width 1120px)
-RECOVERY_FLOW_SVG = '''<svg viewBox="0 0 1120 74" width="100%" xmlns="http://www.w3.org/2000/svg">
+RECOVERY_FLOW_SVG = '''<svg class="flow" viewBox="0 0 1120 74" width="100%" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="rArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -203,9 +239,11 @@ SLIDES_HTML = f"""<!DOCTYPE html>
     size: 13.333in 7.5in;
     margin: 0;
   }}
+{FONT_FACES}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
-    font-family: "Sukhumvit Set", "Thonburi", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "IBM Plex Sans Thai", "SG Symbols", sans-serif;
+    font-feature-settings: "kern" 1;
     background: #ffffff;
     color: #18181b;
     -webkit-print-color-adjust: exact;
@@ -250,7 +288,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
     border-radius: 2px;
   }}
   .nav-tab span {{
-    font-size: 8.4pt;
+    font-size: 8.5pt;
     color: #a1a1aa;
     font-weight: 500;
     white-space: nowrap;
@@ -273,30 +311,42 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 
   /* ---------- Editorial Header Hierarchy ---------- */
   .kicker {{
-    font-size: 10.2pt;
+    font-size: 10pt;
     font-weight: 600;
     color: #2563eb;
-    margin-bottom: 3px;
-    letter-spacing: 0.1px;
+    margin-bottom: 4px;
+    letter-spacing: 0.2px;
   }}
   h1 {{
-    font-size: 25.5pt;
-    font-weight: 800;
+    font-size: 26pt;
+    font-weight: 700;
     color: #18181b;
-    letter-spacing: -0.55px;
-    line-height: 1.14;
-    margin-bottom: 5px;
+    letter-spacing: -0.4px;
+    line-height: 1.15;
+    margin-bottom: 6px;
   }}
   .subtitle {{
-    font-size: 11.4pt;
+    font-size: 12pt;
     color: #52525b;
     font-weight: 400;
-    line-height: 1.4;
-    margin-bottom: 0.18in;
+    line-height: 1.45;
+    margin-bottom: 0.24in;
   }}
+  .label {{
+    font-size: 9pt;
+    font-weight: 700;
+    color: #2563eb;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }}
+  .diagram {{ width: 100%; display: block; }}
+  .diagram svg {{ width: 100%; height: auto; display: block; }}
+  .diagram text, svg.flow text {{ font-family: "IBM Plex Sans Thai", "SG Symbols", sans-serif; }}
+  svg.flow {{ display: block; }}
   code {{
-    font-family: "SF Mono", "Menlo", monospace;
-    font-size: 0.87em;
+    font-family: "IBM Plex Mono", "SG Symbols", monospace;
+    font-size: 0.86em;
     background: #f4f4f5;
     color: #27272a;
     padding: 1.5px 6px;
@@ -324,24 +374,24 @@ SLIDES_HTML = f"""<!DOCTYPE html>
   .spec-strip.cols-3 {{ grid-template-columns: repeat(3, 1fr); }}
   .spec-strip.cols-2 {{ grid-template-columns: repeat(2, 1fr); }}
   .spec-col h4 {{
-    font-size: 9pt;
+    font-size: 9.5pt;
     font-weight: 700;
     color: #2563eb;
     margin-bottom: 6px;
   }}
   .spec-col p {{
-    font-size: 8.9pt;
+    font-size: 9.5pt;
     color: #3f3f46;
-    line-height: 1.55;
+    line-height: 1.5;
   }}
   .spec-col .dim {{ color: #71717a; }}
   .tech-row {{
     display: flex;
     align-items: flex-start;
     gap: 6px;
-    font-size: 8.6pt;
+    font-size: 9.2pt;
     color: #3f3f46;
-    line-height: 1.42;
+    line-height: 1.45;
     margin-bottom: 3px;
   }}
 
@@ -349,11 +399,11 @@ SLIDES_HTML = f"""<!DOCTYPE html>
   table.clean {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 9.5pt;
+    font-size: 10pt;
   }}
   table.clean th {{
     text-align: left;
-    font-size: 8.4pt;
+    font-size: 8.5pt;
     font-weight: 700;
     color: #71717a;
     text-transform: uppercase;
@@ -368,13 +418,13 @@ SLIDES_HTML = f"""<!DOCTYPE html>
     vertical-align: middle;
   }}
   table.clean tr:last-child td {{ border-bottom: none; }}
-  .chk {{ color: #2563eb; font-weight: 800; font-size: 11pt; }}
+  .chk {{ color: #2563eb; font-weight: 700; font-size: 11pt; }}
   .dash {{ color: #d4d4d8; font-weight: 600; }}
 
   /* ---------- Subtle Typographic Pills ---------- */
   .tag {{
     display: inline-block;
-    font-size: 7.7pt;
+    font-size: 8pt;
     font-weight: 700;
     padding: 2px 7px;
     border-radius: 4px;
@@ -383,7 +433,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
   .tag.norm {{ background: #eff6ff; color: #2563eb; }}
   .tag.edge {{ background: #f4f4f5; color: #3f3f46; }}
   .tag.fail {{ background: #fef2f2; color: #dc2626; }}
-  .tag.pass {{ color: #059669; font-weight: 800; font-size: 9pt; }}
+  .tag.pass {{ color: #059669; font-weight: 700; font-size: 9pt; }}
 
   /* ---------- Editorial Media Frames ---------- */
   .media-img {{
@@ -403,9 +453,9 @@ SLIDES_HTML = f"""<!DOCTYPE html>
     object-fit: contain;
   }}
   .cap {{
-    font-size: 8.5pt;
+    font-size: 9pt;
     color: #71717a;
-    margin-top: 6px;
+    margin-top: 8px;
   }}
   .cap strong {{ color: #18181b; font-weight: 700; }}
 
@@ -425,21 +475,21 @@ SLIDES_HTML = f"""<!DOCTYPE html>
   .kpi-cell:first-child {{ padding-left: 0; }}
   .kpi-cell:last-child {{ border-right: none; padding-right: 0; }}
   .kpi-val {{
-    font-size: 25.5pt;
-    font-weight: 800;
+    font-size: 26pt;
+    font-weight: 700;
     color: #2563eb;
     letter-spacing: -0.8px;
     line-height: 1.05;
   }}
   .kpi-val.ink {{ color: #18181b; }}
   .kpi-lbl {{
-    font-size: 9.2pt;
+    font-size: 9.5pt;
     font-weight: 700;
     color: #18181b;
     margin-top: 4px;
   }}
   .kpi-sub {{
-    font-size: 8.4pt;
+    font-size: 9pt;
     color: #71717a;
     margin-top: 2px;
   }}
@@ -454,7 +504,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
   }}
   .cover-title {{
     font-size: 46pt;
-    font-weight: 800;
+    font-weight: 700;
     color: #18181b;
     letter-spacing: -1.4px;
     line-height: 1.04;
@@ -476,9 +526,9 @@ SLIDES_HTML = f"""<!DOCTYPE html>
     padding-top: 0.16in;
     margin-top: 0.2in;
   }}
-  .cover-stat-v {{ font-size: 16pt; font-weight: 800; color: #18181b; line-height: 1.1; }}
+  .cover-stat-v {{ font-size: 16pt; font-weight: 700; color: #18181b; line-height: 1.1; }}
   .cover-stat-v.blue {{ color: #2563eb; }}
-  .cover-stat-l {{ font-size: 8.2pt; color: #71717a; margin-top: 3px; }}
+  .cover-stat-l {{ font-size: 9pt; color: #71717a; margin-top: 3px; }}
 </style>
 </head>
 <body>
@@ -541,7 +591,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- ==================== SLIDE 2: PROBLEM & VALUE PROPOSITION ==================== -->
 <section class="slide">
   {top_nav(0, 2)}
-  <div class="kicker">Problem &amp; Value · I. ปัญหาและเป้าหมายระบบ (5 คะแนน)</div>
+  <div class="kicker">I · Problem &amp; Value</div>
   <h1>ทำไมหอพักนิสิตจึงต้องการ SleepGuardian</h1>
   <div class="subtitle">รวมการแยกเสียงรบกวนบน MCU · คุณภาพอากาศ eCO₂/TVOC · และธงแจ้งเตือนออฟไลน์ไว้ในงบประหยัด โดยไม่บันทึกเสียงดิบ</div>
 
@@ -591,7 +641,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
         </table>
       </div>
       <div style="border-left:1px solid #f4f4f5;padding-left:0.28in;">
-        <img src="assets/charts/diagram_problem_editorial.svg" style="width:100%;max-height:3.05in;object-fit:contain;display:block;"/>
+        {inline_svg("diagram_problem_editorial.svg")}
       </div>
     </div>
   </div>
@@ -600,13 +650,13 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- ==================== SLIDE 3: SYSTEM ARCHITECTURE (EXACT REFERENCE STYLE!) ==================== -->
 <section class="slide">
   {top_nav(1, 3)}
-  <div class="kicker">Architecture · Dual ESP32-S3 Zero-Docker + On-Device TinyML</div>
+  <div class="kicker">II · System Architecture</div>
   <h1>System Architecture</h1>
   <div class="subtitle">จากเสียงดิบและอากาศจริงสู่ธงแจ้งเตือนและ 3D Dashboard ภายในบอร์ด ESP32-S3: <code>Local MQTT :1883</code> + <code>TLS Cloud</code></div>
 
   <div class="stage">
     <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:0.04in 0;">
-      <img src="assets/charts/diagram_arch_editorial.svg" style="width:100%;max-height:3.65in;object-fit:contain;display:block;"/>
+      {inline_svg("diagram_arch_editorial.svg")}
     </div>
 
     <div class="spec-strip cols-5">
@@ -624,7 +674,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
       </div>
       <div class="spec-col">
         <h4>On-Device TinyML</h4>
-        {tech_item("brain", "ESC-50 Real Audio")}
+        {tech_item("brain", "ESC-50 Fold 5 test (real)")}
         {tech_item("sliders", "20-D DSP + 14 Goertzel")}
         {tech_item("layers", "MLP 24 ReLU · 2.3 KB")}
       </div>
@@ -637,7 +687,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
       <div class="spec-col">
         <h4>Cloud &amp; Security</h4>
         {tech_item("cloud", "ThingSpeak TLS :8883")}
-        {tech_item("bell", "Discord HTTPS Webhook")}
+        {tech_item("bell", "Discord Bot API (TLS)")}
         {tech_item("lock", "Allowlist · 0 B Raw")}
       </div>
     </div>
@@ -647,22 +697,22 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- ==================== SLIDE 4: 3D PLACEMENT & MULTI-NODE SCALABILITY ==================== -->
 <section class="slide">
   {top_nav(1, 4)}
-  <div class="kicker">Placement &amp; Scalability · II.2 การติดตั้งในห้องจริงและการขยายระบบหลายโหนด</div>
+  <div class="kicker">II · Placement &amp; Scalability</div>
   <h1>3D Room Placement &amp; Multi-Node Scalability</h1>
   <div class="subtitle">รองรับการขยายจาก 1 เป็น N โหนดผ่าน <code>sleepguardian/node/&lt;id&gt;/telemetry</code> โดยไม่แก้โค้ด Gateway</div>
 
   <div class="stage">
     <div style="display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:0.18in;align-items:center;flex:1;">
       <div>
-        <img src="assets/3d_dorm_dataflow.jpg" class="media-contain" style="height:2.62in;"/>
+        <img src="assets/3d_dorm_dataflow.jpg" class="media-img" style="height:3.2in;object-fit:cover;"/>
         <div class="cap"><strong>Data Flow ในห้องนอนจริง</strong> — Wi-Fi Local MQTT + SG90 + Cloud TLS</div>
       </div>
       <div>
-        <img src="assets/3d_node_xray.jpg" class="media-contain" style="height:2.62in;"/>
+        <img src="assets/3d_node_xray.jpg" class="media-img" style="height:3.2in;object-fit:cover;"/>
         <div class="cap"><strong>Board 1 X-Ray</strong> — โหนดหัวเตียง (INMP441 + I²C + ปุ่ม Mute)</div>
       </div>
       <div>
-        <img src="assets/3d_gateway_xray.jpg" class="media-contain" style="height:2.62in;"/>
+        <img src="assets/3d_gateway_xray.jpg" class="media-img" style="height:3.2in;object-fit:cover;"/>
         <div class="cap"><strong>Board 2 X-Ray</strong> — เกตเวย์โต๊ะทำงาน (AHT21/ENS160 + SG90)</div>
       </div>
     </div>
@@ -691,18 +741,18 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- ==================== SLIDE 5: HARDWARE PROTOTYPE & PINOUT ==================== -->
 <section class="slide">
   {top_nav(2, 5)}
-  <div class="kicker">Hardware · III.1 ต้นแบบฮาร์ดแวร์ที่ประกอบและเดินสายจริง (Dual ESP32-S3)</div>
+  <div class="kicker">III · Hardware Prototype</div>
   <h1>Hardware Prototype &amp; Pinout</h1>
   <div class="subtitle">แยกภาระงานชัดเจนระหว่างฝั่งตรวจวัดเสียงความเร็วสูง (Board 1) และฝั่งรวมข้อมูล/สั่งการแอคชูเอเตอร์ (Board 2)</div>
 
   <div class="stage">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.28in;align-items:start;">
       <div>
-        <img src="assets/hw_node_breadboard.jpg" class="media-img" style="height:3.2in;object-fit:cover;object-position:65% 58%;"/>
+        <img src="assets/hw_node_breadboard.jpg" class="media-img" style="height:3.45in;object-fit:cover;object-position:65% 58%;"/>
         <div class="cap"><strong>Board 1 — Sensor Node</strong> · <code>fw=3.0.1-esp32-node</code> · MAC <code>14:c1:9f:50:a4:68</code></div>
       </div>
       <div>
-        <img src="assets/hw_gateway_board.jpg" class="media-img" style="height:3.2in;object-fit:cover;object-position:center 55%;"/>
+        <img src="assets/hw_gateway_board.jpg" class="media-img" style="height:3.45in;object-fit:cover;object-position:center 55%;"/>
         <div class="cap"><strong>Board 2 — Standalone Gateway</strong> · <code>fw=3.0.0-esp32-gateway</code> · MAC <code>ec:d6:1b:3f:08:4c</code></div>
       </div>
     </div>
@@ -710,7 +760,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
     <div class="spec-strip cols-2">
       <div class="spec-col">
         <h4>Board 1 Pinout (Sensor Node)</h4>
-        {tech_item("mic", "<code>INMP441 I²S</code> SCK=6 · WS=4 · SD=5 &nbsp;·&nbsp; <code>I²C Bus</code> SDA=2 · SCL=1 (MPU 0x69 · MAX 0x57 · RTC 0x68)")}
+        {tech_item("mic", "<code>INMP441 I²S</code> SCK=6 · WS=4 · SD=5 &nbsp;·&nbsp; <code>I²C</code> SDA=2 · SCL=1 (MPU 0x69 · MAX 0x57 · RTC 0x68)")}
         {tech_item("zap", "<code>KY-004 Mute ISR</code> GPIO 15 &nbsp;·&nbsp; <code>KY-016 RGB</code> 11/12/13 &nbsp;·&nbsp; <span class='dim'>LD2410C Optional UART 18/21</span>")}
       </div>
       <div class="spec-col">
@@ -725,13 +775,13 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- ==================== SLIDE 6: EMBEDDED ENGINEERING DEPTH ==================== -->
 <section class="slide">
   {top_nav(2, 6)}
-  <div class="kicker">Embedded Depth · II'. ความลึกด้านวิศวกรรมฝังตัว 6 ระบบหลัก (10 คะแนน)</div>
+  <div class="kicker">II′ · Embedded Engineering Depth</div>
   <h1>Embedded Engineering Depth</h1>
-  <div class="subtitle">ออกแบบกลไกระดับฮาร์ดแวร์และเฟิร์มแวร์ครบทั้ง Interrupt · Bus Recovery · Store &amp; Replay · Zero-Trust · PWM Cut · FreeRTOS</div>
+  <div class="subtitle">ทำครบ 6 หัวข้อจากเมนู E1–E8: FreeRTOS · Interrupt · Reliable Comms · Security · On-Device AI · Low-Level Driver</div>
 
   <div class="stage">
     <div style="flex:1;display:flex;align-items:center;justify-content:center;">
-      <img src="assets/charts/diagram_embedded_editorial.svg" style="width:100%;max-height:4.95in;object-fit:contain;display:block;"/>
+      {inline_svg("diagram_embedded_editorial.svg")}
     </div>
   </div>
 </section>
@@ -739,21 +789,21 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- ==================== SLIDE 7: TINYML ARCHITECTURE & BUSINESS LOGIC ==================== -->
 <section class="slide">
   {top_nav(3, 7)}
-  <div class="kicker">Edge AI &amp; Policy · E3 On-MCU TinyML + E6 Closed-Loop Business Logic</div>
+  <div class="kicker">II′ E7 · On-Device AI &amp; Closed-Loop Logic</div>
   <h1>On-Device TinyML &amp; Closed-Loop Policy</h1>
   <div class="subtitle">รันโมเดล <code>sg-mlp24-esc50-v1</code> (579 พารามิเตอร์ · 2.3 KB) บน ESP32-S3 และสั่งธง/แจ้งเตือนอัตโนมัติตามกติกาเวลา</div>
 
   <div class="stage">
-    <div style="margin-bottom:0.1in;">
-      <img src="assets/charts/diagram_ml_logic_editorial.svg" style="width:100%;max-height:2.42in;object-fit:contain;display:block;"/>
+    <div style="margin-bottom:0.04in;">
+      {inline_svg("diagram_ml_logic_editorial.svg")}
     </div>
 
     <div style="border-top:1px solid #e4e4e7;padding-top:0.12in;display:grid;grid-template-columns:0.86fr 1.54fr;gap:0.32in;align-items:center;">
       <div style="display:flex;flex-direction:column;gap:0.1in;">
         <div>
-          <div style="font-size:8.6pt;font-weight:700;color:#2563eb;letter-spacing:0.4px;margin-bottom:2px;">DATASET &amp; VALIDATION</div>
-          <div style="font-size:10.5pt;font-weight:700;color:#18181b;">ESC-50 เสียงจริง 100% (569 คลิป)</div>
-          <div style="font-size:8.6pt;color:#71717a;">แบ่ง 5-Fold Cross-Validation · ประเมินบน Fold 5 (n=114) ที่ไม่เคยเห็น</div>
+          <div class="label">DATASET &amp; VALIDATION</div>
+          <div style="font-size:11pt;font-weight:700;color:#18181b;">ทดสอบบนเสียงจริง ESC-50 Fold 5 (n=114)</div>
+          <div style="font-size:9pt;color:#71717a;line-height:1.45;">ชุดเทรน: ESC-50 จริง 50% + สังเคราะห์ 50%<br/>ชุดทดสอบเป็นเสียงจริงที่โมเดลไม่เคยเห็น</div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.14in;border-top:1px solid #f4f4f5;padding-top:0.09in;">
           <div>
@@ -778,7 +828,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
         </div>
       </div>
       <div>
-        <img src="assets/charts/mpl_ai_performance.png" style="width:100%;max-height:2.42in;object-fit:contain;display:block;"/>
+        <img src="assets/charts/mpl_ai_performance.png" style="width:100%;max-height:2.3in;object-fit:contain;display:block;"/>
       </div>
     </div>
   </div>
@@ -787,18 +837,18 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- ==================== SLIDE 8: LIVE DASHBOARD & 3D WEBGL ==================== -->
 <section class="slide">
   {top_nav(4, 8)}
-  <div class="kicker">User Interface · III.1 + M6 Embedded Web SPA &amp; 3D Bedroom Visualization</div>
+  <div class="kicker">III · M6 Dashboard</div>
   <h1>Live Dashboard &amp; 3D Visualization</h1>
   <div class="subtitle">ดูค่าเซนเซอร์เรียลไทม์ สั่งยกธง SG90 และตรวจสถานะฮาร์ดแวร์ได้ทั้งจาก ESP32 โดยตรง (<code>:80</code>) และ Next.js (<code>:3000</code>)</div>
 
   <div class="stage">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.26in;align-items:center;flex:1;">
       <div>
-        <img src="assets/dash_embedded_live.jpg" class="media-img" style="height:2.92in;object-fit:cover;object-position:top;"/>
+        <img src="assets/dash_embedded_live.jpg" class="media-img" style="height:3.3in;object-fit:cover;object-position:top;"/>
         <div class="cap"><strong>Overview Dashboard</strong> — สัญญาณเสียงสด · ไทม์ไลน์เหตุการณ์ · สั่งยก/เก็บธง SG90 แบบเรียลไทม์</div>
       </div>
       <div>
-        <img src="assets/dash_healthcheck.jpg" class="media-img" style="height:2.92in;object-fit:cover;object-position:top;"/>
+        <img src="assets/dash_healthcheck.jpg" class="media-img" style="height:3.3in;object-fit:cover;object-position:top;"/>
         <div class="cap"><strong>Devices &amp; Modules Healthcheck</strong> — ตรวจสถานะบอร์ด, บัส I²S/I²C, MAC, RSSI และ PicoMQTT สด</div>
       </div>
     </div>
@@ -827,7 +877,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- ==================== SLIDE 9: LIVE DEMONSTRATION FLOW ==================== -->
 <section class="slide">
   {top_nav(4, 9)}
-  <div class="kicker">Live Demo · V. การสาธิตการทำงานจริงหน้าชั้นเรียน (5 ขั้นตอน · ~2.5 นาที)</div>
+  <div class="kicker">V · Live Demo</div>
   <h1>Live Demonstration Flow</h1>
   <div class="subtitle">พิสูจน์ครบทุกข้อบังคับ M1–M7 และ Embedded Depth E1–E8 บนฮาร์ดแวร์จริงทั้ง 2 บอร์ด</div>
 
@@ -856,7 +906,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- ==================== SLIDE 10: TEST MATRIX & AUTO-RECOVERY ==================== -->
 <section class="slide">
   {top_nav(5, 10)}
-  <div class="kicker">Testing &amp; Robustness · IV.1 Test Matrix (3 คะแนน) + III.3 Auto-Recovery</div>
+  <div class="kicker">IV · Test Matrix &amp; Robustness</div>
   <h1>Test Matrix &amp; Auto-Recovery</h1>
   <div class="subtitle">ทดสอบครบทั้งภาวะปกติ (Normal) · ภาวะสุดขีด (Edge) · และภาวะขัดข้อง (Failure) ผ่านครบ 7/7 กรณี</div>
 
@@ -883,7 +933,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
     </table>
 
     <div style="border-top:1px solid #e4e4e7;padding-top:0.12in;">
-      <div style="font-size:8.6pt;font-weight:700;color:#2563eb;letter-spacing:0.4px;margin-bottom:4px;">AUTO-RECOVERY FLOW (WHEN WI-FI / POWER DROPS)</div>
+      <div class="label">AUTO-RECOVERY FLOW (WHEN WI-FI / POWER DROPS)</div>
       {RECOVERY_FLOW_SVG}
     </div>
   </div>
@@ -892,22 +942,25 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- ==================== SLIDE 11: QUANTITATIVE METRICS & COST (MATPLOTLIB) ==================== -->
 <section class="slide">
   {top_nav(5, 11)}
-  <div class="kicker">Quantitative Analysis · IV.2–3 ผลวัดเชิงปริมาณจริงและต้นทุนเปรียบเทียบ (7 คะแนน)</div>
+  <div class="kicker">IV · Quantitative Analysis</div>
   <h1>Benchmark Metrics &amp; Cost Analysis</h1>
   <div class="subtitle">สร้างจากข้อมูลทดสอบฮาร์ดแวร์จริงใน <code>benchmark_results.json</code> และ <code>ml/benchmark_report.json</code> (Matplotlib 300 DPI)</div>
 
   <div class="stage">
-    <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:0.24in;align-items:center;padding-bottom:0.1in;">
-      <div style="border-right:1px solid #f4f4f5;padding-right:0.18in;">
-        <img src="assets/charts/mpl_latency_distribution.png" style="width:100%;max-height:3.0in;object-fit:contain;display:block;"/>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:0.3in;align-items:start;padding-bottom:0.12in;">
+      <div style="border-right:1px solid #f4f4f5;padding-right:0.24in;">
+        <div class="label">Latency, measured on hardware</div>
+        <img src="assets/charts/mpl_latency_distribution.png" style="width:100%;max-height:2.75in;object-fit:contain;object-position:left top;display:block;"/>
       </div>
       <div>
-        <img src="assets/charts/mpl_reliability_and_resources.png" style="width:100%;max-height:3.0in;object-fit:contain;display:block;"/>
+        <div class="label">Reliability &amp; gateway resources</div>
+        <img src="assets/charts/mpl_reliability_and_resources.png" style="width:100%;max-height:2.75in;object-fit:contain;object-position:left top;display:block;"/>
       </div>
     </div>
 
-    <div style="border-top:1px solid #e4e4e7;padding-top:0.08in;">
-      <img src="assets/charts/mpl_cost_comparison.png" style="width:100%;max-height:1.86in;object-fit:contain;display:block;"/>
+    <div style="border-top:1px solid #e4e4e7;padding-top:0.12in;">
+      <div class="label">Cost vs commercial devices (estimated retail, THB)</div>
+      <img src="assets/charts/mpl_cost_comparison.png" style="width:100%;max-height:1.6in;object-fit:contain;object-position:left top;display:block;"/>
     </div>
   </div>
 </section>
@@ -915,7 +968,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- ==================== SLIDE 12: ENGINEERING FIXES, M1-M8 & TEAM G31 ==================== -->
 <section class="slide">
   {top_nav(5, 12)}
-  <div class="kicker">Summary &amp; Team · บทเรียนทางวิศวกรรม · ความครบถ้วน M1–M8 &amp; ทีมงาน G31</div>
+  <div class="kicker">Summary · Lessons, M1–M8 &amp; Team</div>
   <h1>Key Engineering Fixes &amp; Team G31</h1>
   <div class="subtitle">ปัญหาหน้างานที่แก้จบจริงบนฮาร์ดแวร์ · เช็กลิสต์ส่งงานครบทุกข้อ · พร้อมเปิดรับคำถาม (Q&amp;A)</div>
 
@@ -923,7 +976,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
     <div style="display:grid;grid-template-columns:1.05fr 1.05fr;gap:0.4in;align-items:start;flex:1;">
       <!-- Left: Problem -> Fix open list -->
       <div>
-        <div style="font-size:8.8pt;font-weight:700;color:#2563eb;letter-spacing:0.4px;margin-bottom:8px;">REAL HARDWARE PROBLEMS SOLVED</div>
+        <div class="label">REAL HARDWARE PROBLEMS SOLVED</div>
         <table class="clean">
           <tbody>
             <tr>
@@ -946,7 +999,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
         </table>
 
         <div style="border-top:1px solid #e4e4e7;margin-top:0.18in;padding-top:0.14in;">
-          <div style="font-size:8.8pt;font-weight:700;color:#2563eb;letter-spacing:0.4px;margin-bottom:8px;">MANDATORY REQUIREMENTS (M1–M8)</div>
+          <div class="label">MANDATORY REQUIREMENTS (M1–M8)</div>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:8.8pt;">
             <div><span class="chk">✓</span> <strong>M1</strong> Sensors</div>
             <div><span class="chk">✓</span> <strong>M2</strong> Actuator</div>
@@ -963,8 +1016,8 @@ SLIDES_HTML = f"""<!DOCTYPE html>
       <!-- Right: Clean 2-Photo Team Collage & Directory -->
       <div>
         <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:0.14in;">
-          <img src="assets/team_firmware_session.jpg" class="media-img" style="height:2.45in;object-fit:cover;object-position:center 22%;"/>
-          <img src="assets/team_hardware_wiring.jpg" class="media-img" style="height:2.45in;object-fit:cover;object-position:center 28%;"/>
+          <img src="assets/team_firmware_session.jpg" class="media-img" style="height:3.2in;object-fit:cover;object-position:center 22%;"/>
+          <img src="assets/team_hardware_wiring.jpg" class="media-img" style="height:3.2in;object-fit:cover;object-position:center 28%;"/>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.12in 0.22in;margin-top:0.16in;font-size:8.8pt;">
           <div><strong>นายภัทรดนัย อัคราช</strong> <span style="color:#a1a1aa;">6833211521</span><div style="color:#71717a;">PM &amp; Test Lead</div></div>
@@ -987,25 +1040,37 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 """
 
 
+def find_chrome() -> str:
+    """Google Chrome on macOS, else $CHROME_BIN, else a Chromium on PATH."""
+    import shutil
+    for c in (CHROME, os.environ.get("CHROME_BIN", ""), "/opt/pw-browsers/chromium"):
+        if c and os.path.isfile(c):
+            return c
+    for name in ("google-chrome", "chromium", "chromium-browser", "chrome"):
+        if shutil.which(name):
+            return shutil.which(name)
+    raise SystemExit("No Chrome/Chromium found: set CHROME_BIN")
+
+
+def render_pdf(html_path: str, pdf_path: str) -> None:
+    subprocess.run([
+        find_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
+        "--no-pdf-header-footer", "--print-to-pdf-no-header",
+        "--virtual-time-budget=5000",
+        f"--print-to-pdf={pdf_path}", f"file://{html_path}",
+    ], check=True, stderr=subprocess.DEVNULL)
+
+
 def main():
+    # Copy kept in docs/submission/html/ (asset paths rewritten to resolve from there)
     with open(OUT_HTML, "w", encoding="utf-8") as f:
-        f.write(SLIDES_HTML)
+        f.write(SLIDES_HTML.replace('src="assets/', 'src="../../assets/').replace('url("assets/', 'url("../../assets/'))
 
     tmp_html = os.path.join(DOCS, "_tmp_slides_build.html")
     with open(tmp_html, "w", encoding="utf-8") as f:
         f.write(SLIDES_HTML)
-
     try:
-        cmd = [
-            CHROME,
-            "--headless=new",
-            "--disable-gpu",
-            "--no-sandbox",
-            "--print-to-pdf-no-header",
-            f"--print-to-pdf={OUT_PDF}",
-            f"file://{tmp_html}",
-        ]
-        subprocess.run(cmd, check=True)
+        render_pdf(tmp_html, OUT_PDF)
         print(f"Generated Slides PDF: {OUT_PDF} ({os.path.getsize(OUT_PDF)} bytes)")
     finally:
         if os.path.exists(tmp_html):

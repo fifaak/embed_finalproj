@@ -18,7 +18,7 @@ INK = "#18181b"
 MUTED = "#71717a"
 LINE = "#cbd5e1"
 HAIR = "#e4e4e7"
-FONT = "'Sukhumvit Set', 'Thonburi', 'Noto Sans Thai', -apple-system, sans-serif"
+FONT = "'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif"
 
 # Clean Lucide-style 24x24 thin-stroke icon paths (rendered scaled around center)
 ICONS = {
@@ -269,24 +269,24 @@ def build_embedded_editorial():
 
     cells = [
         # (col, row, tag, title, steps[(icon, label)], metric)
-        (0, 0, "E1 · HARDWARE ISR", "Hardware Mute Interrupt",
+        (1, 0, "E2 · INTERRUPT-DRIVEN I/O", "Hardware Mute Interrupt",
          [("zap", "KY-004"), ("cpu", "ISR <1ms"), ("mic", "Cut I²S")],
          "ตัดไมค์จริง · LED แดง · สถานะ MUTED"),
-        (1, 0, "E2 · I²C RECOVERY", "Pre-Boot Stuck-LOW Fix",
+        (2, 1, "E8 · LOW-LEVEL I²C DRIVER", "Register Driver + Bus Recovery",
          [("wind", "SDA=LOW"), ("refresh", "9-Clock"), ("shield", "Bus Ready")],
-         "ปลดค้างก่อน init AHT21 / ENS160 ทุกบูต"),
-        (2, 0, "E4 · STORE & REPLAY", "PSRAM Backlog & Dedup",
+         "ไดรเวอร์รีจิสเตอร์เอง · ปลดบัสค้างทุกบูต"),
+        (2, 0, "E4 · RELIABLE COMMS", "ACK · Dedup · Store & Replay",
          [("database", "PSRAM 600"), ("wifi", "Auto-Sync"), ("shield", "0% Loss")],
          "ซ้ำ 10/10 · Replay 20/20 ใน 1.98 วิ"),
-        (0, 1, "E5 · PRIVACY & TLS", "Zero-Trust Security",
+        (0, 1, "E5 · SECURITY", "CA-Verified TLS + Allowlist",
          [("trash", "0 B Audio"), ("lock", "Allowlist"), ("cloud", "CA-TLS")],
          "ตัด raw_audio 100% · ไม่มี Secret ใน Git"),
-        (1, 1, "E7 · DIRECT PWM", "SG90 Anti-Jitter Cut",
-         [("cpu", "LEDC 50Hz"), ("flag", "0°↔70°"), ("clock", "600ms Cut")],
-         "ตัด PWM หลัง 600ms · ไฟแยก 5V ไร้สั่น"),
-        (2, 1, "E8 · HYBRID STACK", "Dual-Core FreeRTOS",
+        (1, 1, "E7 · ON-DEVICE AI", "TinyML on ESP32-S3",
+         [("mic", "I²S 16 kHz"), ("brain", "MLP 579 p"), ("trash", "memset(0)")],
+         "Acc 71.9% (Fold 5, n=114) · 2.3 KB Flash"),
+        (0, 0, "E1 · RTOS MULTITASKING", "Dual-Core FreeRTOS",
          [("radio", "Core 0 Net"), ("brain", "Core 1 AI"), ("layout", "14.3% RAM")],
-         "PSRAM ว่าง 8.2 MB · Flash 33.5%"),
+         "5 Tasks บน 2 Core · Queue + Mutex"),
     ]
 
     for col, row, tag, title, steps, metric in cells:
@@ -331,53 +331,49 @@ def build_embedded_editorial():
 # 3. Slide 7: TinyML Pipeline + Closed-Loop Business Logic State Machine
 # ---------------------------------------------------------------------------
 def build_ml_logic_editorial():
-    w, h = 1120, 290
+    w, h = 1120, 262
     parts = []
 
-    # Row 1 Label
     parts.append(
-        f'<text x="8" y="18" font-family="{FONT}" font-size="10.5" font-weight="700" '
+        f'<text x="8" y="16" font-family="{FONT}" font-size="11.5" font-weight="700" '
         f'letter-spacing="0.8" fill="{ACCENT}">ON-MCU AUDIO AI PIPELINE  ·  579 PARAMS  ·  2.3 KB FLASH</text>'
     )
     ml_nodes = [
-        ("mic", 90, 74, "16 kHz PCM", "160ms Buffer"),
-        ("sliders", 315, 74, "20-D Features", "14 Goertzel + 6 DSP"),
-        ("cpu", 545, 74, "Dense 24 ReLU", "504 params · float32"),
-        ("layers", 775, 74, "Softmax 3-Class", "snore / talk / ambient"),
-        ("trash", 1010, 74, "memset(0) Wipe", "0 B Audio Saved"),
+        ("mic", 90, 72, "16 kHz PCM", "160ms Buffer"),
+        ("sliders", 315, 72, "20-D Features", "14 Goertzel + 6 DSP"),
+        ("cpu", 545, 72, "Dense 24 ReLU", "504 params · float32"),
+        ("layers", 775, 72, "Softmax 3-Class", "snore / talk / ambient"),
+        ("trash", 1010, 72, "memset(0) Wipe", "0 B Audio Saved"),
     ]
     for i, (ico, x, y, t, s) in enumerate(ml_nodes):
-        parts.append(node_el(ico, x, y, t, s, scale=1.28, title_size=12.8, sub_size=10.8))
+        parts.append(node_el(ico, x, y, t, s, scale=1.25, title_size=14, sub_size=12))
         if i < len(ml_nodes) - 1:
-            parts.append(curve_arrow(x + 56, y - 22, ml_nodes[i + 1][1] - 56, y - 22))
+            parts.append(curve_arrow(x + 62, y - 22, ml_nodes[i + 1][1] - 62, y - 22))
 
-    # Hairline divider between TinyML & Business Logic
-    parts.append(f'<line x1="8" y1="138" x2="1112" y2="138" stroke="{HAIR}" stroke-width="1.2"/>')
+    parts.append(f'<line x1="8" y1="124" x2="1112" y2="124" stroke="{HAIR}" stroke-width="1.2"/>')
 
-    # Row 2 Label
     parts.append(
-        f'<text x="8" y="162" font-family="{FONT}" font-size="10.5" font-weight="700" '
+        f'<text x="8" y="146" font-family="{FONT}" font-size="11.5" font-weight="700" '
         f'letter-spacing="0.8" fill="{ACCENT}">CLOSED-LOOP BUSINESS LOGIC  ·  GATEWAY POLICY STATE MACHINE</text>'
     )
     bl_nodes = [
-        ("eye", 110, 222, "1. Monitor", "Audio 1Hz + eCO₂"),
-        ("clock", 370, 222, "2. Confirm Rule", "≥20/30s หรือ >1200 ppm"),
-        ("bell", 665, 222, "3. Actuate & Alert", "SG90 70° · Buzzer · Discord"),
-        ("shield", 970, 222, "4. Cooldown / Mute", "60s Hold · KY-004 Override"),
+        ("eye", 110, 200, "1. Monitor", "Audio 1Hz + eCO₂"),
+        ("clock", 370, 200, "2. Confirm Rule", "≥20/30s หรือ >1200 ppm"),
+        ("bell", 665, 200, "3. Actuate & Alert", "SG90 70° · Buzzer · Discord"),
+        ("shield", 970, 200, "4. Cooldown / Mute", "60s Hold · KY-004 Override"),
     ]
     for i, (ico, x, y, t, s) in enumerate(bl_nodes):
-        parts.append(node_el(ico, x, y, t, s, scale=1.28, title_size=12.8, sub_size=10.8))
+        parts.append(node_el(ico, x, y, t, s, scale=1.25, title_size=14, sub_size=12))
         if i < len(bl_nodes) - 1:
-            parts.append(curve_arrow(x + 70, y - 22, bl_nodes[i + 1][1] - 70, y - 22))
+            parts.append(curve_arrow(x + 80, y - 22, bl_nodes[i + 1][1] - 80, y - 22))
 
-    # Subtle feedback loop dashed curve from Cooldown back to Monitor
     parts.append(
-        f'<path d="M 970 264 C 970 282, 110 282, 110 264" fill="none" '
+        f'<path d="M 970 240 C 970 258, 110 258, 110 240" fill="none" '
         f'stroke="{LINE}" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arr)"/>'
     )
-    parts.append('<rect x="345" y="268" width="390" height="18" fill="#ffffff"/>')
+    parts.append('<rect x="320" y="244" width="440" height="18" fill="#ffffff"/>')
     parts.append(
-        f'<text x="540" y="281" text-anchor="middle" font-family="{FONT}" font-size="10.2" '
+        f'<text x="540" y="257" text-anchor="middle" font-family="{FONT}" font-size="11.5" '
         f'fill="{MUTED}">กลับสู่โหมดเฝ้าระวังอัตโนมัติ (Non-Blocking · Zero Cloud Required)</text>'
     )
 

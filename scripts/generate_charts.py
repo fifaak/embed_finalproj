@@ -23,26 +23,30 @@ ML_JSON = os.path.join(ROOT, "ml", "benchmark_report.json")
 OUT_DIR = os.path.join(ROOT, "docs", "assets", "charts")
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# Register crisp macOS Thai font
-THAI_FONT_PATH = "/System/Library/Fonts/Supplemental/Thonburi.ttc"
-if not os.path.exists(THAI_FONT_PATH):
-    THAI_FONT_PATH = "/System/Library/Fonts/Supplemental/SukhumvitSet.ttc"
-if os.path.exists(THAI_FONT_PATH):
-    fm.fontManager.addfont(THAI_FONT_PATH)
-    THAI_FONT = fm.FontProperties(fname=THAI_FONT_PATH).get_name()
-else:
-    THAI_FONT = "DejaVu Sans"
+# Bundled fonts (docs/assets/fonts) so charts match the slide typography on any OS
+FONT_DIR = os.path.join(ROOT, "docs", "assets", "fonts")
+for _f in sorted(os.listdir(FONT_DIR)) if os.path.isdir(FONT_DIR) else []:
+    if _f.endswith(".ttf"):
+        fm.fontManager.addfont(os.path.join(FONT_DIR, _f))
+FONT = ["IBM Plex Sans Thai", "SG Symbols", "DejaVu Sans"]
 
+INK, MUTED, ACCENT, HAIR = "#18181b", "#71717a", "#2563eb", "#e4e4e7"
 plt.rcParams.update({
-    "font.family": THAI_FONT,
-    "axes.edgecolor": "#e4e4e7",
-    "axes.linewidth": 0.9,
+    "font.family": FONT,
+    "font.size": 9,
+    "axes.edgecolor": "#d4d4d8",
+    "axes.linewidth": 0.8,
     "axes.facecolor": "#ffffff",
     "figure.facecolor": "#ffffff",
-    "xtick.color": "#71717a",
-    "ytick.color": "#18181b",
-    "text.color": "#18181b",
+    "xtick.color": MUTED,
+    "ytick.color": INK,
+    "xtick.labelsize": 8.5,
+    "ytick.labelsize": 9,
+    "axes.labelcolor": MUTED,
+    "axes.labelsize": 8.5,
+    "text.color": INK,
     "axes.unicode_minus": False,
+    "legend.fontsize": 8.5,
 })
 
 bench = json.load(open(BENCH_JSON, encoding="utf-8"))
@@ -51,15 +55,23 @@ ml = json.load(open(ML_JSON, encoding="utf-8"))
 
 def save_fig(fig, name):
     out = os.path.join(OUT_DIR, name)
-    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.14, facecolor="#ffffff")
+    fig.savefig(out, dpi=300, facecolor="#ffffff")
     plt.close(fig)
     print(f"Saved {out} ({os.path.getsize(out)} bytes)")
 
 
-# ---------------------------------------------------------------------------
-# 1. Latency Distribution (Min / p50 / Mean / p95 / Max) from benchmark_results.json
-# ---------------------------------------------------------------------------
+def _clean(ax, grid_axis="x"):
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.spines["left"].set_color(HAIR)
+    ax.spines["bottom"].set_color(HAIR)
+    ax.tick_params(length=0, pad=5)
+    ax.grid(axis=grid_axis, linestyle="-", linewidth=0.6, color="#f4f4f5", zorder=0)
+
+
 def plot_latency():
+    """Slide 11 left slot (6.4 x 2.75 in). Only measured values are drawn:
+    node-01 ACK reports p50/p95 only, so it gets no min/max whisker."""
     n01 = bench["nodes_post_benchmark"][0]
     replay = bench["e4_reliability"]["backlog_replay_stats_ms"]
     rtt = bench["multi_node_scalability"]["e2e_rtt_stats_ms"]
@@ -67,250 +79,182 @@ def plot_latency():
     sg90 = bench["actuator_sg90"]["cycles_stats_ms"]
 
     rows = [
-        {
-            "label": f"GW Commit-to-ACK\n(node-01 จริง, n={n01['packets_received']})",
-            "min": 2.9, "p50": n01["ack_latency_p50_ms"], "mean": n01["ack_latency_p50_ms"],
-            "p95": n01["ack_latency_p95_ms"], "max": 4.2, "color": "#2563eb",
-            "note": f"p50={n01['ack_latency_p50_ms']:.2f} · p95={n01['ack_latency_p95_ms']:.2f} ms (เป้า <50 ms)",
-            "note_side": "right",
-        },
-        {
-            "label": f"E4 Backlog Replay\n(20 แพ็กเก็ต, n={replay['n']})",
-            "min": replay["min"], "p50": replay["p50"], "mean": replay["mean"],
-            "p95": replay["p95"], "max": replay["max"], "color": "#3b82f6",
-            "note": f"p50={replay['p50']:.1f} · p95={replay['p95']:.1f} ms (รวม 1.98 วิ)",
-            "note_side": "right",
-        },
-        {
-            "label": f"3-Node RTT @ 20 Hz\n(node-01+2 sim, n={rtt['n']})",
-            "min": rtt["min"], "p50": rtt["p50"], "mean": rtt["mean"],
-            "p95": rtt["p95"], "max": rtt["max"], "color": "#2563eb",
-            "note": f"p50={rtt['p50']:.1f} · p95={rtt['p95']:.1f} · max={rtt['max']:.0f} ms",
-            "note_side": "right",
-        },
-        {
-            "label": f"HTTP /api/dashboard\n(13.0 KB JSON, n={http['n']})",
-            "min": http["min"], "p50": http["p50"], "mean": http["mean"],
-            "p95": http["p95"], "max": http["max"], "color": "#64748b",
-            "note": f"p50={http['p50']:.1f} · mean={http['mean']:.0f} ms",
-            "note_side": "above",
-        },
-        {
-            "label": f"SG90 Cycle GPIO 2\n(รวม 600ms release, n={sg90['n']})",
-            "min": sg90["min"], "p50": sg90["p50"], "mean": sg90["mean"],
-            "p95": sg90["p95"], "max": sg90["max"], "color": "#18181b",
-            "note": f"mean={sg90['mean']:.1f}±{sg90['std']:.0f} ms",
-            "note_side": "left",
-        },
+        ("GW commit-to-ACK", f"node-01, n={n01['packets_received']}",
+         None, n01["ack_latency_p50_ms"], None, n01["ack_latency_p95_ms"], None,
+         f"p50 {n01['ack_latency_p50_ms']:.2f} · p95 {n01['ack_latency_p95_ms']:.2f} ms", ACCENT),
+        ("E4 backlog replay", f"20 packets, n={replay['n']}",
+         replay["min"], replay["p50"], replay["mean"], replay["p95"], replay["max"],
+         f"p50 {replay['p50']:.1f} · p95 {replay['p95']:.1f} ms", ACCENT),
+        ("3-node RTT @ 20 Hz", f"node-01 + 2 sim, n={rtt['n']}",
+         rtt["min"], rtt["p50"], rtt["mean"], rtt["p95"], rtt["max"],
+         f"p50 {rtt['p50']:.1f} · p95 {rtt['p95']:.1f} ms", ACCENT),
+        ("HTTP /api/dashboard", f"13.0 KB JSON, n={http['n']}",
+         http["min"], http["p50"], http["mean"], http["p95"], http["max"],
+         f"p50 {http['p50']:.1f} · mean {http['mean']:.0f} ms", "#71717a"),
+        ("SG90 flag cycle", f"incl. 600 ms release, n={sg90['n']}",
+         sg90["min"], sg90["p50"], sg90["mean"], sg90["p95"], sg90["max"],
+         f"mean {sg90['mean']:.0f} ± {sg90['std']:.0f} ms", INK),
     ]
 
-    fig, ax = plt.subplots(figsize=(6.8, 3.55))
-    y_pos = np.arange(len(rows))[::-1]
+    fig, ax = plt.subplots(figsize=(6.4, 2.75))
+    fig.subplots_adjust(left=0.25, right=0.985, top=0.89, bottom=0.19)
+    ys = np.arange(len(rows))[::-1]
+    ax.axvline(50, color=ACCENT, linestyle=":", linewidth=1.0, alpha=0.6, zorder=1)
+    ax.text(58, len(rows) - 0.42, "target < 50 ms", fontsize=8, color=ACCENT, va="bottom")
 
-    ax.axvline(50, color="#2563eb", linestyle=":", linewidth=1.0, alpha=0.55, zorder=1)
-    ax.axvline(500, color="#a1a1aa", linestyle="--", linewidth=0.9, alpha=0.65, zorder=1)
-    ax.text(500, 4.48, "เป้า RTT <500ms", fontsize=7.5, color="#71717a", ha="center")
-
-    for y, r in zip(y_pos, rows):
-        # Min-Max whisker
-        ax.plot([r["min"], r["max"]], [y, y], color="#64748b", linewidth=2.0, zorder=2)
-        ax.plot([r["min"], r["min"]], [y - 0.14, y + 0.14], color="#64748b", linewidth=1.8, zorder=2)
-        ax.plot([r["max"], r["max"]], [y - 0.14, y + 0.14], color="#64748b", linewidth=1.8, zorder=2)
-        # Thick bar from min to p95 (or p50 to p95)
-        bar_left = min(r["p50"], r["mean"]) if r["max"] - r["min"] > 50 else r["min"]
-        bar_w = max(r["p95"] - bar_left, 18.0)
-        ax.barh(y, bar_w, left=bar_left, height=0.38, color=r["color"], alpha=0.88, edgecolor="none", zorder=3)
-        # p50 marker (white vertical line) & Mean diamond
-        ax.plot([r["p50"], r["p50"]], [y - 0.19, y + 0.19], color="#ffffff", linewidth=2.2, zorder=4)
-        ax.scatter([r["mean"]], [y], color="#0f172a", edgecolor="#ffffff", marker="D", s=34, zorder=5)
-
-        if r["note_side"] == "right":
-            tx = max(r["max"], bar_left + bar_w) + 22
-            if tx < 72:
-                tx = 72
-            ax.text(tx, y, r["note"], va="center", ha="left",
-                    fontsize=8.2, fontweight="bold", color=r["color"],
-                    bbox=dict(facecolor="#ffffff", edgecolor="none", pad=0.8, alpha=0.92), zorder=6)
-        elif r["note_side"] == "above":
-            ax.text(r["p50"] + 65, y + 0.27, r["note"], va="bottom", ha="left",
-                    fontsize=8.2, fontweight="bold", color=r["color"],
-                    bbox=dict(facecolor="#ffffff", edgecolor="none", pad=0.6, alpha=0.92), zorder=6)
+    for y, (name, sub, mn, p50, mean, p95, mx, note, col) in zip(ys, rows):
+        if mn is not None:
+            ax.plot([mn, mx], [y, y], color="#a1a1aa", linewidth=1.3, zorder=2)
+            for v in (mn, mx):
+                ax.plot([v, v], [y - 0.12, y + 0.12], color="#a1a1aa", linewidth=1.3, zorder=2)
+        ax.barh(y, max(p95 - p50, 12), left=p50, height=0.36, color=col, edgecolor="none", zorder=3)
+        if mean is not None:
+            ax.scatter([mean], [y], color="#ffffff", edgecolor=INK, marker="D", s=22, linewidth=1.1, zorder=5)
+        right = max(v for v in (mx, p95, p50 + 12) if v is not None)
+        if right > 1000 and (mn or p50) > 500:
+            ax.text((mn or p50) - 20, y, note, va="center", ha="right", fontsize=8.5, fontweight="bold", color=col)
+        elif right > 1000:
+            ax.text(p50, y + 0.24, note, va="bottom", ha="left", fontsize=8.5, fontweight="bold", color=col)
         else:
-            ax.text(r["min"] - 24, y, r["note"], va="center", ha="right",
-                    fontsize=8.2, fontweight="bold", color=r["color"],
-                    bbox=dict(facecolor="#ffffff", edgecolor="none", pad=0.6, alpha=0.92), zorder=6)
+            ax.text(right + 22, y, note, va="center", ha="left", fontsize=8.5, fontweight="bold", color=col)
 
-    ax.set_yticks(y_pos)
-    ax.set_yticklabels([r["label"] for r in rows], fontsize=8.4, fontweight="bold")
-    ax.set_xlim(0, 1420)
-    ax.set_ylim(-0.55, 4.65)
-    ax.set_xlabel("ความหน่วงเวลา (มิลลิวินาที — ms)", fontsize=9, fontweight="bold", color="#334155")
-    ax.set_title("การกระจายตัวของความหน่วงจริง (Min / p50 / Mean / p95 / Max)", fontsize=10.5, fontweight="bold", pad=10, loc="left")
-    ax.grid(axis="x", linestyle="--", alpha=0.45, color="#cbd5e1", zorder=0)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+    ax.set_yticks(ys)
+    ax.set_yticklabels([""] * len(rows))
+    for y, r in zip(ys, rows):
+        ax.text(-0.02, y + 0.13, r[0], transform=ax.get_yaxis_transform(), ha="right", va="center",
+                fontsize=9, fontweight="bold", color=INK)
+        ax.text(-0.02, y - 0.2, r[1], transform=ax.get_yaxis_transform(), ha="right", va="center",
+                fontsize=8, color=MUTED)
+    ax.set_xlim(0, 1400)
+    ax.set_xticks([0, 200, 400, 600, 800, 1000, 1200])
+    ax.set_ylim(-0.6, len(rows) - 0.2)
+    ax.set_xlabel("latency (ms)")
+    _clean(ax, "x")
 
-    # Compact legend
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
     handles = [
-        Patch(facecolor="#2563eb", alpha=0.88, label="ช่วง p50–p95"),
-        Line2D([0], [0], color="#64748b", lw=2, label="ช่วง Min–Max"),
-        Line2D([0], [0], marker="D", color="w", markerfacecolor="#0f172a", markersize=6, label="ค่าเฉลี่ย (Mean)"),
+        Patch(facecolor=ACCENT, label="p50 to p95"),
+        Line2D([0], [0], color="#a1a1aa", lw=1.3, label="min to max"),
+        Line2D([0], [0], marker="D", color="w", markerfacecolor="#ffffff", markeredgecolor=INK, markersize=5, label="mean"),
     ]
-    ax.legend(handles=handles, loc="upper right", frameon=False, fontsize=7.6)
+    ax.legend(handles=handles, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=3, frameon=False,
+              fontsize=8, handlelength=1.4, columnspacing=1.2, borderaxespad=0.2)
     save_fig(fig, "mpl_latency_distribution.png")
 
 
-# ---------------------------------------------------------------------------
-# 2. Reliability Bars + ESP32-S3 Memory Donuts
-# ---------------------------------------------------------------------------
 def plot_reliability_and_resources():
-    fig = plt.figure(figsize=(5.5, 3.65))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.25, 1.0], hspace=0.42, wspace=0.18)
-
-    # Top: horizontal bar chart
-    ax_bar = fig.add_subplot(gs[0, :])
-    labels = [
-        "3-Node Delivery (60/60)",
-        "E4 ตัดแพ็กเก็ตซ้ำ (10/10)",
-        "E4 Backlog Replay (20/20)",
-        "AI ESC-50 Fold 5 (F1)",
-    ][::-1]
+    """Slide 11 right slot (5.1 x 2.75 in)."""
+    fig = plt.figure(figsize=(5.1, 2.75))
+    gs = fig.add_gridspec(1, 1, left=0.36, right=0.88, top=0.97, bottom=0.55)
+    ax_bar = fig.add_subplot(gs[0, 0])
+    labels = ["3-node delivery (60/60)", "E4 dedup (10/10)", "E4 backlog replay (20/20)", "AI Fold 5 macro-F1"][::-1]
     vals = [100.0, 100.0, 100.0, ml["test_macro_f1"] * 100.0][::-1]
-    colors = ["#2563eb", "#2563eb", "#3b82f6", "#18181b"][::-1]
+    colors = [ACCENT, ACCENT, ACCENT, INK][::-1]
     y = np.arange(len(labels))
-    ax_bar.barh(y, [100]*4, height=0.52, color="#f4f4f5", zorder=1)
-    ax_bar.barh(y, vals, height=0.52, color=colors, zorder=2)
+    ax_bar.barh(y, [100] * 4, height=0.5, color="#f4f4f5", zorder=1)
+    ax_bar.barh(y, vals, height=0.5, color=colors, zorder=2)
     for yi, v, c in zip(y, vals, colors):
-        ax_bar.text(102.5, yi, f"{v:.1f}%" if v < 100 else "100%", va="center", ha="left",
-                    fontsize=8.6, fontweight="bold", color=c)
+        ax_bar.text(103, yi, f"{v:.1f}%" if v < 100 else "100%", va="center", ha="left",
+                    fontsize=8.5, fontweight="bold", color=c)
     ax_bar.set_yticks(y)
-    ax_bar.set_yticklabels(labels, fontsize=8.4, fontweight="bold")
-    ax_bar.set_xlim(0, 118)
-    ax_bar.set_xticks([0, 25, 50, 75, 100])
-    ax_bar.set_xticklabels(["0%", "25%", "50%", "75%", "100%"], fontsize=7.8)
-    ax_bar.set_title("อัตราความสำเร็จ E4/AI & การใช้ทรัพยากร ESP32-S3", fontsize=10.3, fontweight="bold", loc="left", pad=8)
-    ax_bar.spines["top"].set_visible(False)
-    ax_bar.spines["right"].set_visible(False)
-    ax_bar.grid(axis="x", linestyle=":", alpha=0.45, color="#cbd5e1")
+    ax_bar.set_yticklabels(labels, fontsize=8.5)
+    ax_bar.set_xlim(0, 100)
+    ax_bar.set_xticks([])
+    for side in ("top", "right", "bottom", "left"):
+        ax_bar.spines[side].set_visible(False)
+    ax_bar.tick_params(length=0, pad=6)
 
-    # Bottom: 3 Donut charts for Gateway resources
     donuts = [
-        ("Internal RAM", 14.3, "#2563eb", "14.3%\nใช้งาน"),
-        ("App Flash", 33.5, "#18181b", "33.5%\n(1.12 MB)"),
-        ("PSRAM Heap", 95.0, "#3b82f6", "8.2 MB\nว่างอยู่"),
+        ("Internal RAM", 14.3, ACCENT, "14.3%", "used"),
+        ("App Flash", 33.5, INK, "33.5%", "1.12 MB"),
+        ("PSRAM heap", 95.0, ACCENT, "8.2 MB", "free"),
     ]
-    for idx, (title, pct, col, center_txt) in enumerate(donuts):
-        ax_d = fig.add_subplot(gs[1, idx])
-        ax_d.pie(
-            [pct, 100 - pct],
-            colors=[col, "#f4f4f5"],
-            startangle=90,
-            counterclock=False,
-            wedgeprops=dict(width=0.28, edgecolor="#ffffff", linewidth=1.2),
-        )
-        ax_d.text(0, 0, center_txt, ha="center", va="center", fontsize=8.0, fontweight="bold", color=col)
-        ax_d.set_xlabel(title, fontsize=8.3, fontweight="bold", color="#52525b", labelpad=2)
+    sub = fig.add_gridspec(1, 3, left=0.06, right=0.94, top=0.45, bottom=0.1, wspace=0.25)
+    for idx, (title, pct, col, big, small) in enumerate(donuts):
+        ax_d = fig.add_subplot(sub[0, idx])
+        ax_d.pie([pct, 100 - pct], colors=[col, "#f4f4f5"], startangle=90, counterclock=False,
+                 wedgeprops=dict(width=0.22, edgecolor="#ffffff", linewidth=1.0))
+        ax_d.text(0, 0.12, big, ha="center", va="center", fontsize=9, fontweight="bold", color=col)
+        ax_d.text(0, -0.22, small, ha="center", va="center", fontsize=7.5, color=MUTED)
+        ax_d.text(0, -1.32, title, ha="center", va="center", fontsize=8.5, color=INK)
         ax_d.set_aspect("equal")
-
     save_fig(fig, "mpl_reliability_and_resources.png")
 
 
-# ---------------------------------------------------------------------------
-# 3. Cost Comparison Bar Chart vs 4 Commercial Products
-# ---------------------------------------------------------------------------
 def plot_cost_comparison():
-    fig, ax = plt.subplots(figsize=(12.2, 2.05))
+    """Slide 11 bottom slot (12.1 x 1.6 in). Prices are the team's estimates."""
+    fig, ax = plt.subplots(figsize=(12.1, 1.6))
+    fig.subplots_adjust(left=0.17, right=0.99, top=0.97, bottom=0.17)
     items = [
-        ("SleepGuardian G31 (ของเรา)", 2400, "#2563eb", "~฿2,400 — ครบทั้ง eCO2/TVOC + On-MCU Audio AI + ธง SG90 ออฟไลน์ + Privacy"),
-        ("Qingping Air Monitor Lite", 2600, "#d4d4d8", "~฿2,600 (วัดเฉพาะ CO2/PM2.5/T/RH · ไม่มี Audio AI / แอคชูเอเตอร์)"),
-        ("Eve Room (HomeKit)", 3800, "#d4d4d8", "~฿3,800 (วัดเฉพาะ VOC/T/RH · ไม่มี Audio AI / แอคชูเอเตอร์)"),
-        ("Amazon Halo Rise", 5000, "#a1a1aa", "~฿5,000 (พึ่ง Cloud ตลอดเวลา · ไม่วัด CO2)"),
-        ("Withings Sleep Analyzer", 5500, "#a1a1aa", "~฿5,500 (ระบบปิด · ไม่วัดสภาพอากาศในห้อง)"),
+        ("SleepGuardian G31", 2400, ACCENT, "~฿2,400 · eCO2/TVOC + on-MCU audio AI + offline SG90 flag + privacy"),
+        ("Qingping Air Monitor Lite", 2600, "#d4d4d8", "~฿2,600 · CO2/PM2.5/T/RH only, no audio AI or actuator"),
+        ("Eve Room (HomeKit)", 3800, "#d4d4d8", "~฿3,800 · VOC/T/RH only, no audio AI or actuator"),
+        ("Amazon Halo Rise", 5000, "#d4d4d8", "~฿5,000 · cloud-dependent, no CO2"),
+        ("Withings Sleep Analyzer", 5500, "#d4d4d8", "~฿5,500 · closed system, no room air sensing"),
     ][::-1]
-
     y = np.arange(len(items))
-    bars = ax.barh(y, [x[1] for x in items], height=0.56, color=[x[2] for x in items], edgecolor="none", zorder=2)
+    ax.barh(y, [x[1] for x in items], height=0.56, color=[x[2] for x in items], edgecolor="none", zorder=2)
     for yi, (name, price, col, desc) in zip(y, items):
-        is_ours = "SleepGuardian" in name
-        ax.text(price + 90, yi, desc, va="center", ha="left",
-                fontsize=8.5, fontweight="bold" if is_ours else "normal",
-                color="#2563eb" if is_ours else "#52525b")
-
+        ours = name.startswith("SleepGuardian")
+        ax.text(price + 80, yi, desc, va="center", ha="left", fontsize=8.5,
+                fontweight="bold" if ours else "normal", color=ACCENT if ours else "#52525b")
     ax.set_yticks(y)
-    ax.set_yticklabels([x[0] for x in items], fontsize=8.8, fontweight="bold")
-    ax.get_yticklabels()[-1].set_color("#2563eb")
-    ax.set_xlim(0, 9600)
+    ax.set_yticklabels([x[0] for x in items], fontsize=9)
+    ax.get_yticklabels()[-1].set_color(ACCENT)
+    ax.get_yticklabels()[-1].set_fontweight("bold")
+    ax.set_xlim(0, 10200)
     ax.set_xticks([0, 2000, 4000, 6000])
-    ax.set_xticklabels(["฿0", "฿2,000", "฿4,000", "฿6,000"], fontsize=8.3)
-    ax.set_title("เปรียบเทียบต้นทุนโดยประมาณ (บาท) และความสามารถหลักเทียบผลิตภัณฑ์เชิงพาณิชย์", fontsize=10.2, fontweight="bold", loc="left", pad=6, color="#18181b")
-    ax.grid(axis="x", linestyle="--", alpha=0.45, color="#e4e4e7", zorder=0)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+    ax.set_xticklabels(["฿0", "฿2,000", "฿4,000", "฿6,000"])
+    _clean(ax, "x")
     save_fig(fig, "mpl_cost_comparison.png")
 
 
-# ---------------------------------------------------------------------------
-# 4. On-MCU Audio AI Performance (Confusion Matrix + Per-Class P/R/F1)
-# ---------------------------------------------------------------------------
 def plot_ai_performance():
+    """Slide 7 right slot (7.4 x 2.3 in). Confusion matrix + per-class P/R/F1 on Fold 5."""
     cm = np.array(ml["confusion_matrix"])
-    classes = ml["classes"]
-
-    # Compute exact precision, recall, f1 from cm
     tp = np.diag(cm)
     precision = tp / cm.sum(axis=0)
     recall = tp / cm.sum(axis=1)
     f1 = 2 * precision * recall / (precision + recall)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.8, 3.05), gridspec_kw={"width_ratios": [1.0, 1.25], "wspace": 0.32})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 2.3), gridspec_kw={"width_ratios": [1.0, 1.55]})
+    fig.subplots_adjust(left=0.13, right=0.99, top=0.86, bottom=0.21, wspace=0.28)
 
-    # Left: Confusion Matrix
-    im = ax1.imshow(cm, cmap="Blues", vmin=0, vmax=32)
-    ax1.set_xticks(range(3))
-    ax1.set_yticks(range(3))
-    ax1.set_xticklabels(["ambient", "snore", "talking\n_alarm"], fontsize=8.2, fontweight="bold")
-    ax1.set_yticklabels(["ambient", "snore", "talking\n_alarm"], fontsize=8.2, fontweight="bold")
-    ax1.set_xlabel("Predicted Class", fontsize=8.5, fontweight="bold", color="#334155")
-    ax1.set_ylabel("True Class (ESC-50 Fold 5)", fontsize=8.5, fontweight="bold", color="#334155")
-    ax1.set_title("Confusion Matrix (n=114 เสียงจริง)", fontsize=9.6, fontweight="bold", pad=8)
-
+    from matplotlib.colors import LinearSegmentedColormap
+    cmap = LinearSegmentedColormap.from_list("sg", ["#ffffff", "#dbeafe", ACCENT])
+    ax1.imshow(cm, cmap=cmap, vmin=0, vmax=32)
+    names = ["ambient", "snore", "talk/alarm"]
+    ax1.set_xticks(range(3)); ax1.set_yticks(range(3))
+    ax1.set_xticklabels(names, fontsize=8.5); ax1.set_yticklabels(names, fontsize=8.5)
+    ax1.set_xlabel("predicted"); ax1.set_ylabel("true (Fold 5)")
+    ax1.tick_params(length=0)
+    for sp in ax1.spines.values():
+        sp.set_visible(False)
     for i in range(3):
         for j in range(3):
             v = cm[i, j]
-            ax1.text(j, i, str(v), ha="center", va="center",
-                     fontsize=11.5, fontweight="bold",
-                     color="#ffffff" if v >= 18 else "#0f172a")
+            ax1.text(j, i, str(v), ha="center", va="center", fontsize=10.5, fontweight="bold",
+                     color="#ffffff" if v >= 18 else INK)
 
-    # Right: Grouped Precision / Recall / F1 Bar Chart
     x = np.arange(3)
-    w = 0.25
-    b1 = ax2.bar(x - w, precision * 100, w, label="Precision", color="#2563eb", zorder=3)
-    b2 = ax2.bar(x, recall * 100, w, label="Recall", color="#93c5fd", zorder=3)
-    b3 = ax2.bar(x + w, f1 * 100, w, label="F1-Score", color="#18181b", zorder=3)
-
-    for bars in (b1, b2, b3):
-        for bar in bars:
-            h = bar.get_height()
-            ax2.text(bar.get_x() + bar.get_width()/2, h + 2.2, f"{h:.0f}%",
-                     ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#27272a",
-                     bbox=dict(facecolor="#ffffff", edgecolor="none", pad=0.5, alpha=0.92), zorder=6)
-
-    ax2.axhline(ml["test_macro_f1"] * 100, color="#2563eb", linestyle="--", linewidth=1.2, zorder=2,
-                label=f"Macro-F1 = {ml['test_macro_f1']*100:.1f}%")
-    ax2.axhline(33.3, color="#a1a1aa", linestyle=":", linewidth=1.1, zorder=2, label="Random (33.3%)")
-
+    w = 0.26
+    series = [(precision, "precision", ACCENT), (recall, "recall", "#93c5fd"), (f1, "F1", INK)]
+    for k, (vals, lab, col) in enumerate(series):
+        bars = ax2.bar(x + (k - 1) * w, vals * 100, w * 0.92, label=lab, color=col, zorder=3)
+        for b in bars:
+            h = b.get_height()
+            ax2.text(b.get_x() + b.get_width() / 2, h + 2, f"{h:.0f}", ha="center", va="bottom",
+                     fontsize=7.5, color="#3f3f46")
+    ax2.axhline(33.3, color="#a1a1aa", linestyle=":", linewidth=1.0, zorder=2, label="random 33.3%")
     ax2.set_xticks(x)
-    ax2.set_xticklabels(["ambient\n(n=40)", "snore\n(n=35)", "talking_alarm\n(n=39)"], fontsize=8.3, fontweight="bold")
-    ax2.set_ylim(0, 122)
-    ax2.set_ylabel("คะแนน (%)", fontsize=8.6, fontweight="bold", color="#52525b")
-    ax2.set_title("Precision / Recall / F1 รายคลาส (On-MCU MLP 2.3 KB)", fontsize=9.6, fontweight="bold", pad=8)
-    ax2.grid(axis="y", linestyle="--", alpha=0.45, color="#e4e4e7", zorder=0)
-    ax2.spines["top"].set_visible(False)
-    ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper right", ncol=3, fontsize=6.9, frameon=False)
-
+    ax2.set_xticklabels(["ambient (n=40)", "snore (n=35)", "talk/alarm (n=39)"], fontsize=8.5)
+    ax2.set_ylim(0, 100)
+    ax2.set_yticks([0, 25, 50, 75, 100])
+    ax2.set_ylabel("score (%)")
+    _clean(ax2, "y")
+    ax2.legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=4, frameon=False, fontsize=8,
+               handlelength=1.0, columnspacing=1.0, borderaxespad=0.2)
     save_fig(fig, "mpl_ai_performance.png")
 
 

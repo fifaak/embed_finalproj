@@ -8,9 +8,18 @@
     size: 13.333in 7.5in;
     margin: 0;
   }
+  @font-face { font-family: "IBM Plex Sans Thai"; font-weight: 400; font-style: normal; src: url("../../assets/fonts/IBMPlexSansThai-Regular.ttf") format("truetype"); }
+  @font-face { font-family: "IBM Plex Sans Thai"; font-weight: 500; font-style: normal; src: url("../../assets/fonts/IBMPlexSansThai-Medium.ttf") format("truetype"); }
+  @font-face { font-family: "IBM Plex Sans Thai"; font-weight: 600; font-style: normal; src: url("../../assets/fonts/IBMPlexSansThai-SemiBold.ttf") format("truetype"); }
+  @font-face { font-family: "IBM Plex Sans Thai"; font-weight: 700; font-style: normal; src: url("../../assets/fonts/IBMPlexSansThai-Bold.ttf") format("truetype"); }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; src: url("../../assets/fonts/IBMPlexMono-Regular.ttf") format("truetype"); }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; src: url("../../assets/fonts/IBMPlexMono-Medium.ttf") format("truetype"); }
+  @font-face { font-family: "SG Symbols"; font-weight: 400; font-style: normal; src: url("../../assets/fonts/SGSymbols-Regular.ttf") format("truetype"); }
+  @font-face { font-family: "SG Symbols"; font-weight: 700; font-style: normal; src: url("../../assets/fonts/SGSymbols-Bold.ttf") format("truetype"); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: "Sukhumvit Set", "Thonburi", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "IBM Plex Sans Thai", "SG Symbols", sans-serif;
+    font-feature-settings: "kern" 1;
     background: #ffffff;
     color: #18181b;
     -webkit-print-color-adjust: exact;
@@ -55,7 +64,7 @@
     border-radius: 2px;
   }
   .nav-tab span {
-    font-size: 8.4pt;
+    font-size: 8.5pt;
     color: #a1a1aa;
     font-weight: 500;
     white-space: nowrap;
@@ -78,30 +87,42 @@
 
   /* ---------- Editorial Header Hierarchy ---------- */
   .kicker {
-    font-size: 10.2pt;
+    font-size: 10pt;
     font-weight: 600;
     color: #2563eb;
-    margin-bottom: 3px;
-    letter-spacing: 0.1px;
+    margin-bottom: 4px;
+    letter-spacing: 0.2px;
   }
   h1 {
-    font-size: 25.5pt;
-    font-weight: 800;
+    font-size: 26pt;
+    font-weight: 700;
     color: #18181b;
-    letter-spacing: -0.55px;
-    line-height: 1.14;
-    margin-bottom: 5px;
+    letter-spacing: -0.4px;
+    line-height: 1.15;
+    margin-bottom: 6px;
   }
   .subtitle {
-    font-size: 11.4pt;
+    font-size: 12pt;
     color: #52525b;
     font-weight: 400;
-    line-height: 1.4;
-    margin-bottom: 0.18in;
+    line-height: 1.45;
+    margin-bottom: 0.24in;
   }
+  .label {
+    font-size: 9pt;
+    font-weight: 700;
+    color: #2563eb;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .diagram { width: 100%; display: block; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .diagram text, svg.flow text { font-family: "IBM Plex Sans Thai", "SG Symbols", sans-serif; }
+  svg.flow { display: block; }
   code {
-    font-family: "SF Mono", "Menlo", monospace;
-    font-size: 0.87em;
+    font-family: "IBM Plex Mono", "SG Symbols", monospace;
+    font-size: 0.86em;
     background: #f4f4f5;
     color: #27272a;
     padding: 1.5px 6px;
@@ -129,24 +150,24 @@
   .spec-strip.cols-3 { grid-template-columns: repeat(3, 1fr); }
   .spec-strip.cols-2 { grid-template-columns: repeat(2, 1fr); }
   .spec-col h4 {
-    font-size: 9pt;
+    font-size: 9.5pt;
     font-weight: 700;
     color: #2563eb;
     margin-bottom: 6px;
   }
   .spec-col p {
-    font-size: 8.9pt;
+    font-size: 9.5pt;
     color: #3f3f46;
-    line-height: 1.55;
+    line-height: 1.5;
   }
   .spec-col .dim { color: #71717a; }
   .tech-row {
     display: flex;
     align-items: flex-start;
     gap: 6px;
-    font-size: 8.6pt;
+    font-size: 9.2pt;
     color: #3f3f46;
-    line-height: 1.42;
+    line-height: 1.45;
     margin-bottom: 3px;
   }
 
@@ -154,11 +175,11 @@
   table.clean {
     width: 100%;
     border-collapse: collapse;
-    font-size: 9.5pt;
+    font-size: 10pt;
   }
   table.clean th {
     text-align: left;
-    font-size: 8.4pt;
+    font-size: 8.5pt;
     font-weight: 700;
     color: #71717a;
     text-transform: uppercase;
@@ -173,13 +194,13 @@
     vertical-align: middle;
   }
   table.clean tr:last-child td { border-bottom: none; }
-  .chk { color: #2563eb; font-weight: 800; font-size: 11pt; }
+  .chk { color: #2563eb; font-weight: 700; font-size: 11pt; }
   .dash { color: #d4d4d8; font-weight: 600; }
 
   /* ---------- Subtle Typographic Pills ---------- */
   .tag {
     display: inline-block;
-    font-size: 7.7pt;
+    font-size: 8pt;
     font-weight: 700;
     padding: 2px 7px;
     border-radius: 4px;
@@ -188,7 +209,7 @@
   .tag.norm { background: #eff6ff; color: #2563eb; }
   .tag.edge { background: #f4f4f5; color: #3f3f46; }
   .tag.fail { background: #fef2f2; color: #dc2626; }
-  .tag.pass { color: #059669; font-weight: 800; font-size: 9pt; }
+  .tag.pass { color: #059669; font-weight: 700; font-size: 9pt; }
 
   /* ---------- Editorial Media Frames ---------- */
   .media-img {
@@ -208,9 +229,9 @@
     object-fit: contain;
   }
   .cap {
-    font-size: 8.5pt;
+    font-size: 9pt;
     color: #71717a;
-    margin-top: 6px;
+    margin-top: 8px;
   }
   .cap strong { color: #18181b; font-weight: 700; }
 
@@ -230,21 +251,21 @@
   .kpi-cell:first-child { padding-left: 0; }
   .kpi-cell:last-child { border-right: none; padding-right: 0; }
   .kpi-val {
-    font-size: 25.5pt;
-    font-weight: 800;
+    font-size: 26pt;
+    font-weight: 700;
     color: #2563eb;
     letter-spacing: -0.8px;
     line-height: 1.05;
   }
   .kpi-val.ink { color: #18181b; }
   .kpi-lbl {
-    font-size: 9.2pt;
+    font-size: 9.5pt;
     font-weight: 700;
     color: #18181b;
     margin-top: 4px;
   }
   .kpi-sub {
-    font-size: 8.4pt;
+    font-size: 9pt;
     color: #71717a;
     margin-top: 2px;
   }
@@ -259,7 +280,7 @@
   }
   .cover-title {
     font-size: 46pt;
-    font-weight: 800;
+    font-weight: 700;
     color: #18181b;
     letter-spacing: -1.4px;
     line-height: 1.04;
@@ -281,9 +302,9 @@
     padding-top: 0.16in;
     margin-top: 0.2in;
   }
-  .cover-stat-v { font-size: 16pt; font-weight: 800; color: #18181b; line-height: 1.1; }
+  .cover-stat-v { font-size: 16pt; font-weight: 700; color: #18181b; line-height: 1.1; }
   .cover-stat-v.blue { color: #2563eb; }
-  .cover-stat-l { font-size: 8.2pt; color: #71717a; margin-top: 3px; }
+  .cover-stat-l { font-size: 9pt; color: #71717a; margin-top: 3px; }
 </style>
 </head>
 <body>
@@ -321,7 +342,7 @@
       </div>
     </div>
     <div>
-      <img src="assets/3d_dorm_overview.jpg" class="media-img" style="height:4.3in;object-fit:cover;"/>
+      <img src="../../assets/3d_dorm_overview.jpg" class="media-img" style="height:4.3in;object-fit:cover;"/>
       <div class="cap" style="text-align:right;"><strong>3D Bedroom Digital Twin</strong> — Dual ESP32-S3 Sensor Node &amp; Standalone Gateway</div>
     </div>
   </div>
@@ -355,7 +376,7 @@
   <path d="M37.5 21.5A10.5 10.5 0 1 0 43.5 39A8.5 8.5 0 1 1 37.5 21.5Z" fill="#2563eb"/>
 </svg><span class="page-num">2</span></div>
 </header>
-  <div class="kicker">Problem &amp; Value · I. ปัญหาและเป้าหมายระบบ (5 คะแนน)</div>
+  <div class="kicker">I · Problem &amp; Value</div>
   <h1>ทำไมหอพักนิสิตจึงต้องการ SleepGuardian</h1>
   <div class="subtitle">รวมการแยกเสียงรบกวนบน MCU · คุณภาพอากาศ eCO₂/TVOC · และธงแจ้งเตือนออฟไลน์ไว้ในงบประหยัด โดยไม่บันทึกเสียงดิบ</div>
 
@@ -405,7 +426,27 @@
         </table>
       </div>
       <div style="border-left:1px solid #f4f4f5;padding-left:0.28in;">
-        <img src="assets/charts/diagram_problem_editorial.svg" style="width:100%;max-height:3.05in;object-fit:contain;display:block;"/>
+        <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320">
+  <defs>
+    <marker id="problemeditorial-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="problemeditorial-arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="500" height="320" fill="#ffffff"/>
+  <text x="12" y="18" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.8" fill="#2563eb">HOW SLEEPGUARDIAN SOLVES IT</text>
+  <g transform="translate(61.8,53.8) scale(1.35)" fill="none" stroke="#dc2626" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></g><text x="78" y="106" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12.8" font-weight="700" fill="#18181b">เสียงรบกวน</text><text x="78" y="124" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10.8" font-weight="400" fill="#71717a">กรน · คุย · นาฬิกา</text>
+  <g transform="translate(61.8,201.8) scale(1.35)" fill="none" stroke="#dc2626" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7A2.5 2.5 0 1 1 19 12H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></g><text x="78" y="254" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12.8" font-weight="700" fill="#18181b">อากาศอับในห้อง</text><text x="78" y="272" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10.8" font-weight="400" fill="#71717a">eCO₂ &gt;1,000 ppm</text>
+  <g transform="translate(234.2,126.2) scale(1.48)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="6"/><line x1="15" y1="1" x2="15" y2="6"/><line x1="9" y1="18" x2="9" y2="23"/><line x1="15" y1="18" x2="15" y2="23"/><line x1="1" y1="9" x2="6" y2="9"/><line x1="1" y1="15" x2="6" y2="15"/><line x1="18" y1="9" x2="23" y2="9"/><line x1="18" y1="15" x2="23" y2="15"/></g><text x="252" y="180" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="13.2" font-weight="700" fill="#18181b">Dual ESP32-S3</text><text x="252" y="198" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.0" font-weight="400" fill="#71717a">TinyML · 0 B Raw</text>
+  <g transform="translate(405.8,53.8) scale(1.35)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h13l-2.5 4.5L17 13H4"/></g><text x="422" y="106" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12.8" font-weight="700" fill="#18181b">เตือนกายภาพ</text><text x="422" y="124" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10.8" font-weight="400" fill="#71717a">ธง SG90 + Buzzer</text>
+  <g transform="translate(405.8,201.8) scale(1.35)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></g><text x="422" y="254" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12.8" font-weight="700" fill="#18181b">3D &amp; Discord</text><text x="422" y="272" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10.8" font-weight="400" fill="#71717a">ดูสด :80/:3000</text>
+  <path d="M 124.0 78.0 C 162.4 78.0, 165.6 138.0, 204.0 138.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#problemeditorial-arr)"/>
+  <path d="M 124.0 224.0 C 162.4 224.0, 165.6 158.0, 204.0 158.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#problemeditorial-arr)"/>
+  <path d="M 300.0 138.0 C 336.5 138.0, 339.5 78.0, 376.0 78.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#problemeditorial-arr)"/>
+  <path d="M 300.0 158.0 C 336.5 158.0, 339.5 224.0, 376.0 224.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#problemeditorial-arr)"/>
+</svg></div>
       </div>
     </div>
   </div>
@@ -420,13 +461,48 @@
   <path d="M37.5 21.5A10.5 10.5 0 1 0 43.5 39A8.5 8.5 0 1 1 37.5 21.5Z" fill="#2563eb"/>
 </svg><span class="page-num">3</span></div>
 </header>
-  <div class="kicker">Architecture · Dual ESP32-S3 Zero-Docker + On-Device TinyML</div>
+  <div class="kicker">II · System Architecture</div>
   <h1>System Architecture</h1>
   <div class="subtitle">จากเสียงดิบและอากาศจริงสู่ธงแจ้งเตือนและ 3D Dashboard ภายในบอร์ด ESP32-S3: <code>Local MQTT :1883</code> + <code>TLS Cloud</code></div>
 
   <div class="stage">
     <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:0.04in 0;">
-      <img src="assets/charts/diagram_arch_editorial.svg" style="width:100%;max-height:3.65in;object-fit:contain;display:block;"/>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340">
+  <defs>
+    <marker id="archeditorial-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="archeditorial-arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="340" fill="#ffffff"/>
+  <text x="175" y="20" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10" font-weight="600" letter-spacing="1.2" fill="#a1a1aa">BOARD 1 · SENSOR NODE</text>
+  <text x="450" y="20" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10" font-weight="600" letter-spacing="1.2" fill="#a1a1aa">EDGE MQTT</text>
+  <text x="670" y="20" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10" font-weight="600" letter-spacing="1.2" fill="#a1a1aa">BOARD 2 · GATEWAY</text>
+  <text x="955" y="20" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10" font-weight="600" letter-spacing="1.2" fill="#a1a1aa">ACTUATION · UI · CLOUD</text>
+  <g transform="translate(76.8,54.8) scale(1.52)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></g><text x="95" y="109" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="13.5" font-weight="700" fill="#18181b">INMP441 I²S</text><text x="95" y="127" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="400" fill="#71717a">16 kHz · 0 B Raw</text>
+  <g transform="translate(256.8,54.8) scale(1.52)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3a3.5 3.5 0 0 0-3.5 3.5c0 .7.2 1.3.5 1.8A3.5 3.5 0 0 0 4 11.5a3.5 3.5 0 0 0 2.2 3.2A3.5 3.5 0 0 0 9.5 21H12V3H9.5z"/><path d="M14.5 3A3.5 3.5 0 0 1 18 6.5c0 .7-.2 1.3-.5 1.8A3.5 3.5 0 0 1 20 11.5a3.5 3.5 0 0 1-2.2 3.2A3.5 3.5 0 0 1 14.5 21H12V3h2.5z"/></g><text x="275" y="109" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="13.5" font-weight="700" fill="#18181b">On-MCU TinyML</text><text x="275" y="127" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="400" fill="#71717a">20→24→3 · 2.3 KB</text>
+  <g transform="translate(256.8,204.8) scale(1.52)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 6 12 9 4 15 20 18 12 22 12"/></g><text x="275" y="259" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="13.5" font-weight="700" fill="#18181b">I²C Sensors</text><text x="275" y="277" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="400" fill="#71717a">MPU · MAX · RTC</text>
+  <g transform="translate(436.8,129.8) scale(1.52)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/></g><text x="455" y="184" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="13.5" font-weight="700" fill="#18181b">Local MQTT :1883</text><text x="455" y="202" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="400" fill="#71717a">QoS 1 · p50 3.45 ms</text>
+  <g transform="translate(651.8,104.8) scale(1.52)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g><text x="670" y="159" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="13.5" font-weight="700" fill="#18181b">GW Fusion &amp; Policy</text><text x="670" y="177" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="400" fill="#71717a">20/30s · Dedup · PSRAM</text>
+  <g transform="translate(651.8,234.8) scale(1.52)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7A2.5 2.5 0 1 1 19 12H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></g><text x="670" y="289" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="13.5" font-weight="700" fill="#18181b">AHT21 + ENS160</text><text x="670" y="307" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="400" fill="#71717a">eCO₂ · TVOC · T/RH</text>
+  <g transform="translate(866.8,39.8) scale(1.52)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h13l-2.5 4.5L17 13H4"/></g><text x="885" y="94" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="13.5" font-weight="700" fill="#18181b">SG90 + Buzzer</text><text x="885" y="112" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="400" fill="#71717a">0°↔70° · 600ms cut</text>
+  <g transform="translate(866.8,154.8) scale(1.52)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></g><text x="885" y="209" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="13.5" font-weight="700" fill="#18181b">Web SPA &amp; 3D</text><text x="885" y="227" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="400" fill="#71717a">:80 gzip · :3000</text>
+  <g transform="translate(866.8,259.8) scale(1.52)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></g><text x="885" y="314" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="13.5" font-weight="700" fill="#18181b">Cloud &amp; Alert</text><text x="885" y="332" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="400" fill="#71717a">ThingSpeak TLS · Discord</text>
+  <g transform="translate(1026.8,129.8) scale(1.52)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></g><text x="1045" y="184" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="13.5" font-weight="700" fill="#18181b">Closed-Loop</text><text x="1045" y="202" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="400" fill="#71717a">100% Offline Ready</text>
+  <path d="M 140.0 74.0 C 180.8 74.0, 184.2 74.0, 225.0 74.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#archeditorial-arr)"/>
+  <path d="M 330.0 82.0 C 369.4 82.0, 372.6 138.0, 412.0 138.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#archeditorial-arr)"/>
+  <path d="M 330.0 226.0 C 369.4 226.0, 372.6 156.0, 412.0 156.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#archeditorial-arr)"/>
+  <path d="M 512.0 148.0 C 559.0 148.0, 563.0 128.0, 610.0 128.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#archeditorial-arr)"/>
+  <path d="M 670.0 232.0 C 670.0 232.0, 670.0 192.0, 670.0 192.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#archeditorial-arr)"/>
+  <path d="M 732.0 118.0 C 779.0 118.0, 783.0 62.0, 830.0 62.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#archeditorial-arr)"/>
+  <path d="M 732.0 136.0 C 779.0 136.0, 783.0 174.0, 830.0 174.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#archeditorial-arr)"/>
+  <path d="M 732.0 150.0 C 779.0 150.0, 783.0 276.0, 830.0 276.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#archeditorial-arr)"/>
+  <path d="M 945.0 64.0 C 977.2 64.0, 979.8 134.0, 1012.0 134.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#archeditorial-arr)"/>
+  <path d="M 945.0 174.0 C 974.3 174.0, 976.7 148.0, 1006.0 148.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#archeditorial-arr)"/>
+  <path d="M 945.0 276.0 C 977.2 276.0, 979.8 160.0, 1012.0 160.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#archeditorial-arr)"/>
+</svg></div>
     </div>
 
     <div class="spec-strip cols-5">
@@ -444,7 +520,7 @@
       </div>
       <div class="spec-col">
         <h4>On-Device TinyML</h4>
-        <div class="tech-row"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M9.5 3a3.5 3.5 0 0 0-3.5 3.5A3.5 3.5 0 0 0 4 11.5a3.5 3.5 0 0 0 5.5 9.5H12V3H9.5z"/><path d="M14.5 3A3.5 3.5 0 0 1 18 6.5 3.5 3.5 0 0 1 20 11.5a3.5 3.5 0 0 1-5.5 9.5H12V3h2.5z"/></svg><span>ESC-50 Real Audio</span></div>
+        <div class="tech-row"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M9.5 3a3.5 3.5 0 0 0-3.5 3.5A3.5 3.5 0 0 0 4 11.5a3.5 3.5 0 0 0 5.5 9.5H12V3H9.5z"/><path d="M14.5 3A3.5 3.5 0 0 1 18 6.5 3.5 3.5 0 0 1 20 11.5a3.5 3.5 0 0 1-5.5 9.5H12V3h2.5z"/></svg><span>ESC-50 Fold 5 test (real)</span></div>
         <div class="tech-row"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg><span>20-D DSP + 14 Goertzel</span></div>
         <div class="tech-row"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg><span>MLP 24 ReLU · 2.3 KB</span></div>
       </div>
@@ -457,7 +533,7 @@
       <div class="spec-col">
         <h4>Cloud &amp; Security</h4>
         <div class="tech-row"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>ThingSpeak TLS :8883</span></div>
-        <div class="tech-row"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Discord HTTPS Webhook</span></div>
+        <div class="tech-row"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Discord Bot API (TLS)</span></div>
         <div class="tech-row"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Allowlist · 0 B Raw</span></div>
       </div>
     </div>
@@ -473,22 +549,22 @@
   <path d="M37.5 21.5A10.5 10.5 0 1 0 43.5 39A8.5 8.5 0 1 1 37.5 21.5Z" fill="#2563eb"/>
 </svg><span class="page-num">4</span></div>
 </header>
-  <div class="kicker">Placement &amp; Scalability · II.2 การติดตั้งในห้องจริงและการขยายระบบหลายโหนด</div>
+  <div class="kicker">II · Placement &amp; Scalability</div>
   <h1>3D Room Placement &amp; Multi-Node Scalability</h1>
   <div class="subtitle">รองรับการขยายจาก 1 เป็น N โหนดผ่าน <code>sleepguardian/node/&lt;id&gt;/telemetry</code> โดยไม่แก้โค้ด Gateway</div>
 
   <div class="stage">
     <div style="display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:0.18in;align-items:center;flex:1;">
       <div>
-        <img src="assets/3d_dorm_dataflow.jpg" class="media-contain" style="height:2.62in;"/>
+        <img src="../../assets/3d_dorm_dataflow.jpg" class="media-img" style="height:3.2in;object-fit:cover;"/>
         <div class="cap"><strong>Data Flow ในห้องนอนจริง</strong> — Wi-Fi Local MQTT + SG90 + Cloud TLS</div>
       </div>
       <div>
-        <img src="assets/3d_node_xray.jpg" class="media-contain" style="height:2.62in;"/>
+        <img src="../../assets/3d_node_xray.jpg" class="media-img" style="height:3.2in;object-fit:cover;"/>
         <div class="cap"><strong>Board 1 X-Ray</strong> — โหนดหัวเตียง (INMP441 + I²C + ปุ่ม Mute)</div>
       </div>
       <div>
-        <img src="assets/3d_gateway_xray.jpg" class="media-contain" style="height:2.62in;"/>
+        <img src="../../assets/3d_gateway_xray.jpg" class="media-img" style="height:3.2in;object-fit:cover;"/>
         <div class="cap"><strong>Board 2 X-Ray</strong> — เกตเวย์โต๊ะทำงาน (AHT21/ENS160 + SG90)</div>
       </div>
     </div>
@@ -523,18 +599,18 @@
   <path d="M37.5 21.5A10.5 10.5 0 1 0 43.5 39A8.5 8.5 0 1 1 37.5 21.5Z" fill="#2563eb"/>
 </svg><span class="page-num">5</span></div>
 </header>
-  <div class="kicker">Hardware · III.1 ต้นแบบฮาร์ดแวร์ที่ประกอบและเดินสายจริง (Dual ESP32-S3)</div>
+  <div class="kicker">III · Hardware Prototype</div>
   <h1>Hardware Prototype &amp; Pinout</h1>
   <div class="subtitle">แยกภาระงานชัดเจนระหว่างฝั่งตรวจวัดเสียงความเร็วสูง (Board 1) และฝั่งรวมข้อมูล/สั่งการแอคชูเอเตอร์ (Board 2)</div>
 
   <div class="stage">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.28in;align-items:start;">
       <div>
-        <img src="assets/hw_node_breadboard.jpg" class="media-img" style="height:3.2in;object-fit:cover;object-position:65% 58%;"/>
+        <img src="../../assets/hw_node_breadboard.jpg" class="media-img" style="height:3.45in;object-fit:cover;object-position:65% 58%;"/>
         <div class="cap"><strong>Board 1 — Sensor Node</strong> · <code>fw=3.0.1-esp32-node</code> · MAC <code>14:c1:9f:50:a4:68</code></div>
       </div>
       <div>
-        <img src="assets/hw_gateway_board.jpg" class="media-img" style="height:3.2in;object-fit:cover;object-position:center 55%;"/>
+        <img src="../../assets/hw_gateway_board.jpg" class="media-img" style="height:3.45in;object-fit:cover;object-position:center 55%;"/>
         <div class="cap"><strong>Board 2 — Standalone Gateway</strong> · <code>fw=3.0.0-esp32-gateway</code> · MAC <code>ec:d6:1b:3f:08:4c</code></div>
       </div>
     </div>
@@ -542,7 +618,7 @@
     <div class="spec-strip cols-2">
       <div class="spec-col">
         <h4>Board 1 Pinout (Sensor Node)</h4>
-        <div class="tech-row"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg><span><code>INMP441 I²S</code> SCK=6 · WS=4 · SD=5 &nbsp;·&nbsp; <code>I²C Bus</code> SDA=2 · SCL=1 (MPU 0x69 · MAX 0x57 · RTC 0x68)</span></div>
+        <div class="tech-row"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg><span><code>INMP441 I²S</code> SCK=6 · WS=4 · SD=5 &nbsp;·&nbsp; <code>I²C</code> SDA=2 · SCL=1 (MPU 0x69 · MAX 0x57 · RTC 0x68)</span></div>
         <div class="tech-row"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span><code>KY-004 Mute ISR</code> GPIO 15 &nbsp;·&nbsp; <code>KY-016 RGB</code> 11/12/13 &nbsp;·&nbsp; <span class='dim'>LD2410C Optional UART 18/21</span></span></div>
       </div>
       <div class="spec-col">
@@ -563,13 +639,92 @@
   <path d="M37.5 21.5A10.5 10.5 0 1 0 43.5 39A8.5 8.5 0 1 1 37.5 21.5Z" fill="#2563eb"/>
 </svg><span class="page-num">6</span></div>
 </header>
-  <div class="kicker">Embedded Depth · II'. ความลึกด้านวิศวกรรมฝังตัว 6 ระบบหลัก (10 คะแนน)</div>
+  <div class="kicker">II′ · Embedded Engineering Depth</div>
   <h1>Embedded Engineering Depth</h1>
-  <div class="subtitle">ออกแบบกลไกระดับฮาร์ดแวร์และเฟิร์มแวร์ครบทั้ง Interrupt · Bus Recovery · Store &amp; Replay · Zero-Trust · PWM Cut · FreeRTOS</div>
+  <div class="subtitle">ทำครบ 6 หัวข้อจากเมนู E1–E8: FreeRTOS · Interrupt · Reliable Comms · Security · On-Device AI · Low-Level Driver</div>
 
   <div class="stage">
     <div style="flex:1;display:flex;align-items:center;justify-content:center;">
-      <img src="assets/charts/diagram_embedded_editorial.svg" style="width:100%;max-height:4.95in;object-fit:contain;display:block;"/>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440">
+  <defs>
+    <marker id="embeddededitorial-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="embeddededitorial-arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="440" fill="#ffffff"/>
+  <line x1="373" y1="14" x2="373" y2="426" stroke="#e4e4e7" stroke-width="1.2"/>
+  <line x1="746" y1="14" x2="746" y2="426" stroke="#e4e4e7" stroke-width="1.2"/>
+  <line x1="12" y1="220" x2="1108" y2="220" stroke="#e4e4e7" stroke-width="1.2"/>
+  <text x="395" y="34" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#2563eb">E2 · INTERRUPT-DRIVEN I/O</text>
+  <text x="395" y="58" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="15" font-weight="700" fill="#18181b">Hardware Mute Interrupt</text>
+  <g transform="translate(422.9,95.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></g>
+  <text x="439" y="150" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">KY-004</text>
+  <path d="M 469.0 112.0 C 496.8 112.0, 499.2 112.0, 527.0 112.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(540.9,95.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="6"/><line x1="15" y1="1" x2="15" y2="6"/><line x1="9" y1="18" x2="9" y2="23"/><line x1="15" y1="18" x2="15" y2="23"/><line x1="1" y1="9" x2="6" y2="9"/><line x1="1" y1="15" x2="6" y2="15"/><line x1="18" y1="9" x2="23" y2="9"/><line x1="18" y1="15" x2="23" y2="15"/></g>
+  <text x="557" y="150" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">ISR &lt;1ms</text>
+  <path d="M 587.0 112.0 C 614.8 112.0, 617.2 112.0, 645.0 112.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(658.9,95.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></g>
+  <text x="675" y="150" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">Cut I²S</text>
+  <text x="395" y="190" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="500" fill="#71717a">ตัดไมค์จริง · LED แดง · สถานะ MUTED</text>
+  <text x="768" y="254" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#2563eb">E8 · LOW-LEVEL I²C DRIVER</text>
+  <text x="768" y="278" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="15" font-weight="700" fill="#18181b">Register Driver + Bus Recovery</text>
+  <g transform="translate(795.9,315.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7A2.5 2.5 0 1 1 19 12H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></g>
+  <text x="812" y="370" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">SDA=LOW</text>
+  <path d="M 842.0 332.0 C 869.8 332.0, 872.2 332.0, 900.0 332.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(913.9,315.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></g>
+  <text x="930" y="370" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">9-Clock</text>
+  <path d="M 960.0 332.0 C 987.8 332.0, 990.2 332.0, 1018.0 332.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(1031.9,315.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></g>
+  <text x="1048" y="370" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">Bus Ready</text>
+  <text x="768" y="410" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="500" fill="#71717a">ไดรเวอร์รีจิสเตอร์เอง · ปลดบัสค้างทุกบูต</text>
+  <text x="768" y="34" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#2563eb">E4 · RELIABLE COMMS</text>
+  <text x="768" y="58" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="15" font-weight="700" fill="#18181b">ACK · Dedup · Store &amp; Replay</text>
+  <g transform="translate(795.9,95.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></g>
+  <text x="812" y="150" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">PSRAM 600</text>
+  <path d="M 842.0 112.0 C 869.8 112.0, 872.2 112.0, 900.0 112.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(913.9,95.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/></g>
+  <text x="930" y="150" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">Auto-Sync</text>
+  <path d="M 960.0 112.0 C 987.8 112.0, 990.2 112.0, 1018.0 112.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(1031.9,95.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></g>
+  <text x="1048" y="150" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">0% Loss</text>
+  <text x="768" y="190" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="500" fill="#71717a">ซ้ำ 10/10 · Replay 20/20 ใน 1.98 วิ</text>
+  <text x="22" y="254" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#2563eb">E5 · SECURITY</text>
+  <text x="22" y="278" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="15" font-weight="700" fill="#18181b">CA-Verified TLS + Allowlist</text>
+  <g transform="translate(49.9,315.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></g>
+  <text x="66" y="370" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">0 B Audio</text>
+  <path d="M 96.0 332.0 C 123.8 332.0, 126.2 332.0, 154.0 332.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(167.9,315.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g>
+  <text x="184" y="370" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">Allowlist</text>
+  <path d="M 214.0 332.0 C 241.8 332.0, 244.2 332.0, 272.0 332.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(285.9,315.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></g>
+  <text x="302" y="370" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">CA-TLS</text>
+  <text x="22" y="410" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="500" fill="#71717a">ตัด raw_audio 100% · ไม่มี Secret ใน Git</text>
+  <text x="395" y="254" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#2563eb">E7 · ON-DEVICE AI</text>
+  <text x="395" y="278" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="15" font-weight="700" fill="#18181b">TinyML on ESP32-S3</text>
+  <g transform="translate(422.9,315.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></g>
+  <text x="439" y="370" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">I²S 16 kHz</text>
+  <path d="M 469.0 332.0 C 496.8 332.0, 499.2 332.0, 527.0 332.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(540.9,315.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3a3.5 3.5 0 0 0-3.5 3.5c0 .7.2 1.3.5 1.8A3.5 3.5 0 0 0 4 11.5a3.5 3.5 0 0 0 2.2 3.2A3.5 3.5 0 0 0 9.5 21H12V3H9.5z"/><path d="M14.5 3A3.5 3.5 0 0 1 18 6.5c0 .7-.2 1.3-.5 1.8A3.5 3.5 0 0 1 20 11.5a3.5 3.5 0 0 1-2.2 3.2A3.5 3.5 0 0 1 14.5 21H12V3h2.5z"/></g>
+  <text x="557" y="370" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">MLP 579 p</text>
+  <path d="M 587.0 332.0 C 614.8 332.0, 617.2 332.0, 645.0 332.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(658.9,315.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></g>
+  <text x="675" y="370" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">memset(0)</text>
+  <text x="395" y="410" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="500" fill="#71717a">Acc 71.9% (Fold 5, n=114) · 2.3 KB Flash</text>
+  <text x="22" y="34" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#2563eb">E1 · RTOS MULTITASKING</text>
+  <text x="22" y="58" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="15" font-weight="700" fill="#18181b">Dual-Core FreeRTOS</text>
+  <g transform="translate(49.9,95.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49"/><path d="M7.76 16.24a6 6 0 0 1 0-8.49"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 19.07a10 10 0 0 1 0-14.14"/></g>
+  <text x="66" y="150" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">Core 0 Net</text>
+  <path d="M 96.0 112.0 C 123.8 112.0, 126.2 112.0, 154.0 112.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(167.9,95.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3a3.5 3.5 0 0 0-3.5 3.5c0 .7.2 1.3.5 1.8A3.5 3.5 0 0 0 4 11.5a3.5 3.5 0 0 0 2.2 3.2A3.5 3.5 0 0 0 9.5 21H12V3H9.5z"/><path d="M14.5 3A3.5 3.5 0 0 1 18 6.5c0 .7-.2 1.3-.5 1.8A3.5 3.5 0 0 1 20 11.5a3.5 3.5 0 0 1-2.2 3.2A3.5 3.5 0 0 1 14.5 21H12V3h2.5z"/></g>
+  <text x="184" y="150" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">Core 1 AI</text>
+  <path d="M 214.0 112.0 C 241.8 112.0, 244.2 112.0, 272.0 112.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#embeddededitorial-arr)"/>
+  <g transform="translate(285.9,95.9) scale(1.34)" fill="none" stroke="#2563eb" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></g>
+  <text x="302" y="150" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="600" fill="#18181b">14.3% RAM</text>
+  <text x="22" y="190" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.8" font-weight="500" fill="#71717a">5 Tasks บน 2 Core · Queue + Mutex</text>
+</svg></div>
     </div>
   </div>
 </section>
@@ -583,21 +738,53 @@
   <path d="M37.5 21.5A10.5 10.5 0 1 0 43.5 39A8.5 8.5 0 1 1 37.5 21.5Z" fill="#2563eb"/>
 </svg><span class="page-num">7</span></div>
 </header>
-  <div class="kicker">Edge AI &amp; Policy · E3 On-MCU TinyML + E6 Closed-Loop Business Logic</div>
+  <div class="kicker">II′ E7 · On-Device AI &amp; Closed-Loop Logic</div>
   <h1>On-Device TinyML &amp; Closed-Loop Policy</h1>
   <div class="subtitle">รันโมเดล <code>sg-mlp24-esc50-v1</code> (579 พารามิเตอร์ · 2.3 KB) บน ESP32-S3 และสั่งธง/แจ้งเตือนอัตโนมัติตามกติกาเวลา</div>
 
   <div class="stage">
-    <div style="margin-bottom:0.1in;">
-      <img src="assets/charts/diagram_ml_logic_editorial.svg" style="width:100%;max-height:2.42in;object-fit:contain;display:block;"/>
+    <div style="margin-bottom:0.04in;">
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 262">
+  <defs>
+    <marker id="mllogiceditorial-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="mllogiceditorial-arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="262" fill="#ffffff"/>
+  <text x="8" y="16" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#2563eb">ON-MCU AUDIO AI PIPELINE  ·  579 PARAMS  ·  2.3 KB FLASH</text>
+  <g transform="translate(75.0,35.0) scale(1.25)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></g><text x="90" y="86" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#18181b">16 kHz PCM</text><text x="90" y="104" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12" font-weight="400" fill="#71717a">160ms Buffer</text>
+  <path d="M 152.0 50.0 C 200.5 50.0, 204.5 50.0, 253.0 50.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#mllogiceditorial-arr)"/>
+  <g transform="translate(300.0,35.0) scale(1.25)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></g><text x="315" y="86" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#18181b">20-D Features</text><text x="315" y="104" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12" font-weight="400" fill="#71717a">14 Goertzel + 6 DSP</text>
+  <path d="M 377.0 50.0 C 427.9 50.0, 432.1 50.0, 483.0 50.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#mllogiceditorial-arr)"/>
+  <g transform="translate(530.0,35.0) scale(1.25)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="6"/><line x1="15" y1="1" x2="15" y2="6"/><line x1="9" y1="18" x2="9" y2="23"/><line x1="15" y1="18" x2="15" y2="23"/><line x1="1" y1="9" x2="6" y2="9"/><line x1="1" y1="15" x2="6" y2="15"/><line x1="18" y1="9" x2="23" y2="9"/><line x1="18" y1="15" x2="23" y2="15"/></g><text x="545" y="86" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#18181b">Dense 24 ReLU</text><text x="545" y="104" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12" font-weight="400" fill="#71717a">504 params · float32</text>
+  <path d="M 607.0 50.0 C 657.9 50.0, 662.1 50.0, 713.0 50.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#mllogiceditorial-arr)"/>
+  <g transform="translate(760.0,35.0) scale(1.25)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></g><text x="775" y="86" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#18181b">Softmax 3-Class</text><text x="775" y="104" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12" font-weight="400" fill="#71717a">snore / talk / ambient</text>
+  <path d="M 837.0 50.0 C 890.3 50.0, 894.7 50.0, 948.0 50.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#mllogiceditorial-arr)"/>
+  <g transform="translate(995.0,35.0) scale(1.25)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></g><text x="1010" y="86" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#18181b">memset(0) Wipe</text><text x="1010" y="104" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12" font-weight="400" fill="#71717a">0 B Audio Saved</text>
+  <line x1="8" y1="124" x2="1112" y2="124" stroke="#e4e4e7" stroke-width="1.2"/>
+  <text x="8" y="146" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#2563eb">CLOSED-LOOP BUSINESS LOGIC  ·  GATEWAY POLICY STATE MACHINE</text>
+  <g transform="translate(95.0,163.0) scale(1.25)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></g><text x="110" y="214" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#18181b">1. Monitor</text><text x="110" y="232" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12" font-weight="400" fill="#71717a">Audio 1Hz + eCO₂</text>
+  <path d="M 190.0 178.0 C 238.0 178.0, 242.0 178.0, 290.0 178.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#mllogiceditorial-arr)"/>
+  <g transform="translate(355.0,163.0) scale(1.25)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></g><text x="370" y="214" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#18181b">2. Confirm Rule</text><text x="370" y="232" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12" font-weight="400" fill="#71717a">≥20/30s หรือ &gt;1200 ppm</text>
+  <path d="M 450.0 178.0 C 514.8 178.0, 520.2 178.0, 585.0 178.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#mllogiceditorial-arr)"/>
+  <g transform="translate(650.0,163.0) scale(1.25)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></g><text x="665" y="214" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#18181b">3. Actuate &amp; Alert</text><text x="665" y="232" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12" font-weight="400" fill="#71717a">SG90 70° · Buzzer · Discord</text>
+  <path d="M 745.0 178.0 C 814.6 178.0, 820.4 178.0, 890.0 178.0" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#mllogiceditorial-arr)"/>
+  <g transform="translate(955.0,163.0) scale(1.25)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></g><text x="970" y="214" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="14" font-weight="700" fill="#18181b">4. Cooldown / Mute</text><text x="970" y="232" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="12" font-weight="400" fill="#71717a">60s Hold · KY-004 Override</text>
+  <path d="M 970 240 C 970 258, 110 258, 110 240" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#mllogiceditorial-arr)"/>
+  <rect x="320" y="244" width="440" height="18" fill="#ffffff"/>
+  <text x="540" y="257" text-anchor="middle" font-family="'IBM Plex Sans Thai', 'SG Symbols', 'Noto Sans Thai', sans-serif" font-size="11.5" fill="#71717a">กลับสู่โหมดเฝ้าระวังอัตโนมัติ (Non-Blocking · Zero Cloud Required)</text>
+</svg></div>
     </div>
 
     <div style="border-top:1px solid #e4e4e7;padding-top:0.12in;display:grid;grid-template-columns:0.86fr 1.54fr;gap:0.32in;align-items:center;">
       <div style="display:flex;flex-direction:column;gap:0.1in;">
         <div>
-          <div style="font-size:8.6pt;font-weight:700;color:#2563eb;letter-spacing:0.4px;margin-bottom:2px;">DATASET &amp; VALIDATION</div>
-          <div style="font-size:10.5pt;font-weight:700;color:#18181b;">ESC-50 เสียงจริง 100% (569 คลิป)</div>
-          <div style="font-size:8.6pt;color:#71717a;">แบ่ง 5-Fold Cross-Validation · ประเมินบน Fold 5 (n=114) ที่ไม่เคยเห็น</div>
+          <div class="label">DATASET &amp; VALIDATION</div>
+          <div style="font-size:11pt;font-weight:700;color:#18181b;">ทดสอบบนเสียงจริง ESC-50 Fold 5 (n=114)</div>
+          <div style="font-size:9pt;color:#71717a;line-height:1.45;">ชุดเทรน: ESC-50 จริง 50% + สังเคราะห์ 50%<br/>ชุดทดสอบเป็นเสียงจริงที่โมเดลไม่เคยเห็น</div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.14in;border-top:1px solid #f4f4f5;padding-top:0.09in;">
           <div>
@@ -622,7 +809,7 @@
         </div>
       </div>
       <div>
-        <img src="assets/charts/mpl_ai_performance.png" style="width:100%;max-height:2.42in;object-fit:contain;display:block;"/>
+        <img src="../../assets/charts/mpl_ai_performance.png" style="width:100%;max-height:2.3in;object-fit:contain;display:block;"/>
       </div>
     </div>
   </div>
@@ -637,18 +824,18 @@
   <path d="M37.5 21.5A10.5 10.5 0 1 0 43.5 39A8.5 8.5 0 1 1 37.5 21.5Z" fill="#2563eb"/>
 </svg><span class="page-num">8</span></div>
 </header>
-  <div class="kicker">User Interface · III.1 + M6 Embedded Web SPA &amp; 3D Bedroom Visualization</div>
+  <div class="kicker">III · M6 Dashboard</div>
   <h1>Live Dashboard &amp; 3D Visualization</h1>
   <div class="subtitle">ดูค่าเซนเซอร์เรียลไทม์ สั่งยกธง SG90 และตรวจสถานะฮาร์ดแวร์ได้ทั้งจาก ESP32 โดยตรง (<code>:80</code>) และ Next.js (<code>:3000</code>)</div>
 
   <div class="stage">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.26in;align-items:center;flex:1;">
       <div>
-        <img src="assets/dash_embedded_live.jpg" class="media-img" style="height:2.92in;object-fit:cover;object-position:top;"/>
+        <img src="../../assets/dash_embedded_live.jpg" class="media-img" style="height:3.3in;object-fit:cover;object-position:top;"/>
         <div class="cap"><strong>Overview Dashboard</strong> — สัญญาณเสียงสด · ไทม์ไลน์เหตุการณ์ · สั่งยก/เก็บธง SG90 แบบเรียลไทม์</div>
       </div>
       <div>
-        <img src="assets/dash_healthcheck.jpg" class="media-img" style="height:2.92in;object-fit:cover;object-position:top;"/>
+        <img src="../../assets/dash_healthcheck.jpg" class="media-img" style="height:3.3in;object-fit:cover;object-position:top;"/>
         <div class="cap"><strong>Devices &amp; Modules Healthcheck</strong> — ตรวจสถานะบอร์ด, บัส I²S/I²C, MAC, RSSI และ PicoMQTT สด</div>
       </div>
     </div>
@@ -683,13 +870,13 @@
   <path d="M37.5 21.5A10.5 10.5 0 1 0 43.5 39A8.5 8.5 0 1 1 37.5 21.5Z" fill="#2563eb"/>
 </svg><span class="page-num">9</span></div>
 </header>
-  <div class="kicker">Live Demo · V. การสาธิตการทำงานจริงหน้าชั้นเรียน (5 ขั้นตอน · ~2.5 นาที)</div>
+  <div class="kicker">V · Live Demo</div>
   <h1>Live Demonstration Flow</h1>
   <div class="subtitle">พิสูจน์ครบทุกข้อบังคับ M1–M7 และ Embedded Depth E1–E8 บนฮาร์ดแวร์จริงทั้ง 2 บอร์ด</div>
 
   <div class="stage">
     <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:0.1in 0;">
-      <svg viewBox="0 0 1120 238" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <svg class="flow" viewBox="0 0 1120 238" width="100%" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="dArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
       <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -707,7 +894,7 @@
   <path d="M 158 58 C 192 58, 212 58, 255 58" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#dArr)"/>
 
   <!-- Step 02 -->
-  <text x="325" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">STEP 02 · E1 · E5</text>
+  <text x="325" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">STEP 02 · E2 · E5</text>
   <g transform="translate(305,40) scale(1.6)" fill="none" stroke="#2563eb" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
   </g>
@@ -734,7 +921,7 @@
     <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
   </g>
   <text x="795" y="114" text-anchor="middle" font-size="14.2" font-weight="700" fill="#18181b">Cloud TLS &amp; Discord</text>
-  <text x="795" y="135" text-anchor="middle" font-size="11.6" fill="#71717a">ThingSpeak :8883 + Webhook</text>
+  <text x="795" y="135" text-anchor="middle" font-size="11.6" fill="#71717a">ThingSpeak :8883 + Discord Bot</text>
   <text x="795" y="153" text-anchor="middle" font-size="11" fill="#a1a1aa">CA-Verified · Zero Raw Audio</text>
 
   <path d="M 858 58 C 892 58, 912 58, 955 58" fill="none" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#dArr)"/>
@@ -784,7 +971,7 @@
   <path d="M37.5 21.5A10.5 10.5 0 1 0 43.5 39A8.5 8.5 0 1 1 37.5 21.5Z" fill="#2563eb"/>
 </svg><span class="page-num">10</span></div>
 </header>
-  <div class="kicker">Testing &amp; Robustness · IV.1 Test Matrix (3 คะแนน) + III.3 Auto-Recovery</div>
+  <div class="kicker">IV · Test Matrix &amp; Robustness</div>
   <h1>Test Matrix &amp; Auto-Recovery</h1>
   <div class="subtitle">ทดสอบครบทั้งภาวะปกติ (Normal) · ภาวะสุดขีด (Edge) · และภาวะขัดข้อง (Failure) ผ่านครบ 7/7 กรณี</div>
 
@@ -811,8 +998,8 @@
     </table>
 
     <div style="border-top:1px solid #e4e4e7;padding-top:0.12in;">
-      <div style="font-size:8.6pt;font-weight:700;color:#2563eb;letter-spacing:0.4px;margin-bottom:4px;">AUTO-RECOVERY FLOW (WHEN WI-FI / POWER DROPS)</div>
-      <svg viewBox="0 0 1120 74" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <div class="label">AUTO-RECOVERY FLOW (WHEN WI-FI / POWER DROPS)</div>
+      <svg class="flow" viewBox="0 0 1120 74" width="100%" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="rArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 1.5 1.8 L 8.2 5 L 1.5 8.2" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -862,22 +1049,25 @@
   <path d="M37.5 21.5A10.5 10.5 0 1 0 43.5 39A8.5 8.5 0 1 1 37.5 21.5Z" fill="#2563eb"/>
 </svg><span class="page-num">11</span></div>
 </header>
-  <div class="kicker">Quantitative Analysis · IV.2–3 ผลวัดเชิงปริมาณจริงและต้นทุนเปรียบเทียบ (7 คะแนน)</div>
+  <div class="kicker">IV · Quantitative Analysis</div>
   <h1>Benchmark Metrics &amp; Cost Analysis</h1>
   <div class="subtitle">สร้างจากข้อมูลทดสอบฮาร์ดแวร์จริงใน <code>benchmark_results.json</code> และ <code>ml/benchmark_report.json</code> (Matplotlib 300 DPI)</div>
 
   <div class="stage">
-    <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:0.24in;align-items:center;padding-bottom:0.1in;">
-      <div style="border-right:1px solid #f4f4f5;padding-right:0.18in;">
-        <img src="assets/charts/mpl_latency_distribution.png" style="width:100%;max-height:3.0in;object-fit:contain;display:block;"/>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:0.3in;align-items:start;padding-bottom:0.12in;">
+      <div style="border-right:1px solid #f4f4f5;padding-right:0.24in;">
+        <div class="label">Latency, measured on hardware</div>
+        <img src="../../assets/charts/mpl_latency_distribution.png" style="width:100%;max-height:2.75in;object-fit:contain;object-position:left top;display:block;"/>
       </div>
       <div>
-        <img src="assets/charts/mpl_reliability_and_resources.png" style="width:100%;max-height:3.0in;object-fit:contain;display:block;"/>
+        <div class="label">Reliability &amp; gateway resources</div>
+        <img src="../../assets/charts/mpl_reliability_and_resources.png" style="width:100%;max-height:2.75in;object-fit:contain;object-position:left top;display:block;"/>
       </div>
     </div>
 
-    <div style="border-top:1px solid #e4e4e7;padding-top:0.08in;">
-      <img src="assets/charts/mpl_cost_comparison.png" style="width:100%;max-height:1.86in;object-fit:contain;display:block;"/>
+    <div style="border-top:1px solid #e4e4e7;padding-top:0.12in;">
+      <div class="label">Cost vs commercial devices (estimated retail, THB)</div>
+      <img src="../../assets/charts/mpl_cost_comparison.png" style="width:100%;max-height:1.6in;object-fit:contain;object-position:left top;display:block;"/>
     </div>
   </div>
 </section>
@@ -891,7 +1081,7 @@
   <path d="M37.5 21.5A10.5 10.5 0 1 0 43.5 39A8.5 8.5 0 1 1 37.5 21.5Z" fill="#2563eb"/>
 </svg><span class="page-num">12</span></div>
 </header>
-  <div class="kicker">Summary &amp; Team · บทเรียนทางวิศวกรรม · ความครบถ้วน M1–M8 &amp; ทีมงาน G31</div>
+  <div class="kicker">Summary · Lessons, M1–M8 &amp; Team</div>
   <h1>Key Engineering Fixes &amp; Team G31</h1>
   <div class="subtitle">ปัญหาหน้างานที่แก้จบจริงบนฮาร์ดแวร์ · เช็กลิสต์ส่งงานครบทุกข้อ · พร้อมเปิดรับคำถาม (Q&amp;A)</div>
 
@@ -899,7 +1089,7 @@
     <div style="display:grid;grid-template-columns:1.05fr 1.05fr;gap:0.4in;align-items:start;flex:1;">
       <!-- Left: Problem -> Fix open list -->
       <div>
-        <div style="font-size:8.8pt;font-weight:700;color:#2563eb;letter-spacing:0.4px;margin-bottom:8px;">REAL HARDWARE PROBLEMS SOLVED</div>
+        <div class="label">REAL HARDWARE PROBLEMS SOLVED</div>
         <table class="clean">
           <tbody>
             <tr>
@@ -922,7 +1112,7 @@
         </table>
 
         <div style="border-top:1px solid #e4e4e7;margin-top:0.18in;padding-top:0.14in;">
-          <div style="font-size:8.8pt;font-weight:700;color:#2563eb;letter-spacing:0.4px;margin-bottom:8px;">MANDATORY REQUIREMENTS (M1–M8)</div>
+          <div class="label">MANDATORY REQUIREMENTS (M1–M8)</div>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:8.8pt;">
             <div><span class="chk">✓</span> <strong>M1</strong> Sensors</div>
             <div><span class="chk">✓</span> <strong>M2</strong> Actuator</div>
@@ -939,8 +1129,8 @@
       <!-- Right: Clean 2-Photo Team Collage & Directory -->
       <div>
         <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:0.14in;">
-          <img src="assets/team_firmware_session.jpg" class="media-img" style="height:2.45in;object-fit:cover;object-position:center 22%;"/>
-          <img src="assets/team_hardware_wiring.jpg" class="media-img" style="height:2.45in;object-fit:cover;object-position:center 28%;"/>
+          <img src="../../assets/team_firmware_session.jpg" class="media-img" style="height:3.2in;object-fit:cover;object-position:center 22%;"/>
+          <img src="../../assets/team_hardware_wiring.jpg" class="media-img" style="height:3.2in;object-fit:cover;object-position:center 28%;"/>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.12in 0.22in;margin-top:0.16in;font-size:8.8pt;">
           <div><strong>นายภัทรดนัย อัคราช</strong> <span style="color:#a1a1aa;">6833211521</span><div style="color:#71717a;">PM &amp; Test Lead</div></div>
