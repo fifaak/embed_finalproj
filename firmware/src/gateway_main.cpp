@@ -44,7 +44,7 @@
 #define GW_AP_SSID "SleepGuardian-GW"
 #endif
 #ifndef GW_AP_PASSWORD
-#define GW_AP_PASSWORD "sleepguardian123"
+#error "GW_AP_PASSWORD must be defined in include/secrets.h (see secrets.h.example)"
 #endif
 #ifndef STA_WIFI_SSID
 #define STA_WIFI_SSID ""
@@ -920,6 +920,8 @@ static void handleNodeTelemetry(const char* topicNode, const String& payload) {
 // ============================================================================
 static void env_task(void* /*pv*/) {
     uint32_t lastCloudS = 0;
+    uint8_t  eco2HighCount = 0;     // consecutive polls with eCO2 >= GW_ECO2_ALERT_PPM
+    uint32_t lastEco2EvtS = 0;
     for (;;) {
         if (g_i2cBusHealthy && xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) == pdTRUE) {
             const bool prevPca = g_hasPca9685;
@@ -957,11 +959,46 @@ static void env_task(void* /*pv*/) {
         if (readBh1750(l)) { snap.lux = l; }
 
         const uint32_t upS = millis() / 1000UL;
+        bool eco2Evt = false;
         if (xSemaphoreTake(mState, pdMS_TO_TICKS(50)) == pdTRUE) {
             g_latestEnv = snap;
             g_envRing[g_envHead] = snap;
             g_envHead = (g_envHead + 1) % GW_ENV_RING_CAP;
             if (g_envCount < GW_ENV_RING_CAP) g_envCount++;
+
+            // Room air alert: eCO2 >= threshold for N consecutive polls -> event + Discord
+            if (snap.eco2_ppm >= GW_ECO2_ALERT_PPM) {
+                if (eco2HighCount < 255) eco2HighCount++;
+            } else {
+                eco2HighCount = 0;
+            }
+            if (eco2HighCount >= GW_ECO2_ALERT_SAMPLES &&
+                (lastEco2EvtS == 0 || (upS - lastEco2EvtS) >= GW_ECO2_COOLDOWN_S)) {
+                lastEco2EvtS = upS;
+                EventRecord& e = g_events[g_evtHead];
+                memset(&e, 0, sizeof(EventRecord));
+                snprintf(e.id, sizeof(e.id), "eco2-gw-%u", static_cast<unsigned>(++g_evtCounter));
+                e.ts_ms = snap.ts_ms;
+                strcpy(e.node_id, "gateway");
+                strcpy(e.type, "system");
+                strcpy(e.label, "eco2_high");
+                e.confidence = 1.0f;
+                snprintf(e.detail, sizeof(e.detail), "eCO2 %d ppm >= %d ppm for %d s",
+                         snap.eco2_ppm, GW_ECO2_ALERT_PPM, GW_ECO2_ALERT_SAMPLES * GW_ENV_POLL_MS / 1000);
+                strcpy(e.notify_status, discordConfigured() ? "queued" : "not_applicable");
+                strcpy(e.servo, "none");
+                g_evtHead = (g_evtHead + 1) % GW_EVENTS_CAP;
+                if (g_evtCount < GW_EVENTS_CAP) g_evtCount++;
+                eco2Evt = true;
+
+                char msg[300];
+                snprintf(msg, sizeof(msg),
+                         "SleepGuardian Air Alert: eCO2 is %d ppm (>= %d ppm for %d s). "
+                         "Please open a window or turn on ventilation.",
+                         snap.eco2_ppm, GW_ECO2_ALERT_PPM, GW_ECO2_ALERT_SAMPLES * GW_ENV_POLL_MS / 1000);
+                if (discordConfigured()) enqueueOutboxLocked(TARGET_DISCORD, e.id, "Air Alert @ gateway", msg);
+                Serial.printf("[GW-POLICY] EVENT eco2_high %s: %s\n", e.id, e.detail);
+            }
 
             // Enqueue ThingSpeak 8-field numeric-only snapshot every >= 20 s
             if (cloudConfigured() && (upS - lastCloudS) >= GW_CLOUD_PERIOD_S) {
@@ -1003,6 +1040,7 @@ static void env_task(void* /*pv*/) {
             }
             xSemaphoreGive(mState);
         }
+        if (eco2Evt) persistEventsToFlash();
 
         vTaskDelay(pdMS_TO_TICKS(GW_ENV_POLL_MS));
     }

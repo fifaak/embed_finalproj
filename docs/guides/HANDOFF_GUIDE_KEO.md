@@ -82,7 +82,7 @@
    - **ส่วนที่ 1 (Gateway SoftAP — ห้ามเปลี่ยน! ให้ตรงกับ Board 1):**
      ```cpp
      #define GW_AP_SSID          "SleepGuardian-GW"
-     #define GW_AP_PASSWORD      "sleepguardian123"
+     #define GW_AP_PASSWORD      "<รหัสของทีม ≥8 ตัว>"
      ```
    - **ส่วนที่ 2 (Wi-Fi / Hotspot อินเทอร์เน็ตของเก้อ — เปลี่ยนตรงนี้!):**
      ```cpp
@@ -151,7 +151,7 @@ npm install
   - `http://localhost:3000/devices` (หน้าเช็กสถานะฮาร์ดแวร์ทั้ง Box 1 และ Box 2)
 
 #### แบบ C — โหมดสำรองออฟไลน์ (ใช้โชว์ตอนถ่ายซีน Offline / E4 หรือเวลาเน็ตล่ม!)
-- เชื่อม Wi-Fi คอมหรือมือถือเข้าที่ **`SleepGuardian-GW`** (รหัส `sleepguardian123`)
+- เชื่อม Wi-Fi คอมหรือมือถือเข้าที่ **`SleepGuardian-GW`** (รหัสตาม `GW_AP_PASSWORD` ใน secrets.h)
 - เปิด `http://192.168.4.1/` และ `http://192.168.4.1/3d` — แดชบอร์ดและปุ่มสั่งยกธง SG90 ยังทำงานได้ 100% แม้ไม่มีอินเทอร์เน็ต!
 
 ### ขั้นตอนที่ 2.5 — เช็กก่อนเริ่มอัดคลิป (Pre-Flight 30 วินาที)
@@ -204,5 +204,5 @@ npm install
 | **Board 2 ต่อ Hotspot ไม่ติด** | เช็กว่าเปิด **Maximize Compatibility (2.4 GHz)** บน iPhone แล้ว และชื่อ/รหัสใน `secrets.h` ตรงทุกตัวอักษร (ระวังเครื่องหมาย `’` ของ iPhone) |
 | **Serial Monitor ขึ้น `SDA=LOW!` หรือไม่เจอ `AHT21/ENS160`** | ถอดไฟออก เช็กสาย `GPIO 8 (SDA)` / `GPIO 9 (SCL)` และ `3.3V/GND` ของบอร์ด ENS160+AHT21 ห้ามต่อ PCA9685 ตัวเดิมลงบัส I²C |
 | **ธง SG90 ไม่ขยับ หรือบอร์ดรีบูตตอนยกธง** | เช็กว่าเสียบ **ถ่าน 9V / ไฟ DC เลี้ยงราง 5V** บนบอร์ดขยายแล้ว และเช็กสายสัญญาณสีส้มเสียบตรง **`GPIO 2`** + สาย `GND` ร่วมกับ ESP32 |
-| **เข้า `http://<GW_IP>/` ไม่ได้** | เช็กว่าคอมต่อ Wi-Fi วงเดียวกับ Board 2 หรือถ้าติดปัญหาเครือข่าย ให้ต่อ Wi-Fi คอมเข้า `SleepGuardian-GW` (รหัส `sleepguardian123`) แล้วเปิด `http://192.168.4.1/` แทนได้ทันที |
+| **เข้า `http://<GW_IP>/` ไม่ได้** | เช็กว่าคอมต่อ Wi-Fi วงเดียวกับ Board 2 หรือถ้าติดปัญหาเครือข่าย ให้ต่อ Wi-Fi คอมเข้า `SleepGuardian-GW` (รหัสตาม `GW_AP_PASSWORD` ใน secrets.h) แล้วเปิด `http://192.168.4.1/` แทนได้ทันที |
 | **Node 1 ไม่ส่งข้อมูลเข้า Gateway** | เช็ก Serial Monitor ของ Board 1 ว่า `MQTT_PASSWORD` และ `GW_AP_SSID` ตรงกับใน `secrets.h` ของ Board 2 หรือไม่ แล้วกดปุ่ม `RST` บน Board 1 หนึ่งครั้ง |
