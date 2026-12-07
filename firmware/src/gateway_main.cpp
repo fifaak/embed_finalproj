@@ -217,6 +217,8 @@ static WebServer g_http(GW_HTTP_PORT);
 // ============================================================================
 // Time & Utility Helpers
 // ============================================================================
+// Returns the current time in ms: UTC epoch if the clock is set (NTP), otherwise
+// millis() since boot. Callers must tolerate either time base.
 static int64_t nowMs() {
     struct timeval tv{};
     gettimeofday(&tv, nullptr);
@@ -226,7 +228,10 @@ static int64_t nowMs() {
     return static_cast<int64_t>(millis());
 }
 
+// Returns true if `s` is non-null and non-empty.
 static bool hasStr(const char* s) { return s != nullptr && s[0] != '\0'; }
+// Config checks: return true when the required secrets.h values are set for
+// ThingSpeak (this one), Discord, Telegram, or any notifier (the next four).
 static bool cloudConfigured() {
     return hasStr(THINGSPEAK_CHANNEL_ID) && hasStr(THINGSPEAK_MQTT_USERNAME) && hasStr(THINGSPEAK_MQTT_PASSWORD);
 }
@@ -234,6 +239,7 @@ static bool discordConfigured() { return hasStr(DISCORD_BOT_TOKEN) && hasStr(DIS
 static bool telegramConfigured() { return hasStr(TELEGRAM_BOT_TOKEN) && hasStr(TELEGRAM_CHAT_ID); }
 static bool notifyConfigured() { return discordConfigured() || telegramConfigured(); }
 
+// Returns true if `nodeId` is in the kAllowedNodes allow-list (M3/E5).
 static bool isNodeAllowed(const char* nodeId) {
     if (!hasStr(nodeId)) return false;
     for (const char* allowed : kAllowedNodes) {
@@ -242,6 +248,8 @@ static bool isNodeAllowed(const char* nodeId) {
     return false;
 }
 
+// Returns the p-th percentile (0-100) of up to GW_LAT_SAMPLES values in `arr`
+// (sorted copy, nearest rank), rounded to 2 decimals. Returns 0 if `count` is 0.
 static float calcPercentile(const float* arr, uint16_t count, float p) {
     if (count == 0) return 0.0f;
     float tmp[GW_LAT_SAMPLES];
@@ -257,11 +265,15 @@ static float calcPercentile(const float* arr, uint16_t count, float p) {
 // ============================================================================
 // Low-Level I2C & Gateway Sensor Drivers (ENS160 + AHT21 + BH1750 + PCA9685)
 // ============================================================================
+// Returns true if a device ACKs at the given 7-bit I2C address.
+// Does not take mI2c — caller is responsible for bus locking.
 static bool i2cProbe(uint8_t addr) {
     Wire.beginTransmission(addr);
     return Wire.endTransmission() == 0;
 }
 
+// Writes one byte `val` to register `reg` of device `addr`. Returns true on ACK.
+// Does not take mI2c — caller is responsible for bus locking.
 static bool i2cWriteReg(uint8_t addr, uint8_t reg, uint8_t val) {
     Wire.beginTransmission(addr);
     Wire.write(reg);
@@ -269,6 +281,8 @@ static bool i2cWriteReg(uint8_t addr, uint8_t reg, uint8_t val) {
     return Wire.endTransmission() == 0;
 }
 
+// Puts the PCA9685 to sleep, sets the 50 Hz servo prescaler, then wakes it with
+// auto-increment. No-op if not detected. Does not take mI2c (called from setup).
 static void pca9685Init() {
     if (!g_hasPca9685) return;
     i2cWriteReg(GW_PCA9685_ADDR, 0x00, 0x10); // Sleep
@@ -277,6 +291,8 @@ static void pca9685Init() {
     delay(5);
 }
 
+// Sets the PCA9685 servo channel (GW_PCA9685_SERVO_CH, despite the name) to turn
+// on at tick 0 and off at `offTick` (0-4095). 0 stops the pulse. No-op if not detected.
 static void pca9685SetCh0(uint16_t offTick) {
     if (!g_hasPca9685) return;
     if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return;
@@ -290,6 +306,7 @@ static void pca9685SetCh0(uint16_t offTick) {
     xSemaphoreGive(mI2c);
 }
 
+// Configures LEDC channels 0/1/2 and attaches them to the Gateway R/G/B LED pins.
 static void gwLedInit() {
     ledcSetup(0, GW_LED_PWM_FREQ_HZ, GW_LED_PWM_RES_BITS);
     ledcSetup(1, GW_LED_PWM_FREQ_HZ, GW_LED_PWM_RES_BITS);
@@ -299,6 +316,7 @@ static void gwLedInit() {
     ledcAttachPin(GW_PIN_LED_B, 2);
 }
 
+// Sets the Gateway RGB LED colour (0-255 per channel); inverts for common-anode.
 static void gwLedSetRgb(uint8_t r, uint8_t g, uint8_t b) {
     if (GW_LED_COMMON_ANODE) { r = 255 - r; g = 255 - g; b = 255 - b; }
     ledcWrite(0, r);
@@ -306,12 +324,14 @@ static void gwLedSetRgb(uint8_t r, uint8_t g, uint8_t b) {
     ledcWrite(2, b);
 }
 
+// Attaches the buzzer pin to its LEDC channel and starts silent.
 static void gwBuzzerInit() {
     ledcSetup(GW_BUZZER_LEDC_CH, GW_BUZZER_FREQ_HZ, 8);
     ledcAttachPin(GW_PIN_BUZZER, GW_BUZZER_LEDC_CH);
     ledcWrite(GW_BUZZER_LEDC_CH, 0);
 }
 
+// Beeps `count` times (`onMs` on, `offMs` gap). Blocks the caller for the whole pattern.
 static void gwBuzzerBeep(uint8_t count, uint16_t onMs = 150, uint16_t offMs = 90) {
     for (uint8_t i = 0; i < count; ++i) {
         ledcWriteTone(GW_BUZZER_LEDC_CH, GW_BUZZER_FREQ_HZ);
@@ -322,12 +342,17 @@ static void gwBuzzerBeep(uint8_t count, uint16_t onMs = 150, uint16_t offMs = 90
     }
 }
 
+// Sets up the direct 50 Hz / 14-bit LEDC PWM for the SG90 and initialises the
+// optional PCA9685 driver.
 static void servoInit() {
     ledcSetup(GW_SERVO_LEDC_CH, 50, 14);
     ledcAttachPin(GW_PIN_SERVO_DIRECT, GW_SERVO_LEDC_CH);
     pca9685Init();
 }
 
+// Moves the SG90 alert flag up/down (angle clamped to 0-70 deg) via both direct PWM
+// and PCA9685, records flag state/event/reason, releases PWM after GW_SERVO_RELEASE_MS,
+// then gives LED + buzzer feedback. Blocks for the release delay (and beeps when raised).
 static void setFlagPosition(bool up, const char* eventId, const char* reason) {
     const int angle = up ? GW_SERVO_ANGLE_UP : GW_SERVO_ANGLE_DOWN;
     const int clamped = (angle < 0) ? 0 : ((angle > 70) ? 70 : angle);
@@ -362,6 +387,8 @@ static void setFlagPosition(bool up, const char* eventId, const char* reason) {
     }
 }
 
+// Triggers an AHT21 measurement, waits ~85 ms, and returns temperature (°C) and
+// humidity (%RH). Returns false if absent, busy, the mutex times out, or I2C fails.
 static bool readAht21(float& tempC, float& rhPct) {
     if (!g_hasAht21) return false;
     if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return false;
@@ -389,6 +416,9 @@ static bool readAht21(float& tempC, float& rhPct) {
     return true;
 }
 
+// Writes temperature/humidity compensation (if valid), then reads AQI, TVOC (ppb)
+// and eCO2 (ppm) from the ENS160. Returns true only if the read succeeded and
+// eCO2 >= 400 (sensor warmed up).
 static bool readEns160(float compTempC, float compRhPct, int8_t& aqi, int16_t& tvoc, int16_t& eco2) {
     if (g_ens160Addr == 0) return false;
     if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return false;
@@ -417,6 +447,8 @@ static bool readEns160(float compTempC, float compRhPct, int8_t& aqi, int16_t& t
     return ok && eco2 >= 400;
 }
 
+// Starts a one-time high-res BH1750 measurement, waits ~130 ms and returns light in lux.
+// Returns false if absent, the mutex times out, or I2C fails.
 static bool readBh1750(float& lux) {
     if (!g_hasBh1750) return false;
     if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return false;
@@ -440,6 +472,10 @@ static bool readBh1750(float& lux) {
 
 static bool g_i2cBusHealthy = true;
 
+// Checks SDA/SCL idle levels (tries 9-clock bus recovery if SDA is stuck LOW),
+// starts Wire, and if the bus is healthy scans it and detects/initialises
+// ENS160, AHT21, BH1750 and PCA9685. If the bus is still stuck, marks it unhealthy
+// and returns early so Wi-Fi can still boot. Called from setup() without mI2c.
 static void initGatewayI2c() {
     // Check raw I2C line state before Wire.begin so a stuck-LOW bus never hangs boot
     pinMode(GW_I2C_SDA, INPUT_PULLUP);
@@ -511,6 +547,8 @@ static void initGatewayI2c() {
 // ============================================================================
 // State Helpers, LittleFS Persistence & Outbox Queue
 // ============================================================================
+// Returns the NodeState for `nodeId`, allocating a free slot if new.
+// Returns nullptr if all GW_MAX_NODES slots are used. Caller must hold mState.
 static NodeState* findOrCreateNodeLocked(const char* nodeId) {
     for (int i = 0; i < GW_MAX_NODES; ++i) {
         if (g_nodes[i].in_use && strcmp(g_nodes[i].node_id, nodeId) == 0) return &g_nodes[i];
@@ -526,6 +564,8 @@ static NodeState* findOrCreateNodeLocked(const char* nodeId) {
     return nullptr;
 }
 
+// Adds an item to the first free outbox slot for uplink_task to send.
+// Returns false if the outbox is full. Caller must hold mState.
 static bool enqueueOutboxLocked(OutboxTarget target, const char* eventId, const char* title, const char* body) {
     for (int i = 0; i < GW_OUTBOX_CAP; ++i) {
         if (!g_outbox[i].in_use) {
@@ -541,6 +581,8 @@ static bool enqueueOutboxLocked(OutboxTarget target, const char* eventId, const 
     return false;
 }
 
+// Serialises the event ring (oldest first) to /events.json on LittleFS.
+// Takes mState itself — do not call while holding it.
 static void persistEventsToFlash() {
     JsonDocument doc;
     JsonArray arr = doc.to<JsonArray>();
@@ -570,6 +612,8 @@ static void persistEventsToFlash() {
     }
 }
 
+// Restores events from /events.json into the event ring at boot (no-op if missing).
+// Called from setup() before tasks start, so it does not take mState.
 static void loadEventsFromFlash() {
     if (!LittleFS.exists("/events.json")) return;
     File f = LittleFS.open("/events.json", "r");
@@ -601,6 +645,12 @@ static void loadEventsFromFlash() {
 // ============================================================================
 // Closed-Loop Policy Engine (M4)
 // ============================================================================
+// Closed-loop policy for one committed telemetry record (skipped when muted):
+//   - snore >= GW_SNORE_CONF_MIN: log a snore_marker event (cooldown), never raises the flag.
+//   - talking_alarm >= GW_ALARM_CONF_MIN in >= GW_ALARM_MIN_HITS of the last
+//     GW_ALARM_WINDOW_S seconds (optionally requiring presence), outside the cooldown:
+//     log a sound_alert, queue Discord/Telegram alerts and raise the SG90 flag.
+// Persists events to flash when they change.
 static void evaluatePolicy(const char* nodeId, const TelemetryRecord& rec) {
     if (rec.muted) return;
 
@@ -708,6 +758,8 @@ static void evaluatePolicy(const char* nodeId, const TelemetryRecord& rec) {
 // ============================================================================
 // Embedded MQTT Broker (PicoMQTT::Server on :1883)
 // ============================================================================
+// Embedded MQTT broker. auth() enforces MQTT_PASSWORD when it is set and not the
+// "CHANGE_ME" placeholder; otherwise every client is accepted (E5).
 class SleepGuardianBroker : public PicoMQTT::Server {
 protected:
     PicoMQTT::ConnectReturnCode auth(const char* /*client_id*/, const char* username, const char* password) override {
@@ -724,6 +776,8 @@ protected:
 
 static SleepGuardianBroker g_broker;
 
+// Handles sg/v1/node/<id>/status: updates muted/backlog/rssi of an allowed node.
+// Ignores unknown nodes and malformed JSON.
 static void handleNodeStatus(const char* nodeId, const String& payload) {
     if (!isNodeAllowed(nodeId)) return;
     JsonDocument doc;
@@ -738,6 +792,13 @@ static void handleNodeStatus(const char* nodeId, const String& payload) {
     xSemaphoreGive(mState);
 }
 
+// Handles sg/v1/node/<id>/telemetry:
+//   1. Validates allow-list, size, JSON, privacy (no raw-audio keys), node_id/topic,
+//      boot_id, seq, label and probabilities; rejects are counted and get no ACK.
+//   2. Dedups by (boot_id, seq) with a 64-entry bitmask; a new boot_id resets it.
+//   3. Stores new packets in node state + telemetry ring, then publishes a cumulative
+//      ACK (max seq, dup flag, gw_ts_ms) — commit-before-ACK (E4).
+//   4. Records ACK latency and runs evaluatePolicy() for newly inserted packets.
 static void handleNodeTelemetry(const char* topicNode, const String& payload) {
     const int64_t tStartUs = esp_timer_get_time();
     if (!isNodeAllowed(topicNode)) {
@@ -918,6 +979,10 @@ static void handleNodeTelemetry(const char* topicNode, const String& payload) {
 // ============================================================================
 // Task 1 (Core 0, P3): env_task — 5 s Room I2C Sensors + 20 s ThingSpeak Enqueue
 // ============================================================================
+// Every GW_ENV_POLL_MS: re-probes I2C (initialising hot-plugged devices), reads
+// AHT21/ENS160/BH1750 into the env ring, and every GW_CLOUD_PERIOD_S queues a
+// ThingSpeak update (field1-8: eCO2, TVOC, temp, RH, lux, presence, alerts in 15 min,
+// online nodes).
 static void env_task(void* /*pv*/) {
     uint32_t lastCloudS = 0;
     for (;;) {
@@ -1011,6 +1076,8 @@ static void env_task(void* /*pv*/) {
 // ============================================================================
 // Task 2 (Core 0, P2): uplink_task — STA Wi-Fi + NTP + ThingSpeak TLS + Alerts
 // ============================================================================
+// Publishes `body` (field1=..&field2=..) to ThingSpeak over MQTT TLS (CA-verified),
+// then disconnects. Updates cloud status/counters; returns true on success.
 static bool sendThingSpeakTls(const char* body) {
     if (!cloudConfigured() || WiFi.status() != WL_CONNECTED) return false;
     WiFiClientSecure tls;
@@ -1034,6 +1101,8 @@ static bool sendThingSpeakTls(const char* body) {
     return ok;
 }
 
+// Posts an embed (`title`, `text`) to the Discord channel via the Bot API over HTTPS.
+// Returns true on a 2xx response and updates notify status/counters.
 static bool sendDiscordAlert(const char* title, const char* text) {
     if (!discordConfigured() || WiFi.status() != WL_CONNECTED) return false;
     WiFiClientSecure tls;
@@ -1070,6 +1139,8 @@ static bool sendDiscordAlert(const char* title, const char* text) {
     return ok;
 }
 
+// Sends `text` to the Telegram chat via the Bot API over HTTPS.
+// Returns true on HTTP 200 and updates notify status/counters.
 static bool sendTelegramAlert(const char* text) {
     if (!telegramConfigured() || WiFi.status() != WL_CONNECTED) return false;
     WiFiClientSecure tls;
@@ -1096,6 +1167,11 @@ static bool sendTelegramAlert(const char* text) {
     return ok;
 }
 
+// Keeps STA Wi-Fi connected when configured (scans to fix curly/straight apostrophe
+// SSID mismatches) and starts NTP once. Then sends one outbox item per loop
+// (ThingSpeak throttled to GW_CLOUD_PERIOD_S): on success it removes the item and marks
+// the event "sent"; on failure it retries (dropped after 10 attempts) with
+// exponential backoff of 1-60 s.
 static void uplink_task(void* /*pv*/) {
     bool ntpStarted = false;
     uint32_t backoffMs = 1000;
@@ -1206,6 +1282,7 @@ static void uplink_task(void* /*pv*/) {
 // ============================================================================
 // HTTP REST API (:80) for Next.js Dashboard (DATA_SOURCE=gateway)
 // ============================================================================
+// Sends `doc` as a JSON response with permissive CORS headers.
 static void sendCorsJson(int code, const JsonDocument& doc) {
     String out;
     serializeJson(doc, out);
@@ -1215,6 +1292,7 @@ static void sendCorsJson(int code, const JsonDocument& doc) {
     g_http.send(code, "application/json", out);
 }
 
+// GET /api/health — firmware version, uptime, IPs, configured services, flag, free heap.
 static void handleApiHealth() {
     JsonDocument doc;
     doc["ok"] = true;
@@ -1231,6 +1309,8 @@ static void handleApiHealth() {
     sendCorsJson(200, doc);
 }
 
+// GET /api/state and /api/live — current env, per-node state and delivery stats,
+// open alerts, flag, pipeline totals, cloud status and Gateway hardware health.
 static void handleApiState() {
     JsonDocument doc;
     const int64_t now = nowMs();
@@ -1339,6 +1419,8 @@ static void handleApiState() {
     sendCorsJson(200, doc);
 }
 
+// GET /api/dashboard — everything in /api/state plus Gateway info and compact history
+// (last 24 env, last 45 telemetry, last 20 events) in a single request.
 static void handleApiDashboard() {
     JsonDocument doc;
     const int64_t now = nowMs();
@@ -1497,6 +1579,7 @@ static void handleApiDashboard() {
     sendCorsJson(200, doc);
 }
 
+// GET /api/history — up to the last 120 env snapshots and 120 telemetry records.
 static void handleApiHistory() {
     JsonDocument doc;
     JsonArray envArr = doc["env"].to<JsonArray>();
@@ -1537,6 +1620,7 @@ static void handleApiHistory() {
     sendCorsJson(200, doc);
 }
 
+// GET /api/events — all stored events, newest first.
 static void handleApiEvents() {
     JsonDocument doc;
     JsonArray arr = doc["events"].to<JsonArray>();
@@ -1562,6 +1646,8 @@ static void handleApiEvents() {
     sendCorsJson(200, doc);
 }
 
+// POST /api/flag {"action":"up"|"down"} — manually moves the SG90 flag.
+// Returns 400 on invalid JSON or action.
 static void handleApiFlag() {
     JsonDocument body;
     if (deserializeJson(body, g_http.arg("plain")) != DeserializationError::Ok) {
@@ -1583,6 +1669,7 @@ static void handleApiFlag() {
     sendCorsJson(200, res);
 }
 
+// GET /api/i2c — scans the Gateway I2C bus and returns the responding addresses.
 static void handleApiI2cScan() {
     JsonDocument doc;
     doc["sda"] = GW_I2C_SDA;
@@ -1601,6 +1688,7 @@ static void handleApiI2cScan() {
     sendCorsJson(200, doc);
 }
 
+// POST /api/buzzer — plays a short double beep (buzzer test).
 static void handleApiBuzzer() {
     gwBuzzerBeep(2, 120, 80);
     JsonDocument res;
@@ -1608,6 +1696,8 @@ static void handleApiBuzzer() {
     sendCorsJson(200, res);
 }
 
+// POST /api/notify/test — queues a test alert to Discord (or Telegram if Discord
+// is not set). Returns 400 if no notifier is configured.
 static void handleApiNotifyTest() {
     if (!notifyConfigured()) {
         JsonDocument err;
@@ -1626,6 +1716,9 @@ static void handleApiNotifyTest() {
     sendCorsJson(200, res);
 }
 
+// Fallback handler: answers CORS preflight (OPTIONS -> 204); handles
+// POST /api/events/{id}/ack (marks the event acknowledged and lowers the flag
+// once no sound_alert is still open); everything else returns 404.
 static void handleNotFound() {
     if (g_http.method() == HTTP_OPTIONS) {
         g_http.sendHeader("Access-Control-Allow-Origin", "*");
@@ -1673,6 +1766,9 @@ static void handleNotFound() {
 // ============================================================================
 // Setup & Main Loop (Core 1: Embedded MQTT Broker + HTTP REST Server)
 // ============================================================================
+// Boot sequence: create mutexes, allocate tables (PSRAM preferred, halts on failure),
+// mount LittleFS and restore events, init LED/buzzer/I2C/servo (flag down), start
+// SoftAP+STA, embedded MQTT broker and HTTP server, then launch env_task and uplink_task.
 void setup() {
     Serial.begin(115200);
     delay(400);
@@ -1771,6 +1867,8 @@ void setup() {
     xTaskCreatePinnedToCore(uplink_task, "gw_uplink", GW_STACK_UPLINK_TASK, nullptr, GW_PRIO_UPLINK_TASK, nullptr, 0);
 }
 
+// Services the MQTT broker and HTTP server, and updates the status LED every 500 ms:
+// red/amber blink = flag raised, green = STA online, blue pulse = SoftAP only.
 void loop() {
     g_broker.loop();
     g_http.handleClient();
