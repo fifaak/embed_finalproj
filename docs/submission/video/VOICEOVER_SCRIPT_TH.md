@@ -3,7 +3,7 @@
 > Generated from `tools/timeline.py` by `tools/build_video_kit.py`. Edit the timeline, then rebuild; don't edit this file by hand.
 > Every number here is from `docs/metrics/benchmark_results.json` or `ml/benchmark_report.json`.
 
-**How to record:** open `VO_RECORDER.html` in Chrome and record one take per shot (S01–S22); it shows these lines with a pacing highlight and exports a .zip of WAVs that `tools/assemble_video.py` cuts into the video. Average pace is about 7.7 Thai characters per second (excluding vowel/tone marks). Lines marked ⚠ are the densest: breathe before them. Running a little long is fine: the shot stretches to fit the voice.
+**How to record:** open `VO_RECORDER.html` in Chrome and record one take per shot (S01–S22); it shows these lines with a pacing highlight and exports a .zip of WAVs that `tools/assemble_video.py` cuts into the video. Average pace is about 8.0 Thai characters per second (excluding vowel/tone marks). Lines marked ⚠ are the densest: breathe before them. Running a little long is fine: the shot stretches to fit the voice.
 
 ## 01 · โจทย์ & เป้าหมาย / Problem  `0:00.0 – 0:35.0`
 
@@ -48,18 +48,18 @@
 
 | # | Time | Shot | Voiceover (Thai) | Pace |
 |---|---|---|---|---|
-| 20 | `1:50.5–1:55.0` | S11 | มาดูของจริงกันครับ | 3.1 |
-| 21 | `1:55.0–2:01.5` | S12 | หน้าเว็บนี้รันอยู่บนบอร์ดเอง แสดงค่าอากาศ และผล AI ทุกวินาที | 6.8 |
-| 22 | `2:01.5–2:07.5` | S13 | ส่วนหน้า 3D นี้ ดึงข้อมูลชุดเดียวกันแบบสดๆ | 4.8 |
+| 20 | `1:50.5–1:55.0` | S11 | มาดูการทำงานผ่านโมเดล 3D กันครับ ของจริงจะสาธิตในวันนำเสนอ | 10.7 |
+| 21 | `1:55.0–2:01.5` | S12 | หน้าเว็บแสดงค่าอากาศ และผล AI ของบอร์ดหัวเตียงทุกวินาที | 6.6 |
+| 22 | `2:01.5–2:07.5` | S13 | ห้อง 3D นี้ เปลี่ยนตามข้อมูลแบบสดๆ | 4.0 |
 | 23 | `2:08.0–2:13.0` | S14 | ลองกดปุ่มปิดไมค์ดูครับ | 3.2 |
-| 24 | `2:13.0–2:19.0` | S14 | ไมค์ถูกตัดทันที ไฟเป็นสีแดง และหน้าเว็บขึ้นว่า MUTED | 6.2 |
+| 24 | `2:13.0–2:19.0` | S14 | ไมค์ถูกตัดทันที และหน้าเว็บขึ้นว่าปิดไมโครโฟน | 5.5 |
 | 25 | `2:19.0–2:23.0` | S14 | กดอีกที ก็กลับมาฟังตามปกติ | 4.8 |
-| 26 | `2:23.5–2:29.5` | S15 | พอเจอเสียงรบกวน บอร์ดจะยกธงขึ้น พร้อมเสียงเตือน | 6.3 |
-| 27 | `2:29.5–2:36.0` | S15 | ธงหยุดนิ่งสนิท ไม่สั่น และเซอร์โวไม่ร้อน | 4.3 |
+| 26 | `2:23.5–2:29.5` | S15 | พอเจอเสียงคุยหรือเสียงปลุก บอร์ดจะยกธงขึ้น 70 องศา พร้อมเสียงเตือน | 8.5 |
+| 27 | `2:29.5–2:36.0` | S15 | บนบอร์ดจริง เราตัดไฟเซอร์โวหลังหมุนเสร็จ ธงจึงนิ่งไม่สั่น | 6.5 |
 | 28 | `2:36.0–2:42.5` | S15 | กดรับทราบบนเว็บ ธงก็ลดลง ส่วนนี้ใช้ได้แม้ไม่มีอินเทอร์เน็ต | 6.5 |
-| 29 | `2:43.0–2:50.0` | S16 | พร้อมกัน ก็มีข้อความเตือนเด้งเข้า Discord | 4.4 |
+| 29 | `2:43.0–2:50.0` | S16 | และนี่คือข้อความเตือนจริง ที่บอร์ดของเราส่งเข้า Discord | 6.0 |
 | 30 | `2:50.0–2:57.5` | S17 | และค่าต่างๆ ถูกส่งขึ้น ThingSpeak แบบเข้ารหัส ส่งแค่ตัวเลข ไม่มีเสียง | 6.7 |
-| 31 | `2:58.0–3:04.0` | S18 | สุดท้าย ลองส่งข้อมูลจากสามบอร์ดพร้อมกันแบบรัวๆ | 6.0 |
+| 31 | `2:58.0–3:04.0` | S18 | ส่วนผลทดสอบจริง เราส่งข้อมูลจากสามบอร์ดพร้อมกันแบบรัวๆ | 7.3 |
 | 32 | `3:04.0–3:09.5` | S18 | ได้รับครบ 60 จาก 60 ไม่หายเลยสักแพ็กเก็ต | 5.5 |
 
 ## 06 · ผลทดสอบ & สรุป / Results  `3:10.0 – 4:00.0`

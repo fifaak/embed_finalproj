@@ -249,8 +249,32 @@ def chapter_bar(active):
 <img src="{LOGO}" style="width:34px">SleepGuardian</div>""", transparent=True)
 
 # ------------------------------------------------------------------ jobs
+def card_benchmark():
+    b = json.loads((REPO / "docs/metrics/benchmark_results.json").read_text())
+    m, e = b["multi_node_scalability"], b["e4_reliability"]
+    n0 = next(n for n in b["nodes_post_benchmark"] if n["node_id"] == "node-01")
+    rows = [
+        ("3 nodes @ 20 Hz", f'{m["simulated_packets_acked"]}/{m["simulated_packets_sent"]} ACK', f'{m["packet_loss_pct"]:.1f}% loss · {m["stress_duration_s"]} s', True),
+        ("RTT", f'p50 {m["e2e_rtt_stats_ms"]["p50"]} ms', f'p95 {m["e2e_rtt_stats_ms"]["p95"]} ms', False),
+        ("Commit → ACK (node-01)", f'p50 {n0["ack_latency_p50_ms"]} ms', f'p95 {n0["ack_latency_p95_ms"]} ms', False),
+        ("Duplicates dropped", f'{e["duplicates_detected_and_dropped"]}/{e["duplicates_injected"]}', "zero duplicate state updates", False),
+        ("Out-of-order seq 32 → 31", "PASS" if e["out_of_order_recovered"] else "FAIL", "no crash, no corruption", False),
+        ("Backlog replay", f'{e["backlog_replay_committed"]}/{e["backlog_replay_sent"]}', f'{e["backlog_replay_total_ms"]/1000:.2f} s', False),
+        ("raw_audio payload", "REJECTED" if e["raw_audio_payload_rejected"] else "accepted", "privacy filter", False),
+    ]
+    lines = "".join(
+        f'<div style="display:grid;grid-template-columns:520px 360px 1fr;padding:16px 0;border-bottom:1px solid #27272A">'
+        f'<span style="color:#A1A1AA">{a}</span><span style="color:{"#60A5FA" if hi else "#FAFAFA"};font-weight:{700 if hi else 500}">{v}</span>'
+        f'<span style="color:#71717A">{n}</span></div>' for a, v, n, hi in rows)
+    return page(f"""<div class="card" style="background:#0B0B0F;color:#FAFAFA">
+  <div class="mono" style="font-size:26px;color:#71717A">$ python3 scripts/run_benchmark.py --gw {b["gateway"]["host"]}</div>
+  <div style="font-size:64px;font-weight:700;margin-top:34px;letter-spacing:-.02em">Real hardware benchmark <span style="color:#71717A;font-weight:500">· {b["gateway"]["fw_version"]}</span></div>
+  <div class="mono" style="font-size:30px;margin-top:56px">{lines}</div>
+  <div style="position:absolute;left:140px;bottom:64px;font-size:22px;color:#71717A" class="mono">docs/metrics/benchmark_results.json · {b["timestamp"][:10]}</div>
+</div>""")
+
 def graphics_jobs():
-    jobs = {"card_end": card_end()}
+    jobs = {"card_end": card_end(), "card_benchmark": card_benchmark()}
     for k, (e, t, s_) in OVERLAYS.items():
         jobs[f"ov_{k}"] = lower_third(e, t, s_)
     for sid, *_ in SECTIONS:
@@ -333,8 +357,10 @@ def write_shot_table():
         return
     rows = ["| Shot | Time | Type | What | Overlay PNG |", "|---|---|---|---|---|"]
     for s0, s1, sid, bg, ov, note in SHOTS:
-        kind = "SLIDE" if bg.startswith("slide:") else "GFX" if bg.startswith("card:") else ("SCREEN" if note.startswith("SCREEN") else "FILM")
-        what = note.split(": ", 1)[1] if note.startswith(("FILM", "SCREEN")) else note
+        kind = ("SLIDE" if bg.startswith("slide:") else "GFX" if bg.startswith("card:") else
+                "3D SIM ✓" if note.startswith("3D SIM") else "REAL ✓" if note.startswith("REAL") else
+                "SCREEN" if note.startswith("SCREEN") else "FILM")
+        what = note.split(": ", 1)[1] if note.startswith(("FILM", "SCREEN", "3D SIM", "REAL:")) else note
         if bg.startswith("slide:"):
             what += f" → `graphics/slides/slide_{int(bg[6:]):02d}.png`"
         rows.append(f"| {'**'+sid+'**' if kind in ('FILM','SCREEN') else sid} | {mmss(s0)}–{mmss(s1)} | {kind} | {what} | {('`ov_'+ov+'.png`') if ov else ''} |")
@@ -369,8 +395,23 @@ def write_script_md():
     return rates
 
 # ------------------------------------------------------------------ animatic
+def footage_still(sid):
+    """A still of the ready footage for a shot (footage/<sid>.png|.jpg|.mp4), or None."""
+    for ext in (".png", ".jpg", ".mp4"):
+        f = KIT / "footage" / f"{sid}{ext}"
+        if f.exists():
+            if ext != ".mp4":
+                return f
+            out = Path(tempfile.mkdtemp(prefix="sgfs_")) / f"{sid}.png"
+            subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-sseof", "-4", "-i", str(f), "-frames:v", "1", str(out)], check=True)
+            return out
+    return None
+
 def anim_frame(bg, overlays, caption, shot, chapter):
-    if bg.startswith("card:"):
+    fs = footage_still(shot[2]) if bg.startswith("asset:") else None
+    if fs:
+        bgimg = data_uri(fs); tag = ""
+    elif bg.startswith("card:"):
         bgimg = data_uri(GFX / f"card_{bg[5:]}.png")
         tag = ""
     elif bg.startswith("slide:"):
@@ -386,7 +427,7 @@ def anim_frame(bg, overlays, caption, shot, chapter):
         cap = (f'<div style="position:absolute;left:0;right:0;bottom:46px;text-align:center"><span class="th" '
                f'style="display:inline-block;max-width:1500px;background:rgba(24,24,27,.82);color:#fff;font-size:38px;'
                f'line-height:1.45;padding:10px 26px;white-space:pre-line">{caption}</span></div>')
-    fit = "contain" if bg.startswith("asset:docs/assets/mod_") else "cover"
+    fit = "contain" if (bg.startswith("asset:docs/assets/mod_") and not fs) else "cover"
     return page(f'<img src="{bgimg}" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:{fit};background:#fff">{ov}{tag}{cap}')
 
 def build_animatic(out: Path):

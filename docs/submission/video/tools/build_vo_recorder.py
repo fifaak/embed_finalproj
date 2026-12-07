@@ -35,9 +35,14 @@ for a, b, sid, bg, ov, note in SHOTS:
     if bg.startswith("slide:"):
         n = int(bg[6:]); img = thumb(KIT / "graphics/slides" / f"slide_{n:02d}.png"); where = f"สไลด์หน้า {n}"; film = False
     elif bg.startswith("card:"):
-        img = thumb(KIT / "graphics" / f"card_{bg[5:]}.png"); where = "End card"; film = False
+        img = thumb(KIT / "graphics" / f"card_{bg[5:]}.png"); where = "End card" if bg == "card:end" else "การ์ดผลทดสอบจริง"; film = False
     else:
-        img = thumb(REPO / bg.split(":", 1)[1]); where = "ฟุตเทจจริง (ภาพนี้เป็นภาพแทน)"; film = True
+        import build_video_kit as kit
+        fs = kit.footage_still(sid)
+        if fs:
+            img = thumb(fs); where = "3D demo (พร้อมแล้ว)" if note.startswith("3D SIM") else "ภาพจริง (พร้อมแล้ว)"; film = False
+        else:
+            img = thumb(REPO / bg.split(":", 1)[1]); where = "ฟุตเทจจริง (ภาพนี้เป็นภาพแทน)"; film = True
     sec, secname = section_of(a)
     takes.append({"id": sid, "start": a, "target": round(b - a, 2), "where": where, "film": film,
                   "note": note, "section": sec, "sectionName": secname, "img": img, "lines": lines})

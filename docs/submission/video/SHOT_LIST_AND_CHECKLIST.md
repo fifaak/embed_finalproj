@@ -60,13 +60,13 @@ Film every FILM/SCREEN shot **3 s longer at both ends** than listed. This table 
 | S09 | 1:19.5–1:30.0 | SLIDE | Deck slide 6 (embedded depth E1-E8). → `graphics/slides/slide_06.png` |  |
 | S10 | 1:30.0–1:50.0 | SLIDE | Deck slide 7 (TinyML & closed-loop policy). → `graphics/slides/slide_07.png` |  |
 | S11 | 1:50.0–1:55.0 | SLIDE | Deck slide 9 (live demo flow), 4 s. → `graphics/slides/slide_09.png` |  |
-| **S12** | 1:55.0–2:01.5 | SCREEN | http://<GW_IP>/ with live values; boards' LEDs in a corner if possible. | `ov_co_telemetry.png` |
-| **S13** | 2:01.5–2:08.0 | SCREEN | Next.js 3D dashboard on :3000, rotate the room slowly. | `ov_co_dashboard.png` |
-| **S14** | 2:08.0–2:23.0 | FILM | press KY-004 -> LED red -> MUTED on the web -> press again. | `ov_co_mute.png` |
-| **S15** | 2:23.0–2:43.0 | FILM | flag 0 -> 70 deg + buzzer, hold 3 s, then Ack on the web and the flag lowers. | `ov_co_flag.png` |
-| **S16** | 2:43.0–2:50.0 | SCREEN | Discord channel, alert arriving. | `ov_co_discord.png` |
+| S12 | 1:55.0–2:01.5 | 3D SIM ✓ | dashboard overview with live values (recorded by tools/demo3d). | `ov_co_telemetry.png` |
+| S13 | 2:01.5–2:08.0 | 3D SIM ✓ | 3D room view (recorded by tools/demo3d). | `ov_co_dashboard.png` |
+| S14 | 2:08.0–2:23.0 | 3D SIM ✓ | mute on -> dashboard shows muted -> mute off (recorded by tools/demo3d). | `ov_co_mute.png` |
+| S15 | 2:23.0–2:43.0 | 3D SIM ✓ | talking_alarm -> flag 70 deg -> ack -> flag down (recorded by tools/demo3d). | `ov_co_flag.png` |
+| S16 | 2:43.0–2:50.0 | REAL ✓ | FIFA's Discord screenshot of the Sound Alert @ node-01 (footage/S16.png). |  |
 | **S17** | 2:50.0–2:58.0 | SCREEN | ThingSpeak channel 3599802 charts updating. | `ov_co_thingspeak.png` |
-| **S18** | 2:58.0–3:10.0 | SCREEN | terminal running scripts/run_benchmark.py --gw <GW_IP>, end on the 60/60 line; /devices shows 3 nodes. | `ov_co_benchmark.png` |
+| S18 | 2:58.0–3:10.0 | GFX | REAL numbers: run_benchmark.py results card from docs/metrics/benchmark_results.json. |  |
 | S19 | 3:10.0–3:23.5 | SLIDE | Deck slide 10 (test matrix). → `graphics/slides/slide_10.png` |  |
 | S20 | 3:23.5–3:35.0 | SLIDE | Deck slide 11 (benchmark charts & cost). → `graphics/slides/slide_11.png` |  |
 | S21 | 3:35.0–3:52.0 | SLIDE | Deck slide 12 (fixes, M1-M8, team). → `graphics/slides/slide_12.png` |  |

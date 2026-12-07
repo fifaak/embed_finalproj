@@ -57,7 +57,7 @@ def caption_png(text, path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vo", required=True); ap.add_argument("--footage"); ap.add_argument("--music")
+    ap.add_argument("--vo", required=True); ap.add_argument("--footage", default=str(KIT / "footage")); ap.add_argument("--music")
     ap.add_argument("--out", default=str(KIT / "G31_SleepGuardian_Demo.mp4"))
     ap.add_argument("--no-burn", action="store_true", help="don't burn captions (SRT only)")
     a = ap.parse_args()
