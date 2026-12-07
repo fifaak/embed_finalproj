@@ -340,6 +340,18 @@ TEAM_GALLERY = """
 """
 
 
+def find_chrome() -> str:
+    """Google Chrome on macOS, else $CHROME_BIN, else a Chromium on PATH."""
+    import shutil
+    for c in (CHROME, os.environ.get("CHROME_BIN", ""), "/opt/pw-browsers/chromium"):
+        if c and os.path.isfile(c):
+            return c
+    for name in ("google-chrome", "chromium", "chromium-browser", "chrome"):
+        if shutil.which(name):
+            return shutil.which(name)
+    raise SystemExit("No Chrome/Chromium found: set CHROME_BIN")
+
+
 def main():
     md = open(MD_PATH, "r", encoding="utf-8").read()
     parts = md.split("\n---\n", 1)
@@ -679,13 +691,25 @@ def main():
 </html>
 """
 
+    # Bundled fonts (same as the slide deck) so the PDF renders identically on any OS.
+    faces = "\n".join(
+        f'@font-face {{ font-family: "{fam}"; font-weight: {w}; font-style: normal; src: url("assets/fonts/{fn}") format("truetype"); }}'
+        for fam, w, fn in [("IBM Plex Sans Thai", 400, "IBMPlexSansThai-Regular.ttf"), ("IBM Plex Sans Thai", 500, "IBMPlexSansThai-Medium.ttf"),
+                           ("IBM Plex Sans Thai", 600, "IBMPlexSansThai-SemiBold.ttf"), ("IBM Plex Sans Thai", 700, "IBMPlexSansThai-Bold.ttf"),
+                           ("IBM Plex Mono", 400, "IBMPlexMono-Regular.ttf"), ("IBM Plex Mono", 500, "IBMPlexMono-Medium.ttf"),
+                           ("SG Symbols", 400, "SGSymbols-Regular.ttf"), ("SG Symbols", 700, "SGSymbols-Bold.ttf")])
+    full_html = full_html.replace("<style>", "<style>\n" + faces + "\n", 1)
+    full_html = full_html.replace("'Sukhumvit Set', 'Thonburi',", "'IBM Plex Sans Thai', 'SG Symbols',")
+    full_html = full_html.replace("ui-monospace, SFMono-Regular, Menlo,", "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo,")
+
     with open(HTML_PATH, "w", encoding="utf-8") as f:
         f.write(full_html)
 
     subprocess.run(
         [
-            CHROME,
+            find_chrome(),
             "--headless=new",
+            "--virtual-time-budget=5000",
             "--disable-gpu",
             "--no-sandbox",
             "--no-pdf-header-footer",

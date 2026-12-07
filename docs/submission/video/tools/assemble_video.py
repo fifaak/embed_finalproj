@@ -50,6 +50,36 @@ def find_footage(fdir, sid):
             return p
     return None
 
+# Ken Burns paths for deck slides: (fraction of shot, centre x, centre y, zoom), smoothstep between keys.
+KB = {
+    1:  [(0, .5, .5, 1.0), (1, .5, .5, 1.06)],
+    2:  [(0, .5, .5, 1.0), (.10, .5, .5, 1.0), (.30, .45, .29, 1.45), (.55, .27, .63, 1.5), (.80, .74, .62, 1.45), (1, .5, .5, 1.04)],
+    3:  [(0, .5, .5, 1.0), (1, .45, .42, 1.25)],
+    6:  [(0, .5, .5, 1.0), (.12, .5, .5, 1.0), (.30, .22, .34, 1.65), (.48, .78, .34, 1.65), (.66, .22, .64, 1.65), (.84, .78, .64, 1.65), (1, .5, .5, 1.04)],
+    7:  [(0, .5, .5, 1.0), (.10, .5, .5, 1.0), (.28, .5, .32, 1.6), (.48, .5, .52, 1.6), (.68, .27, .76, 1.7), (.86, .72, .76, 1.6), (1, .5, .5, 1.04)],
+    9:  [(0, .5, .5, 1.0), (1, .5, .44, 1.25)],
+    10: [(0, .5, .5, 1.0), (.12, .5, .5, 1.0), (.45, .45, .42, 1.35), (.80, .42, .84, 1.6), (1, .5, .5, 1.04)],
+    11: [(0, .5, .5, 1.0), (.10, .5, .5, 1.0), (.36, .27, .50, 1.6), (.62, .73, .45, 1.6), (.86, .40, .82, 1.6), (1, .5, .5, 1.04)],
+    12: [(0, .5, .5, 1.0), (.10, .5, .5, 1.0), (.42, .27, .55, 1.5), (.85, .72, .58, 1.5), (1, .72, .58, 1.52)],
+}
+KB_DEFAULT = [(0, .5, .5, 1.0), (1, .5, .5, 1.05)]
+
+def kb_filter(keys, n, src_label="0:v", out_label="bg"):
+    """zoompan with a piecewise smoothstep path; input upscaled to 4K so integer x/y steps stay sub-pixel."""
+    F = [max(0, int(round(k[0] * (n - 1)))) for k in keys]
+    def pw(i):
+        expr = f"{keys[-1][i]}"
+        for j in range(len(keys) - 2, -1, -1):
+            a, b, f0, f1 = keys[j][i], keys[j + 1][i], F[j], max(F[j + 1], F[j] + 1)
+            t = f"(clip((on-{f0})/{f1 - f0},0,1))"
+            expr = f"if(lt(on,{f1}),{a}+({b}-{a})*{t}*{t}*(3-2*{t}),{expr})"
+        return expr
+    z = pw(3)
+    x = f"clip(({pw(1)})*iw-iw/zoom/2,0,iw-iw/zoom)"
+    y = f"clip(({pw(2)})*ih-ih/zoom/2,0,ih-ih/zoom)"
+    return (f"[{src_label}]scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,"
+            f"zoompan=z='{z}':x='{x}':y='{y}':d=1:s={W}x{H}:fps={FPS},trim=duration={n / FPS:.3f},setsar=1[{out_label}]")
+
 def caption_png(text, path):
     return kit.page(f'<div style="position:absolute;left:0;right:0;bottom:46px;text-align:center"><span class="th" '
                     f'style="display:inline-block;max-width:1560px;background:rgba(24,24,27,.82);color:#fff;font-size:40px;'
@@ -95,7 +125,7 @@ def main():
                 ca = off + (c[0] - span0) / (span1 - span0) * speak
                 cb = off + (c[1] - span0) / (span1 - span0) * speak
                 caps.append((ca, min(cb, dur), c[2], c[3] if len(c) > 3 else ""))
-        foot = find_footage(a.footage, sid) if bg.startswith("asset:") else None
+        foot = find_footage(a.footage, sid)
         if bg.startswith("asset:") and not foot:
             standins.append(sid)
         plan.append(dict(sid=sid, bg=bg, ov=ov, start=t, dur=dur, wav=wav if vlen else None, caps=caps, foot=foot,
@@ -130,9 +160,8 @@ def main():
             else:
                 img = REPO / p["bg"].split(":", 1)[1]
             inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{d:.3f}", "-i", str(img)]
-            filt.append(f"[0:v]scale={W*5//4}:{H*5//4}:force_original_aspect_ratio=increase,crop={W*5//4}:{H*5//4},"
-                        f"zoompan=z='1+0.035*on/{max(n,1)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
-                        f"trim=duration={d},setsar=1[bg]")
+            keys = KB.get(int(p["bg"][6:]), KB_DEFAULT) if p["bg"].startswith("slide:") and not p["foot"] else KB_DEFAULT
+            filt.append(kb_filter(keys, max(n, 2)))
         layers = []
         if p["bg"].startswith("asset:"):
             layers.append((KIT / "graphics" / f"ov_chapter_{p['chapter']}.png", 0, d))

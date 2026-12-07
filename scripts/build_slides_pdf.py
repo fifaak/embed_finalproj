@@ -608,7 +608,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
         <div class="kpi-sub">อากาศอับสะสมทำให้ตื่นมาเพลีย</div>
       </div>
       <div class="kpi-cell">
-        <div class="kpi-val">~1,850 ฿</div>
+        <div class="kpi-val">฿1,850–2,400</div>
         <div class="kpi-lbl">ต้นทุน Dual ESP32-S3</div>
         <div class="kpi-sub">ถูกกว่าอุปกรณ์พาณิชย์ 2–3 เท่า</div>
       </div>

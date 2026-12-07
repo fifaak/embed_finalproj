@@ -5,6 +5,15 @@
 <base href="../../"/>
 <title>SleepGuardian G31 — รายงานฉบับสมบูรณ์</title>
 <style>
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 400; font-style: normal; src: url("assets/fonts/IBMPlexSansThai-Regular.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 500; font-style: normal; src: url("assets/fonts/IBMPlexSansThai-Medium.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 600; font-style: normal; src: url("assets/fonts/IBMPlexSansThai-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 700; font-style: normal; src: url("assets/fonts/IBMPlexSansThai-Bold.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; src: url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; src: url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype"); }
+@font-face { font-family: "SG Symbols"; font-weight: 400; font-style: normal; src: url("assets/fonts/SGSymbols-Regular.ttf") format("truetype"); }
+@font-face { font-family: "SG Symbols"; font-weight: 700; font-style: normal; src: url("assets/fonts/SGSymbols-Bold.ttf") format("truetype"); }
+
   @page {
     size: A4 portrait;
     margin: 14mm 14mm 15mm 14mm;
@@ -12,14 +21,14 @@
       content: "SleepGuardian G31 · ภาควิชาวิศวกรรมคอมพิวเตอร์ จุฬาลงกรณ์มหาวิทยาลัย";
       font-size: 8pt;
       color: #64748b;
-      font-family: 'Sukhumvit Set', 'Thonburi', -apple-system, sans-serif;
+      font-family: 'IBM Plex Sans Thai', 'SG Symbols', -apple-system, sans-serif;
     }
     @bottom-right {
       content: "หน้า " counter(page);
       font-size: 8pt;
       font-weight: 700;
       color: #1e3a8a;
-      font-family: 'Sukhumvit Set', 'Thonburi', -apple-system, sans-serif;
+      font-family: 'IBM Plex Sans Thai', 'SG Symbols', -apple-system, sans-serif;
     }
   }
   @page :first {
@@ -29,7 +38,7 @@
   }
   * { box-sizing: border-box; }
   body {
-    font-family: 'Sukhumvit Set', 'Thonburi', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    font-family: 'IBM Plex Sans Thai', 'SG Symbols', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
     font-size: 9.1pt;
     line-height: 1.48;
     color: #0f172a;
@@ -174,7 +183,7 @@
   ul, ol { margin: 0 0 7px 0; padding-left: 18px; }
   li { margin-bottom: 3px; }
   code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 7.9pt;
     background: #f1f5f9;
     padding: 1px 4px;
@@ -361,7 +370,7 @@ Sensor Node หลังการประมวลผล AI บนไมโค�
 กับผลิตภัณฑ์ติดตามการนอนและเครื่องวัดคุณภาพอากาศในท้องตลาด 4 รุ่น ดังตารางต่อไปนี้:</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th style="text-align: left;">ระบบ / ผลิตภัณฑ์</th>
 <th style="text-align: left;">เซ็นเซอร์ที่ติดตั้ง</th>
 <th style="text-align: center;">Audio AI บนอุปกรณ์</th>
@@ -372,7 +381,7 @@ Sensor Node หลังการประมวลผล AI บนไมโค�
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>Withings Sleep Analyzer</strong>
 [1]</td>
 <td style="text-align: left;">แผ่นวัดแรงดันใต้ที่นอน (ชีพจร, หายใจ, กรน)</td>
@@ -382,7 +391,7 @@ Sensor Node หลังการประมวลผล AI บนไมโค�
 <td style="text-align: center;">ระบบปิด</td>
 <td style="text-align: center;">~฿5,500</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Qingping Air Monitor Lite</strong>
 [2]</td>
 <td style="text-align: left;">CO₂, PM2.5, อุณหภูมิ, ความชื้น</td>
@@ -392,7 +401,7 @@ Sensor Node หลังการประมวลผล AI บนไมโค�
 <td style="text-align: center;">ไม่เกี่ยวข้อง</td>
 <td style="text-align: center;">~฿2,600</td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>Eve Room (HomeKit)</strong>
 [3]</td>
 <td style="text-align: left;">VOC, อุณหภูมิ, ความชื้น</td>
@@ -402,7 +411,7 @@ Sensor Node หลังการประมวลผล AI บนไมโค�
 <td style="text-align: center;">ไม่เกี่ยวข้อง</td>
 <td style="text-align: center;">~฿3,800</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Amazon Halo Rise</strong> [4]</td>
 <td style="text-align: left;">เรดาร์ mmWave, อุณหภูมิ, ความชื้น, แสง</td>
 <td style="text-align: center;">พึ่ง Cloud</td>
@@ -411,7 +420,7 @@ Sensor Node หลังการประมวลผล AI บนไมโค�
 <td style="text-align: center;">ส่งขึ้น Cloud</td>
 <td style="text-align: center;">~฿5,000</td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>SleepGuardian G31
 (ของเรา)</strong></td>
 <td style="text-align: left;"><strong>ไมค์ AI, IMU, PPG, RTC, mmWave,
@@ -630,7 +639,7 @@ V แยกจากแจ็ค DC 9 V บนบอร์ดขยาย ทำ
 รายการอุปกรณ์และตารางการเชื่อมต่อขาจริง (Hardware BOM &amp; Pin Map)</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th style="text-align: left;">บอร์ด</th>
 <th style="text-align: left;">อุปกรณ์ / โมดูล</th>
 <th style="text-align: left;">อินเทอร์เฟซ / ขาที่ต่อจริง</th>
@@ -638,14 +647,14 @@ V แยกจากแจ็ค DC 9 V บนบอร์ดขยาย ทำ
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
 <td style="text-align: left;">ESP32-S3 DevKitC-1 N16R8</td>
 <td style="text-align: left;">Flash 16 MB, Octal PSRAM 8 MB</td>
 <td style="text-align: left;">ไมโครคอนโทรลเลอร์ฝั่ง Sensor Node (E1, E2,
 E4, E7, E8)</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
 <td style="text-align: left;"><strong>INMP441</strong> ไมโครโฟนดิจิทัล
 MEMS</td>
@@ -654,7 +663,7 @@ MEMS</td>
 <td style="text-align: left;"><strong>เซ็นเซอร์ที่ 1:</strong> รับเสียง 16 kHz
 สำหรับ Audio AI บน MCU (M1, M4, E7)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
 <td style="text-align: left;"><strong>MPU-6050</strong> 6-Axis IMU</td>
 <td style="text-align: left;">I²C <code>0x69</code>
@@ -662,7 +671,7 @@ MEMS</td>
 <td style="text-align: left;"><strong>เซ็นเซอร์ที่ 2:</strong>
 ตรวจจับแรงสั่นสะเทือนและการพลิกตัว (M1, E8)</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
 <td style="text-align: left;"><strong>MAX30102</strong> Optical PPG</td>
 <td style="text-align: left;">I²C <code>0x57</code>
@@ -670,7 +679,7 @@ MEMS</td>
 <td style="text-align: left;"><strong>เซ็นเซอร์ที่ 3:</strong>
 เซ็นเซอร์แสงวัดชีพจร/การอยู่ใกล้เตียง (M1, E8)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
 <td style="text-align: left;"><strong>DS3231</strong> RTC + AT24C32</td>
 <td style="text-align: left;">I²C <code>0x68</code> / <code>0x56</code>,
@@ -678,7 +687,7 @@ MEMS</td>
 <td style="text-align: left;">นาฬิกาเวลาจริงซิงก์อัตโนมัติผ่าน Gateway ACK
 (E8)</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
 <td style="text-align: left;"><strong>HLK-LD2410C</strong> เรดาร์ 24
 GHz</td>
@@ -687,7 +696,7 @@ GHz</td>
 <td style="text-align: left;"><strong>เซ็นเซอร์ที่ 4 (เสริม 5V):</strong>
 ตรวจจับการมีคนนอนแบบไม่สัมผัส</td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>Board 1</strong> (Node)</td>
 <td style="text-align: left;"><strong>KY-004</strong> ปุ่ม Mute +
 <strong>KY-016</strong> RGB</td>
@@ -696,7 +705,7 @@ ISR) · <code>GPIO11/12/13</code></td>
 <td style="text-align: left;">อินเทอร์รัปต์ปิดไมค์เพื่อความเป็นส่วนตัว (E2, M7) +
 ไฟสถานะ</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
 <td style="text-align: left;">ESP32-S3 DevKitC-1 N16R8</td>
 <td style="text-align: left;"><code>WIFI_AP_STA</code>, LittleFS + PSRAM
@@ -704,7 +713,7 @@ ISR) · <code>GPIO11/12/13</code></td>
 <td style="text-align: left;">Standalone Gateway + MQTT Broker + Web/3D
 UI</td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
 <td style="text-align: left;"><strong>AHT21</strong> อุณหภูมิและความชื้น</td>
 <td style="text-align: left;">I²C <code>0x38</code>,
@@ -712,7 +721,7 @@ UI</td>
 <td style="text-align: left;"><strong>เซ็นเซอร์ที่ 5:</strong> วัดอุณหภูมิ (°C)
 และความชื้นสัมพัทธ์ (%) (M1, E8)</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
 <td style="text-align: left;"><strong>ENS160</strong> คุณภาพอากาศ</td>
 <td style="text-align: left;">I²C <code>0x53</code>,
@@ -720,7 +729,7 @@ UI</td>
 <td style="text-align: left;"><strong>เซ็นเซอร์ที่ 6:</strong> วัดค่า eCO₂
 (ppm), TVOC (ppb), AQI (M1, E8)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
 <td style="text-align: left;"><strong>SG90</strong> Micro Servo +
 ธงแจ้งเตือน</td>
@@ -729,7 +738,7 @@ UI</td>
 <td style="text-align: left;"><strong>แอคชูเอเตอร์กายภาพ (M2):</strong>
 ยกธง <code>0° ↔︎ 70°</code> พร้อมตัด PWM หลัง 600 ms (M7)</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Board 2</strong> (GW)</td>
 <td style="text-align: left;">Active Buzzer + Status RGB LED</td>
 <td style="text-align: left;"><code>GPIO 1</code> (LEDC Ch 4, 2.4 kHz) ·
@@ -840,7 +849,7 @@ id="4-แผนการทดสอบ-ผลการวัดเชิงป�
 แผนการทดสอบครอบคลุมภาวะปกติ กรณีขอบ และภาวะขัดข้อง (Test Plan)</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th style="text-align: center;">รหัส</th>
 <th style="text-align: left;">ประเภทการทดสอบ</th>
 <th style="text-align: left;">ขั้นตอนการทดสอบ</th>
@@ -849,7 +858,7 @@ id="4-แผนการทดสอบ-ผลการวัดเชิงป�
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td style="text-align: center;"><strong>T1</strong></td>
 <td style="text-align: left;">ปกติ (Normal)</td>
 <td style="text-align: left;">สตรีมเสียง/IMU บน <code>node-01</code> + อ่าน
@@ -859,7 +868,7 @@ id="4-แผนการทดสอบ-ผลการวัดเชิงป�
 Discord HTTPS ส่งสำเร็จ</td>
 <td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: center;"><strong>T2</strong></td>
 <td style="text-align: left;">ปกติ (M2/M4)</td>
 <td style="text-align: left;">สั่งยก/ลดธงผ่าน <code>POST /api/flag</code>
@@ -868,7 +877,7 @@ Discord HTTPS ส่งสำเร็จ</td>
 600 ms พร้อมไฟ RGB และ Buzzer 2.4 kHz</td>
 <td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: center;"><strong>T3</strong></td>
 <td style="text-align: left;">กรณีขอบ (Scalability)</td>
 <td style="text-align: left;">รัน <code>scripts/run_benchmark.py</code>
@@ -878,7 +887,7 @@ Discord HTTPS ส่งสำเร็จ</td>
 loss = 0%</td>
 <td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: center;"><strong>T4</strong></td>
 <td style="text-align: left;">กรณีขอบ (Security/M7)</td>
 <td style="text-align: left;">ยิงแพ็กเก็ตจากโหนดที่ไม่ได้รับอนุญาต
@@ -887,7 +896,7 @@ loss = 0%</td>
 ปฏิเสธทั้งโหนดแปลกปลอมและแพ็กเก็ตเสียงดิบทันที</td>
 <td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: center;"><strong>T5</strong></td>
 <td style="text-align: left;">ภาวะขัดข้อง (E4)</td>
 <td style="text-align: left;">ส่งแพ็กเก็ตซ้ำ 10 ชุด, ส่งข้ามลำดับ
@@ -897,7 +906,7 @@ loss = 0%</td>
 <code>seq=31</code> ด้วย 64-bit mask, commit replay 20/20</td>
 <td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: center;"><strong>T6</strong></td>
 <td style="text-align: left;">ภาวะขัดข้อง (I²C)</td>
 <td style="text-align: left;">จำลองโมดูลเสียดึงขา <code>SDA (GPIO 8)</code>
@@ -906,7 +915,7 @@ loss = 0%</td>
 9-clock recovery และข้ามการสแกนให้ Wi-Fi/SG90 บูตต่อได้</td>
 <td style="text-align: center;"><strong>ผ่าน</strong></td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: center;"><strong>T7</strong></td>
 <td style="text-align: left;">ภาวะขัดข้อง (Mute)</td>
 <td style="text-align: left;">กดปุ่ม <code>KY-004</code>
@@ -926,7 +935,7 @@ href="../scripts/run_benchmark.py"><code>scripts/run_benchmark.py</code></a>
 (ข้อมูลดิบอยู่ที่ <code>docs/metrics/benchmark_results.json</code>):</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th style="text-align: left;">ตัวชี้วัด (Metric)</th>
 <th style="text-align: left;">วิธีการวัดผล</th>
 <th style="text-align: center;">จำนวนครั้ง (<span
@@ -937,7 +946,7 @@ class="math inline"><em>n</em></span>)</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>Gateway Commit-to-ACK
 Latency</strong> (<code>node-01</code> จริง)</td>
 <td style="text-align: left;">วัดด้วย <code>esp_timer_get_time()</code>
@@ -949,7 +958,7 @@ Latency</strong> (<code>node-01</code> จริง)</td>
 <strong><code>3.72 ms</code></strong></td>
 <td style="text-align: center;">&lt;50 ms</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>End-to-End Multi-Node RTT</strong>
 (3 โหนดพร้อมกัน, 20 Hz)</td>
 <td style="text-align: left;">วัดด้วย <code>perf_counter()</code> จาก
@@ -962,7 +971,7 @@ style="text-align: center;"><strong><code>112.69 ± 114.31 ms</code></strong></t
 <code>580.52 ms</code></td>
 <td style="text-align: center;">&lt;500 ms p95</td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>อัตราการส่งสำเร็จ (Packet Delivery
 Rate)</strong></td>
 <td style="text-align: left;">จำนวน ACK ที่ commit สำเร็จจาก 60 แพ็กเก็ต
@@ -974,7 +983,7 @@ loss)</strong></td>
 <code>5.644 วินาที</code></td>
 <td style="text-align: center;">≥99%</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>E4 Backlog Burst Replay</strong>
 (20 แพ็กเก็ตค้างส่ง)</td>
 <td style="text-align: left;">เวลาในการระบายและ commit แพ็กเก็ต
@@ -986,7 +995,7 @@ loss)</strong></td>
 <strong><code>37.99 ms</code></strong> / แพ็กเก็ต</td>
 <td style="text-align: center;">0 แพ็กเก็ตซ้ำ</td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>เวลาทำงานแอคชูเอเตอร์ SG90</strong>
 (<code>GPIO 2</code> PWM)</td>
 <td style="text-align: left;"><code>POST /api/flag</code>
@@ -1000,7 +1009,7 @@ style="text-align: center;"><strong><code>958.13 ± 269.10 ms</code></strong></t
 <code>1,234.15 ms</code></td>
 <td style="text-align: center;">&lt;2 วินาที</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Embedded HTTP
 <code>/api/dashboard</code></strong> (<code>13,017 B</code>)</td>
 <td style="text-align: left;">ทดสอบ GET ซ้ำผ่าน iPhone Hotspot LAN
@@ -1013,7 +1022,7 @@ style="text-align: center;"><strong><code>430.43 ± 285.93 ms</code></strong></t
 <code>1,217.09 ms</code></td>
 <td style="text-align: center;">&lt;1 วิ p50</td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>โมเดล Audio AI บน MCU
 (<code>sg-mlp24-esc50-v1</code>)</strong></td>
 <td style="text-align: left;">ทดสอบชุดข้อมูลจริง ESC-50 Fold 5 +
@@ -1025,7 +1034,7 @@ F1</strong></td>
 Flash 33.5%</td>
 <td style="text-align: center;">≥70%</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>ค่าเซ็นเซอร์สดและ Cloud
 TLS</strong></td>
 <td style="text-align: left;">อ่านจริงจาก <code>/api/dashboard</code> บน
@@ -1223,7 +1232,7 @@ Request พร้อมกันหลายเส้นจน ESP32 ตอบ�
 บทบาทและผลงานของสมาชิกแต่ละคน</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th style="text-align: left;">รหัสนิสิต</th>
 <th style="text-align: left;">ชื่อ-นามสกุล</th>
 <th style="text-align: left;">บทบาท (Role)</th>
@@ -1231,7 +1240,7 @@ Request พร้อมกันหลายเส้นจน ESP32 ตอบ�
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>6833211521</strong></td>
 <td style="text-align: left;"><strong>นายภัทรดนัย อัคราช</strong></td>
 <td style="text-align: left;">Project Manager &amp; Test Lead</td>
@@ -1241,7 +1250,7 @@ Request พร้อมกันหลายเส้นจน ESP32 ตอบ�
 วางแผนทดสอบและเก็บผล quantitative metrics
 (<code>scripts/run_benchmark.py</code>) รวมถึงจัดทำรายงานสรุป</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>6833028021</strong></td>
 <td style="text-align: left;"><strong>นายจิรณินท์ พิริยะวัฒน์</strong></td>
 <td style="text-align: left;">Embedded Hardware Assembly &amp;
@@ -1251,7 +1260,7 @@ Node (ESP32-S3 #1) และ Gateway (ESP32-S3 #2), เชื่อมต่อ�
 และแอคชูเอเตอร์ SG90/Buzzer/RGB LED
 รวมถึงตรวจเช็กหน้างานให้ระบบทำงานได้จริง</td>
 </tr>
-<tr>
+<tr class="odd">
 <td style="text-align: left;"><strong>6833072621</strong></td>
 <td style="text-align: left;"><strong>นายณภัทร ศรวิชัย</strong></td>
 <td style="text-align: left;">System Architect, Circuit Blueprint &amp;
@@ -1261,7 +1270,7 @@ On-Device ML</td>
 รวมถึงพัฒนาโมเดล Machine Learning (<code>sg-mlp24-esc50-v1</code>)
 สำหรับวิเคราะห์และประมวลผลข้อมูลเสียงบน MCU เพื่อนำไปทดสอบในสถานการณ์จริง</td>
 </tr>
-<tr>
+<tr class="even">
 <td style="text-align: left;"><strong>6833249421</strong></td>
 <td style="text-align: left;"><strong>นายศรวัสย์ ศรีสาคร</strong></td>
 <td style="text-align: left;">Enclosure, Mechanical Integration &amp; 3D
@@ -1307,12 +1316,17 @@ href="https://github.com/fifaak/embed_finalproj">https://github.com/fifaak/embed
 id="62-การประกาศการใช้เครื่องมือ-ai-ai-tool-declaration--brief-section-46">6.2
 การประกาศการใช้เครื่องมือ AI (AI Tool Declaration — Brief Section 4.6)</h3>
 <p>ตามข้อกำหนดหัวข้อ 4.6 ของรายวิชา ทีมงานขอประกาศการใช้เครื่องมือ <strong>Google
-Antigravity (AI Coding Assistant)</strong> เพื่อช่วยสนับสนุนในส่วนต่อไปนี้: (1)
-ช่วยสร้างโครงสร้างและดีบักโค้ดเฟิร์มแวร์/แดชบอร์ด (<code>gateway_main.cpp</code>,
-<code>gateway_web.h</code>,
-<code>dashboard/src/lib/data/gateway.ts</code>), (2)
-ช่วยเขียนสคริปต์วัดประสิทธิภาพอัตโนมัติ (<code>scripts/run_benchmark.py</code>)
-และ (3) ช่วยจัดรูปแบบเอกสารและแผนภาพสถาปัตยกรรม ทั้งนี้การต่อวงจรฮาร์ดแวร์จริง
+Antigravity (AI Coding Assistant)</strong> และ <strong>Claude (Anthropic
+ผ่าน Claude Code)</strong> เพื่อช่วยสนับสนุนในส่วนต่อไปนี้: (1)
+ช่วยสร้างโครงสร้างและดีบักโค้ดเฟิร์มแวร์ (<code>gateway_main.cpp</code>,
+<code>gateway_web.h</code>), (2) สร้างแดชบอร์ด Next.js
+(<code>dashboard/</code>), แบบจำลอง 3D Digital Twin
+(<code>3d-model/</code>) และ Gateway ต้นแบบช่วง Checkpoint, (3)
+สคริปต์สร้างชิ้นงาน CAD สำหรับพิมพ์ 3 มิติ (<code>3D-PRINT/</code>), (4)
+สคริปต์วัดประสิทธิภาพและสร้างกราฟ (<code>scripts/run_benchmark.py</code>,
+<code>generate_charts.py</code>) และ (5) จัดรูปแบบรายงาน สไลด์
+แผนภาพสถาปัตยกรรม และชุดเครื่องมือตัดต่อวิดีโอสาธิต
+(<code>docs/submission/video/tools/</code>). ทั้งนี้การต่อวงจรฮาร์ดแวร์จริง
 การออกแบบขาและโครงสร้างกล่อง การทดสอบระบบบนบอร์ด ESP32-S3 จริง
 การแก้ปัญหาหน้างาน และการตรวจวัดข้อมูลทั้งหมดดำเนินการโดยสมาชิกในทีม
 และสมาชิกทุกคนสามารถอธิบายการทำงานในส่วนที่ตนเองรับผิดชอบได้ครบถ้วนในช่วง

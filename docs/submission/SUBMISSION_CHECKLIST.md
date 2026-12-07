@@ -6,7 +6,7 @@ Due **Tue 8 Dec 2026 23:59** (no penalty until Wed 9 Dec 06:00). Brief §4.5.
 |---|------|-------------|--------|
 | 1 | Presentation slides | `docs/submission/G31_SleepGuardian_Slides.pdf` (12 pages) | ready |
 | 2 | Final report (PDF, ≤10 pages) | `docs/submission/G31_SleepGuardian_Final_Report.pdf` (8 pages) | ready |
-| 3 | Video 3–5 min, uploaded (unlisted OK) + link | `docs/submission/video/G31_SleepGuardian_Demo.mp4` (3:59, 1080p, -16 LUFS) + `.th.srt` / `.en.srt` | upload to YouTube, paste link |
+| 3 | Video 3–5 min, uploaded (unlisted OK) + link | `docs/submission/video/G31_SleepGuardian_Demo.mp4` (3:59, 1080p, -16 LUFS, no burned-in captions) + `.th.srt` / `.en.srt` | upload to YouTube, paste link |
 | 4 | Source code archive + Git link | `G31_SleepGuardian_Source.zip` (git archive of `main`, without STEP/STL, checkpoint media and MP4s) + https://github.com/fifaak/embed_finalproj | **repo must be public** |
 | 5 | Peer evaluation | MyCourseVille form | each member, individually |
 
@@ -17,4 +17,4 @@ Due **Tue 8 Dec 2026 23:59** (no penalty until Wed 9 Dec 06:00). Brief §4.5.
 - [ ] No secrets in the repo: only `secrets.h.example` and `.env.example` are committed.
 
 ## Rebuild the video
-`python3 docs/submission/video/tools/assemble_video.py --vo <VO zip or folder> --tight` (footage in `docs/submission/video/footage/`; S02/S07/S08 currently use real repo photos, drop in `S02.mp4` etc. to replace them).
+`python3 docs/submission/video/tools/assemble_video.py --vo <VO zip or folder> --tight --no-burn` (footage in `docs/submission/video/footage/`: S02, S04–S08 and S21 are 3D-model camera moves, see `tools/demo3d/model3d/`; slides get Ken Burns pans from `KB` in the assembler).
