@@ -5,185 +5,176 @@ Engineering, Faculty of Engineering, Chulalongkorn University.
 
 2
 00:00:07,500 --> 00:00:12,000
-This is SleepGuardian, a bedroom
-noise and air-quality monitor.
+This is SleepGuardian, a sleep helper for dorm rooms.
 
 3
 00:00:12,000 --> 00:00:18,000
-In student dorms, snoring, talking and
-alarms disturb roommates' sleep every night.
+In a dorm, a roommate's snoring,
+talking and alarms wake us up at night.
 
 4
 00:00:18,000 --> 00:00:23,500
-A sealed air-conditioned room
-also builds eCO2 above 1,000 ppm.
+With the AC on all night, the air
+gets stale and we wake up tired.
 
 5
 00:00:23,500 --> 00:00:29,500
-Commercial devices cover one thing each, cost
-2-3x more, and many depend on the cloud.
+Devices on the market do one thing each, cost
+2-3x more, and mostly rely on the cloud.
 
 6
 00:00:29,500 --> 00:00:35,000
-SleepGuardian does it all in one kit
-and stores zero bytes of raw audio.
+SleepGuardian does it all in one
+kit and never keeps your voice.
 
 7
 00:00:35,500 --> 00:00:42,000
-Two ESP32-S3 boards. No Docker, no extra computer.
+It uses just two ESP32-S3 boards. No extra computer.
 
 8
 00:00:42,000 --> 00:00:48,500
-Board 1, the sensor node, runs the sound AI on-chip
-and publishes over MQTT QoS 1 on port 1883.
+One sits by the bed, listens with on-chip
+AI and sends out only the result.
 
 9
 00:00:48,500 --> 00:00:54,500
-Board 2, the gateway, fuses data, drives the SG90
-flag, serves the dashboard and uploads over TLS.
+The other sits on the desk: it collects data, raises
+the flag, serves the web page and uploads to the cloud.
 
 10
 00:00:54,500 --> 00:01:00,000
-The node sits by the bed, the gateway on the desk;
-more nodes join without gateway code changes.
+Want another room? Just add a board, no code changes.
 
 11
 00:01:00,500 --> 00:01:06,000
-Board 1: INMP441 I2S mic, MPU-6050, MAX30102,
-DS3231 RTC and a KY-004 mute button.
+The bedside board has a mic, a motion sensor,
+a pulse sensor, a clock and a mute button.
 
 12
 00:01:06,000 --> 00:01:12,000
-Board 2: AHT21 for temperature and
-humidity, ENS160 for eCO2 and TVOC.
+The desk board measures temperature,
+humidity and air quality.
 
 13
 00:01:12,000 --> 00:01:19,000
-The SG90 flag is on GPIO 2, powered by its
-own 5 V rail from 9 V, with a common ground.
+The warning flag is an SG90 servo with its
+own power, so the board never browns out.
 
 14
 00:01:19,500 --> 00:01:25,000
-Embedded depth: FreeRTOS with 5 tasks on 2
-cores, a mute interrupt, and ACK with dedup.
+Inside, work is split into tasks, the mute button
+is an interrupt, and every packet is confirmed.
 
 15
 00:01:25,000 --> 00:01:30,000
-Plus CA-verified TLS, on-chip AI and an I2C
-driver that recovers a stuck bus at boot.
+Data is encrypted, the AI runs on-chip, and
+the board unsticks its sensor bus at boot.
 
 16
 00:01:30,500 --> 00:01:36,500
-The model takes 16 kHz audio, 20 features,
-a 24-neuron layer: 579 parameters, 2.3 KB.
+Our AI model is tiny, just 2.3
+KB, and runs easily on the chip.
 
 17
 00:01:36,500 --> 00:01:41,000
-After inference the audio buffer
-is wiped with memset right away.
+Once it has listened, the audio is wiped from memory.
 
 18
 00:01:41,000 --> 00:01:46,000
-Talking or an alarm in 20 of 30 seconds at
-confidence 0.8 or more raises the flag and an alert.
+If it hears talking or an alarm for at least 20
+of 30 seconds, it raises the flag and alerts.
 
 19
 00:01:46,000 --> 00:01:50,000
-On real ESC-50 Fold 5 test audio it scores 71.9% accuracy.
+On real audio it had never heard, it is 71.9% accurate.
 
 20
 00:01:50,500 --> 00:01:55,000
-Now the real system on both boards.
+Let's see the real thing.
 
 21
 00:01:55,000 --> 00:02:01,500
-The gateway's web page on port 80 shows air
-quality and node-01's AI result every second.
+This page runs on the board itself, showing
+air quality and the AI result every second.
 
 22
 00:02:01,500 --> 00:02:07,500
-The 3D dashboard on port 3000 reads the
-same data from the gateway in real time.
+The 3D page reads the same data live.
 
 23
 00:02:08,000 --> 00:02:13,000
-Next, the mute button on GPIO 15.
+Let's press the mute button.
 
 24
 00:02:13,000 --> 00:02:19,000
-The interrupt cuts the mic in under 1
-ms: LED red, dashboard shows MUTED.
+The mic is cut instantly, the light
+turns red and the page says MUTED.
 
 25
 00:02:19,000 --> 00:02:23,000
-Press again and listening resumes.
+Press again and it listens normally.
 
 26
 00:02:23,500 --> 00:02:29,500
-On an event the gateway raises the SG90
-flag to 70 degrees with the buzzer.
+When it hears noise, the board raises the flag with a beep.
 
 27
 00:02:29,500 --> 00:02:36,000
-PWM is cut after 600 ms, so the flag
-holds still without jitter or heat.
+The flag stays perfectly still,
+and the servo doesn't heat up.
 
 28
 00:02:36,000 --> 00:02:42,500
-Acknowledge on the web and the flag
-lowers. This works with no internet.
+Acknowledge on the web and the flag goes
+down. This works even without internet.
 
 29
 00:02:43,000 --> 00:02:50,000
-Meanwhile Discord gets the alert through
-the Bot API over CA-verified HTTPS.
+At the same time, an alert pops up in Discord.
 
 30
 00:02:50,000 --> 00:02:57,500
-ThingSpeak gets sensor values over
-MQTT/TLS on 8883: numbers only, no audio.
+Readings go to ThingSpeak encrypted: numbers only, no audio.
 
 31
 00:02:58,000 --> 00:03:04,000
-Finally, three nodes at 20 Hz with run_benchmark.py.
+Finally, three boards sending data at full speed at once.
 
 32
 00:03:04,000 --> 00:03:09,500
-60 of 60 ACKed, zero packets lost.
+60 of 60 received. Not a single packet lost.
 
 33
 00:03:10,500 --> 00:03:17,000
-We ran 7 tests across normal, edge
-and failure conditions. All passed.
+We ran 7 tests: normal, heavy load and failures. All passed.
 
 34
 00:03:17,000 --> 00:03:23,500
-10 of 10 duplicates dropped; a
-20-packet backlog replayed in 1.98 s.
+Duplicates are dropped, and after a network drop
+the backlog is delivered in under two seconds.
 
 35
 00:03:23,500 --> 00:03:29,500
-Gateway ACK latency: 3.45 ms median, against a 50 ms target.
+The board replies in just 3.45 milliseconds.
 
 36
 00:03:29,500 --> 00:03:35,000
-The gateway uses 14.3% RAM, and the
-prototype costs about 1,850-2,400 baht.
+It uses only 14.3% of memory, and the
+whole kit costs about 1,850-2,400 baht.
 
 37
 00:03:35,000 --> 00:03:40,000
-Along the way we fixed real issues like
-a stuck I2C bus and servo brownouts.
+We hit many real problems along the way and solved them all.
 
 38
 00:03:40,500 --> 00:03:46,500
-Team G31: me, Pattaradanai, PM and
-testing; Jiranin, hardware and wiring;
+Team G31: me, Pattaradanai, project
+and testing; Jiranin, hardware;
 
 39
 00:03:46,500 --> 00:03:52,000
-Napat, architecture and AI; and
-Sorawat, enclosure and 3D modeling.
+Napat, system design and AI; and
+Sorawat, enclosure and 3D model.
 
 40
 00:03:52,500 --> 00:03:58,500
