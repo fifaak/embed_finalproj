@@ -661,7 +661,7 @@ def main():
     </div>
 
     <div class="team-card">
-      <h3>สมาชิกกลุ่ม G31 (putterlovemom2) และบทบาทหน้าที่</h3>
+      <h3>สมาชิกกลุ่ม G31 (PutterLove67) และบทบาทหน้าที่</h3>
       <table class="team-table">
         <tr><td style="width:18%;"><strong>6833211521</strong></td><td style="width:32%;">นายภัทรดนัย อัคราช</td><td>Project Manager &amp; Test Lead</td></tr>
         <tr><td><strong>6833028021</strong></td><td>นายจิรณินท์ พิริยะวัฒน์</td><td>Embedded Hardware Assembly &amp; Wiring</td></tr>

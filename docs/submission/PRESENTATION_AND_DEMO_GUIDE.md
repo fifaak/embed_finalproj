@@ -1,7 +1,7 @@
 # SleepGuardian (Team G31) — 10-Minute Presentation, Live Demo, Video Script & Q&A Guide
 
 **Event:** CEDT Embedded Systems Final Presentation (Tue 8 Dec 2026 — 10 min presentation + Live Demo + Individual Q&A)  
-**Team G31 (`putterlovemom2`):**
+**Team G31 (`PutterLove67`):**
 - **6833211521** — นายภัทรดนัย อัคราช *(Project Manager & Test Lead)*
 - **6833028021** — นายจิรณินท์ พิริยะวัฒน์ *(Embedded Hardware Assembly & Wiring)*
 - **6833072621** — นายณภัทร ศรวิชัย *(System Architect, Circuit Blueprint & On-Device ML)*

@@ -1,6 +1,6 @@
 # คู่มือส่งต่องานให้เก้อ — ประกอบกล่อง, Setup 2 บอร์ด (คอม/เน็ตใหม่) และบรีฟถ่ายคลิป Demo 3–5 นาที
 
-> **โปรเจกต์:** SleepGuardian (กลุ่ม G31 — `putterlovemom2`)  
+> **โปรเจกต์:** SleepGuardian (กลุ่ม G31 — `PutterLove67`)  
 > **GitHub Repo:** https://github.com/fifaak/embed_finalproj  
 > **เดดไลน์ส่ง MyCourseVille:** อังคาร 8 ธ.ค. 2569 เวลา 23:59 น. (ผ่อนผันถึงพุธ 9 ธ.ค. 06:00 น.)
 
