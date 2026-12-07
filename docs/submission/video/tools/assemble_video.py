@@ -59,10 +59,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--vo", required=True); ap.add_argument("--footage", default=str(KIT / "footage")); ap.add_argument("--music")
     ap.add_argument("--out", default=str(KIT / "G31_SleepGuardian_Demo.mp4"))
+    ap.add_argument("--tight", action="store_true", help="slides/cards follow the VO length instead of the scripted slot")
+    ap.add_argument("--captions", help='JSON {"S01": {"th": [...], "en": [...]}} to replace a shot\'s captions when the take differs from the script')
     ap.add_argument("--no-burn", action="store_true", help="don't burn captions (SRT only)")
     a = ap.parse_args()
     tmp = Path(tempfile.mkdtemp(prefix="sgcut_"))
     vodir = load_vo(Path(a.vo), tmp)
+    co = Path(a.captions) if a.captions else vodir / "captions_override.json"
+    cap_over = json.loads(co.read_text(encoding="utf-8")) if co.exists() else {}
 
     # ---- plan
     plan, t, missing_vo, standins = [], 0.0, [], []
@@ -73,9 +77,16 @@ def main():
         if cues and not wav.exists():
             missing_vo.append(sid)
         target = s1 - s0
-        dur = max(target, vlen + PAD_IN + PAD_OUT) if vlen else target
+        if vlen and a.tight and not bg.startswith("asset:"):
+            # slides/cards: follow the real VO, keep only a short breath after it
+            dur = max(vlen + PAD_IN + 0.8, min(target, vlen + PAD_IN + 1.6))
+        else:
+            dur = max(target, vlen + PAD_IN + PAD_OUT) if vlen else target
         # captions: spread each cue over the take in proportion to its scripted slot
         caps = []
+        if sid in cap_over:
+            cues = [(cues[0][0] if cues else s0, cues[-1][1] if cues else s1, " ".join(cap_over[sid]["th"]),
+                     " ".join(cap_over[sid].get("en", [])))]
         if cues:
             span0, span1 = cues[0][0], cues[-1][1]
             speak = (vlen if vlen else (span1 - span0))
@@ -83,7 +94,7 @@ def main():
             for c in cues:
                 ca = off + (c[0] - span0) / (span1 - span0) * speak
                 cb = off + (c[1] - span0) / (span1 - span0) * speak
-                caps.append((ca, min(cb, dur), c[2]))
+                caps.append((ca, min(cb, dur), c[2], c[3] if len(c) > 3 else ""))
         foot = find_footage(a.footage, sid) if bg.startswith("asset:") else None
         if bg.startswith("asset:") and not foot:
             standins.append(sid)
@@ -94,7 +105,7 @@ def main():
     # ---- caption + tag PNGs
     jobs = {}
     for p in plan:
-        for i, (_, _, txt) in enumerate(p["caps"]):
+        for i, (_, _, txt, _) in enumerate(p["caps"]):
             jobs[f"ov_cap_{p['sid']}_{i}"] = caption_png(kit.wrap_th(txt), None)
     jobs["ov_standin"] = kit.page('<div style="position:absolute;right:60px;top:120px;background:#DC2626;color:#fff;font-weight:600;'
                                   'font-size:26px;padding:10px 18px">STAND-IN · replace with real footage</div>', transparent=True)
@@ -130,7 +141,7 @@ def main():
             if not p["foot"]:
                 layers.append((tmp / "png" / "ov_standin.png", 0, d))
         if not a.no_burn:
-            for i, (ca, cb, _) in enumerate(p["caps"]):
+            for i, (ca, cb, _, _) in enumerate(p["caps"]):
                 layers.append((tmp / "png" / f"ov_cap_{p['sid']}_{i}.png", ca, cb))
         last = "bg"
         for j, (png, s, e) in enumerate(layers, start=1):
@@ -161,11 +172,13 @@ def main():
         run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(joined), "-af", "loudnorm=I=-16:TP=-1.5", "-c:v", "copy",
              "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)])
 
-    srt, n = [], 0
+    srt, srt_en, n = [], [], 0
     for p in plan:
-        for ca, cb, txt in p["caps"]:
-            n += 1; srt.append(f"{n}\n{kit.ts(p['start']+ca)} --> {kit.ts(p['start']+cb)}\n{kit.wrap_th(txt)}\n")
+        for ca, cb, txt, en in p["caps"]:
+            n += 1; tc = f"{kit.ts(p['start']+ca)} --> {kit.ts(p['start']+cb)}"
+            srt.append(f"{n}\n{tc}\n{kit.wrap_th(txt)}\n"); srt_en.append(f"{n}\n{tc}\n{en}\n")
     out.with_suffix(".th.srt").write_text("\n".join(srt), encoding="utf-8")
+    out.with_suffix(".en.srt").write_text("\n".join(srt_en), encoding="utf-8")
     total = probe_dur(out)
     print(f"\n{out}  {int(total//60)}:{total%60:04.1f}  ({out.stat().st_size/1e6:.1f} MB)")
     if not 180 <= total <= 300: print("WARNING: outside the 3:00-5:00 window")
