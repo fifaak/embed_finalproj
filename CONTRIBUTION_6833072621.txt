@@ -1,0 +1,40 @@
+SleepGuardian (G31) - Individual Contribution Note
+==================================================
+
+Student ID : 6833072621
+Name       : นายณภัทร ศรวิชัย
+
+Responsibilities
+----------------
+รับผิดชอบการเชื่อมต่อวงจรไฟฟ้า วางแผน Blueprint และออกแบบแนวทางการดำเนินงานของโปรเจกต์
+รวมถึงพัฒนา Machine Learning สำหรับวิเคราะห์และประมวลผลข้อมูลที่ได้รับ
+เพื่อนำไปใช้ในการทดสอบและประเมินผลการทำงานของระบบในสถานการณ์จริง
+
+What I did in this project
+--------------------------
+1. Electrical circuit wiring
+   - Wired the Sensor Node (ESP32-S3 #1) to the INMP441 I2S microphone.
+   - Wired the Gateway (ESP32-S3 #2) to the ENS160 + AHT21 air-quality sensor (I2C)
+     and the SG90 alert-flag servo on GPIO 2 (LEDC 50 Hz PWM).
+   - Checked power, ground and pin mapping against the firmware pin config.
+   - Related files: firmware/, docs/guides/SleepGuardian_Implementation_Guide.md,
+     docs/guides/BOX_ASSEMBLY_GUIDE.md
+
+2. Blueprint and project workflow design
+   - Planned the overall system blueprint: Sensor Node -> Wi-Fi SoftAP MQTT ->
+     Gateway -> ThingSpeak / Discord / Web 3D dashboard.
+   - Defined the work plan and order of implementation/testing for the team.
+   - Related files: README.md, docs/guides/, docs/reference/
+
+3. Machine Learning (audio classification)
+   - Developed the on-device 3-class MLP audio classifier (sg-mlp24-esc50-v1,
+     579 params, ~2.3 KB) trained on ESC-50.
+   - Exported the model to a C header for the ESP32-S3 firmware.
+   - Result: 71.9% accuracy / 0.719 Macro-F1 on ESC-50 Fold 5.
+   - Related files: ml/train_and_benchmark.py, ml/benchmark_report.*,
+     ml/confusion_matrix_real_benchmark.png, firmware/src (audio_classifier)
+
+4. Testing and evaluation in real situations
+   - Used the ML output and sensor data to test the system end to end.
+   - Helped evaluate latency, delivery rate, fault tolerance and actuator timing.
+   - Related files: scripts/run_benchmark.py, docs/metrics/
