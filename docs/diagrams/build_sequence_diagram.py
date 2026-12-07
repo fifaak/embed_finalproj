@@ -70,7 +70,7 @@ ROW = 64
 def esc(s): return html.escape(s, quote=True)
 
 def build():
-    y = TOP + 70; out = []; frames = []; num = 0
+    y = TOP + 70; out = []; fsvg = []; frames = []; num = 0
     for st in S:
         k = st[0]
         if k == "frame":
@@ -86,7 +86,7 @@ def build():
             fill = {"loop": "#F8FAFF", "alt": "#FFFFFF", "opt": "#FFFFFF", "seq": "#FFFFFF"}[f["kind"]]
             dash = ' stroke-dasharray="6 5"' if f["kind"] == "opt" else ""
             col = AMBER if "PR #1" in f["title"] else (BLUE if f["kind"] != "opt" else MUTED)
-            out.insert(0, f'<rect x="{40}" y="{f["y0"]}" width="{W-80}" height="{y-f["y0"]}" rx="10" fill="{fill}" stroke="{col}" stroke-width="1.6"{dash}/>'
+            fsvg.append(f'<rect x="{40}" y="{f["y0"]}" width="{W-80}" height="{y-f["y0"]}" rx="10" fill="{fill}" stroke="{col}" stroke-width="1.6"{dash}/>'
                           f'<rect x="{40}" y="{f["y0"]}" width="{len(f["kind"])*13+30}" height="30" rx="10" fill="{col}"/>'
                           f'<text x="{40+14}" y="{f["y0"]+21}" class="tag">{f["kind"]}</text>'
                           f'<text x="{40+len(f["kind"])*13+44}" y="{f["y0"]+21}" class="ftitle" fill="{col}">{esc(f["title"])}</text>')
@@ -113,11 +113,11 @@ def build():
             if sub: out.append(f'<text x="{x+66}" y="{y+24}" class="sub">{esc(sub)}</text>')
             y += ROW + 14
     H = y + 120
-    heads = []
+    heads = []; lifelines = []
     for pid, t, s in P:
         x = X[pid]
-        heads.append(f'<line x1="{x}" x2="{x}" y1="{TOP+60}" y2="{H-80}" stroke="{LINE}" stroke-width="2"/>'
-                     f'<rect x="{x-122}" y="{TOP-10}" width="244" height="70" rx="10" fill="{"#EFF4FF" if pid in ("node","gw") else "#FFFFFF"}" stroke="{BLUE if pid in ("node","gw") else INK}" stroke-width="1.6"/>'
+        lifelines.append(f'<line x1="{x}" x2="{x}" y1="{TOP+60}" y2="{H-80}" stroke="#A1A1AA" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round"/>')
+        heads.append(f'<rect x="{x-122}" y="{TOP-10}" width="244" height="70" rx="10" fill="{"#EFF4FF" if pid in ("node","gw") else "#FFFFFF"}" stroke="{BLUE if pid in ("node","gw") else INK}" stroke-width="1.6"/>'
                      f'<text x="{x}" y="{TOP+20}" class="head" text-anchor="middle">{esc(t)}</text>'
                      f'<text x="{x}" y="{TOP+44}" class="hsub" text-anchor="middle">{esc(s)}</text>')
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
@@ -125,8 +125,10 @@ def build():
 <text x="{40}" y="70" class="eyebrow">SLEEPGUARDIAN G31 · BUSINESS LOGIC</text>
 <text x="{40}" y="132" class="title">ลำดับการทำงานของระบบ <tspan fill="{BLUE}">Sequence Diagram</tspan></text>
 <text x="{40}" y="178" class="lead">จากเสียงในห้อง → AI บนบอร์ด → Gateway ตัดสินใจ → ธง / Discord / คลาวด์ → นิสิตกดรับทราบ · ทุกค่ามาจากเฟิร์มแวร์จริง</text>
-{''.join(heads)}
+{''.join(fsvg)}
+{''.join(lifelines)}
 {''.join(out)}
+{''.join(heads)}
 <line x1="{40}" x2="{W-40}" y1="{H-58}" y2="{H-58}" stroke="{LINE}"/>
 <text x="{40}" y="{H-26}" class="foot">เส้นทึบ = คำสั่ง/ข้อมูล · เส้นประฟ้า = ตอบกลับ (ACK) · เส้นประส้ม = ยังไม่เปิดใช้ (PR #1) · ที่มา: firmware/src/main.cpp, gateway_main.cpp, gateway_config.h</text>
 <text x="{W-40}" y="{H-26}" class="foot" text-anchor="end">2110366 CEDT Embedded Systems · Team G31 · Chulalongkorn University</text>
@@ -145,7 +147,7 @@ body{{margin:0;background:#fff}} svg text{{font-family:"IBM Plex Sans Thai",sans
 .num{{font-size:13px;font-weight:700;fill:#fff;text-anchor:middle;font-family:"IBM Plex Mono"}}
 .tag{{font-size:15px;font-weight:700;fill:#fff;font-family:"IBM Plex Mono"}} .ftitle{{font-size:17px;font-weight:600}}
 .cond{{font-size:16px;font-weight:500;fill:{MUTED};font-family:"IBM Plex Mono","IBM Plex Sans Thai"}}
-.elseline{{stroke:{MUTED};stroke-dasharray:4 5;stroke-width:1.4}} .foot{{font-size:15px;fill:{MUTED}}}'''
+.lbl,.sub,.cond{{paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}} .elseline{{stroke:{MUTED};stroke-dasharray:4 5;stroke-width:1.4}} .foot{{font-size:15px;fill:{MUTED}}}'''
 
 if __name__ == "__main__":
     svg, W_, H_ = build()
