@@ -92,11 +92,14 @@ static char g_topicAck[96];
 static char g_topicStatus[96];
 static esp_mqtt_client_handle_t g_mqtt = nullptr;
 
+// Returns the smaller of two uint32_t values.
 static inline uint32_t minU32(uint32_t a, uint32_t b) { return (a < b) ? a : b; }
 
 // ============================================================================
 // E2 Hardware Interrupt Service Routines (Zero I2C / Serial / malloc in ISR)
 // ============================================================================
+// MPU6050 motion-interrupt ISR (rising edge on PIN_IMU_INT).
+// Records the ISR timestamp + hit count and wakes motion_task via task notify.
 void IRAM_ATTR imu_isr() {
     g_imuIsrUs = esp_timer_get_time();
     g_imuIsrCount++;
@@ -107,6 +110,8 @@ void IRAM_ATTR imu_isr() {
     }
 }
 
+// KY-004 mute-key ISR (falling edge on PIN_MUTE_KEY), debounced by MUTE_DEBOUNCE_MS.
+// Records the ISR timestamp + hit count and wakes control_task to toggle mute.
 void IRAM_ATTR mute_isr() {
     static uint32_t lastTick = 0;
     const uint32_t now = xTaskGetTickCountFromISR();
@@ -124,11 +129,15 @@ void IRAM_ATTR mute_isr() {
 // ============================================================================
 // Low-level I2C Helpers
 // ============================================================================
+// Returns true if a device ACKs at the given 7-bit I2C address.
+// Does not take mI2c — caller is responsible for bus locking.
 static bool i2cProbe(uint8_t addr) {
     Wire.beginTransmission(addr);
     return Wire.endTransmission() == 0;
 }
 
+// Writes one byte `val` to register `reg` of device `addr`. Returns true on ACK.
+// Does not take mI2c — caller is responsible for bus locking.
 static bool i2cWriteReg(uint8_t addr, uint8_t reg, uint8_t val) {
     Wire.beginTransmission(addr);
     Wire.write(reg);
@@ -136,6 +145,9 @@ static bool i2cWriteReg(uint8_t addr, uint8_t reg, uint8_t val) {
     return Wire.endTransmission() == 0;
 }
 
+// Reads one byte from register `reg` of device `addr`.
+// Sets `ok` to false (and returns 0) on any I2C error.
+// Does not take mI2c — caller is responsible for bus locking.
 static uint8_t i2cReadReg(uint8_t addr, uint8_t reg, bool& ok) {
     Wire.beginTransmission(addr);
     Wire.write(reg);
@@ -150,6 +162,7 @@ static uint8_t i2cReadReg(uint8_t addr, uint8_t reg, bool& ok) {
 // ============================================================================
 // KY-016 RGB LED (LEDC PWM 5 kHz, ch 0-2)
 // ============================================================================
+// Configures LEDC channels 0/1/2 and attaches them to the R/G/B LED pins.
 static void ledInit() {
     ledcSetup(0, LED_PWM_FREQ_HZ, LED_PWM_RES_BITS);
     ledcSetup(1, LED_PWM_FREQ_HZ, LED_PWM_RES_BITS);
@@ -159,6 +172,8 @@ static void ledInit() {
     ledcAttachPin(PIN_LED_B, 2);
 }
 
+// Sets the RGB LED colour (0-255 per channel).
+// Inverts the duty cycle automatically when LED_COMMON_ANODE is set.
 static void ledSetRgb(uint8_t r, uint8_t g, uint8_t b) {
     if (LED_COMMON_ANODE) { r = 255 - r; g = 255 - g; b = 255 - b; }
     ledcWrite(0, r);
@@ -169,9 +184,14 @@ static void ledSetRgb(uint8_t r, uint8_t g, uint8_t b) {
 // ============================================================================
 // DS3231 RTC (I2C 0x68)
 // ============================================================================
+// Converts a packed BCD byte (DS3231 register format) to decimal.
 static uint8_t bcd2dec(uint8_t v) { return static_cast<uint8_t>((v >> 4) * 10 + (v & 0x0F)); }
+// Converts a decimal value (0-99) to packed BCD for the DS3231.
 static uint8_t dec2bcd(uint8_t v) { return static_cast<uint8_t>(((v / 10) << 4) | (v % 10)); }
 
+// Reads date/time registers 0x00-0x06 from the DS3231 and converts them to epoch seconds.
+// Returns false if no RTC is present, the I2C mutex times out, the read fails,
+// or the result is older than MIN_VALID_EPOCH_SEC (RTC never set).
 static bool ds3231ReadEpoch(time_t& outEpoch) {
     if (!g_hasDs3231) return false;
     if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(50)) != pdTRUE) return false;
@@ -195,6 +215,8 @@ static bool ds3231ReadEpoch(time_t& outEpoch) {
     return outEpoch >= static_cast<time_t>(MIN_VALID_EPOCH_SEC);
 }
 
+// Writes `epoch` (UTC) into the DS3231 time registers and clears the
+// Oscillator Stop Flag so the stored time is treated as valid. No-op without an RTC.
 static void ds3231WriteEpoch(time_t epoch) {
     if (!g_hasDs3231) return;
     struct tm t{};
@@ -219,6 +241,10 @@ static void ds3231WriteEpoch(time_t epoch) {
     xSemaphoreGive(mI2c);
 }
 
+// Returns the current UTC time in milliseconds.
+// Prefers the system clock (set by SNTP / Gateway ACK / serial command); the first
+// time it is valid, the DS3231 is written once to keep it in sync.
+// Falls back to the DS3231 if the system clock is not set; returns 0 if neither is valid.
 static int64_t getUtcMs() {
     struct timeval tv{};
     gettimeofday(&tv, nullptr);
@@ -238,6 +264,10 @@ static int64_t getUtcMs() {
 // ============================================================================
 // Node I2C Discovery & Init (MPU6050 + DS3231)
 // ============================================================================
+// Starts the I2C bus, scans and logs all addresses, then detects and initialises:
+// AT24C32 EEPROM, MAX30102 (SpO2 mode), MPU6050 (primary/fallback address,
+// motion interrupt enabled) and DS3231 (system clock loaded from RTC if valid).
+// Called once from setup() before tasks start, so it does not take mI2c.
 static void initI2cDevices() {
     Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, I2C_CLOCK_HZ);
     delay(25);
@@ -299,6 +329,8 @@ static void initI2cDevices() {
     }
 }
 
+// Reads one 18-bit RED + IR sample pair from the MAX30102 FIFO.
+// Returns false if the sensor is absent, the I2C mutex times out, or the read fails.
 static bool max30102ReadSample(uint32_t& red, uint32_t& ir) {
     if (!g_hasMax30102) return false;
     if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(30)) != pdTRUE) return false;
@@ -313,6 +345,9 @@ static bool max30102ReadSample(uint32_t& red, uint32_t& ir) {
     return ok;
 }
 
+// Reads raw accelerometer X/Y/Z from the MPU6050 and converts to g (±2 g range, 16384 LSB/g).
+// `intStat` is reset to 0 (INT_STATUS is not read here).
+// Returns false if no IMU is present, the I2C mutex times out, or the read fails.
 static bool imuReadAccel(float& ax, float& ay, float& az, uint8_t& intStat) {
     if (g_imuAddr == 0) return false;
     if (xSemaphoreTake(mI2c, pdMS_TO_TICKS(30)) != pdTRUE) return false;
@@ -335,6 +370,8 @@ static bool imuReadAccel(float& ax, float& ay, float& az, uint8_t& intStat) {
 // ============================================================================
 // INMP441 I2S Driver (Start/Stop on Mute — Privacy M7)
 // ============================================================================
+// Installs the I2S RX driver for the INMP441 (32-bit, left channel, AUDIO_SAMPLE_RATE_HZ).
+// Idempotent; returns false if driver install or pin setup fails.
 static bool i2sStartMic() {
     if (g_i2sRunning) return true;
     i2s_config_t cfg = {};
@@ -363,6 +400,7 @@ static bool i2sStartMic() {
     return true;
 }
 
+// Uninstalls the I2S driver so no audio can be captured while muted (privacy M7).
 static void i2sStopMic() {
     if (!g_i2sRunning) return;
     i2s_driver_uninstall(I2S_NUM_0);
@@ -372,6 +410,8 @@ static void i2sStopMic() {
 // ============================================================================
 // MQTT Status & Cumulative ACK Handler
 // ============================================================================
+// Publishes a retained QoS 1 status JSON (state, muted, rssi, fw_version, ring backlog)
+// to the node status topic. No-op if MQTT is not connected.
 static void publishStatus(const char* stateStr) {
     if (!g_mqttConnected || g_mqtt == nullptr) return;
     size_t backlog = 0;
@@ -393,6 +433,11 @@ static void publishStatus(const char* stateStr) {
     }
 }
 
+// esp-mqtt event handler.
+//   CONNECTED    : subscribe to the ACK topic and publish "online" status.
+//   DISCONNECTED : clear the connected flag (net_task will reconnect).
+//   DATA (ack)   : sync the clock from gw_ts_ms if not yet valid, then drop every
+//                  ring-buffer packet up to `seq` if `boot_id` matches this boot.
 static void onMqttEvent(void* /*arg*/, esp_event_base_t /*base*/, int32_t eventId, void* eventData) {
     auto* ev = static_cast<esp_mqtt_event_handle_t>(eventData);
     switch (static_cast<esp_mqtt_event_id_t>(eventId)) {
@@ -447,6 +492,9 @@ static void onMqttEvent(void* /*arg*/, esp_event_base_t /*base*/, int32_t eventI
 // ============================================================================
 // Task 1 (Core 0, Priority 6): control_task — Mute ISR & KY-016 RGB LED
 // ============================================================================
+// Wakes on a mute-ISR notification or every 350 ms.
+// Handles mute toggles (stop/start I2S, log ISR latency, publish status) and
+// drives the status LED: red=muted, yellow blink=link down, amber=event, green=OK.
 static void control_task(void* /*pv*/) {
     bool blink = false;
     uint32_t lastMuteHandled = 0;
@@ -481,6 +529,9 @@ static void control_task(void* /*pv*/) {
 // ============================================================================
 // Task 2 (Core 1, Priority 5): audio_task — 1 s I2S -> On-MCU AI (E7)
 // ============================================================================
+// Collects AUDIO_WINDOW_SAMPLES of I2S audio (32-bit -> 16-bit), runs the on-device
+// classifier (which wipes the PCM buffer) and posts the latest AudioResult to qResults.
+// While muted it posts a fixed ambient/"muted" result once per second instead.
 static void audio_task(void* /*pv*/) {
     static int32_t dmaChunk[256];
     g_classifier.begin();
@@ -522,6 +573,9 @@ static void audio_task(void* /*pv*/) {
 // ============================================================================
 // Task 3 (Core 0, Priority 4): motion_task — IMU ISR + mmWave + I2C Health
 // ============================================================================
+// Runs every ~40 ms (or immediately on IMU ISR): accumulates accel dynamics and motion
+// counts, re-probes I2C devices every 5 s, and every 1 s publishes a MotionSnapshot
+// (accel, motion RMS/count, mmWave presence, ISR stats) into g_motion.
 static void motion_task(void* /*pv*/) {
     float sumDynSq = 0.0f;
     uint32_t samples = 0;
@@ -585,6 +639,10 @@ static void motion_task(void* /*pv*/) {
 // ============================================================================
 // Task 4 (Core 0, Priority 3): packer_task — 1 s Merge -> 600-Slot PSRAM Ring
 // ============================================================================
+// Fixed 1 s period (watchdog-supervised): merges the latest audio result and motion
+// snapshot into a NodePacket and appends it to the PSRAM ring buffer.
+// Also handles the SG_SET_TIME serial command, prints a bench summary every 2 s,
+// and notifies net_task to send.
 static void packer_task(void* /*pv*/) {
     AudioResult lastAudio{};
     lastAudio.label = LABEL_AMBIENT;
@@ -673,6 +731,8 @@ static void packer_task(void* /*pv*/) {
 // ============================================================================
 // Task 5 (Core 0, Priority 2): net_task — Wi-Fi SoftAP + MQTT QoS 1 + Replay
 // ============================================================================
+// Creates and starts the esp-mqtt client once (no-op if it already exists).
+// Configures a retained QoS 1 "offline" LWT and username/password auth if set.
 static void initMqttClient() {
     if (g_mqtt != nullptr) return;
     static char uri[96];
@@ -701,6 +761,8 @@ static void initMqttClient() {
     esp_mqtt_client_start(g_mqtt);
 }
 
+// Serialises a NodePacket (plus node/boot IDs and hardware health) to JSON in `out`.
+// Returns the number of bytes written, or 0 if it did not fit.
 static size_t formatPacketJson(const NodePacket& p, char* out, size_t outSize) {
     JsonDocument doc;
     doc["node_id"] = NODE_ID;
@@ -738,6 +800,10 @@ static size_t formatPacketJson(const NodePacket& p, char* out, size_t outSize) {
     return serializeJson(doc, out, outSize);
 }
 
+// Keeps Wi-Fi (STA to Gateway SoftAP, exponential backoff + jitter) and MQTT up, then
+// publishes unacknowledged ring packets at QoS 1 (up to MAX_IN_FLIGHT_PACKETS per pass),
+// re-sending after ACK_RETRY_INTERVAL_MS and marking them as replayed.
+// Sends a status heartbeat every 30 s.
 static void net_task(void* /*pv*/) {
     uint32_t backoffMs = RECONNECT_BASE_MS;
     static char jsonBuf[1024];
@@ -807,6 +873,9 @@ static void net_task(void* /*pv*/) {
 // ============================================================================
 // Setup & Loop
 // ============================================================================
+// Boot sequence: generate boot ID and MQTT topics, create mutexes/queue, init LED,
+// allocate PCM + ring buffers (PSRAM preferred, halts on failure), init I2C devices,
+// mmWave, mute/IMU interrupts and microphone, then start the 5 FreeRTOS tasks.
 void setup() {
     Serial.begin(115200);
     delay(400);
@@ -865,6 +934,7 @@ void setup() {
     xTaskCreatePinnedToCore(net_task,     "net",     STACK_NET_TASK,     nullptr, PRIO_NET_TASK,     &hNet,     0);
 }
 
+// Unused — all work runs in FreeRTOS tasks.
 void loop() {
     vTaskDelay(pdMS_TO_TICKS(1000));
 }
