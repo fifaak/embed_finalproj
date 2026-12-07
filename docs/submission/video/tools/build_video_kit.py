@@ -211,7 +211,7 @@ def card_end():
 
 # ------------------------------------------------------------------ transparent overlays
 def lower_third(eyebrow, title, sub, eyebrow_color=BLUE):
-    return page(f"""<div style="position:absolute;left:90px;bottom:170px;max-width:1300px;background:rgba(255,255,255,.96);
+    return page(f"""<div style="position:absolute;left:90px;bottom:250px;max-width:1300px;background:rgba(255,255,255,.96);
   border-left:8px solid {eyebrow_color};padding:30px 44px 32px 38px;box-shadow:0 10px 40px rgba(24,24,27,.12)">
   <div style="color:{eyebrow_color};font-weight:600;font-size:22px;letter-spacing:.14em;text-transform:uppercase">{eyebrow}</div>
   <div class="th" style="font-size:46px;font-weight:700;margin-top:8px;line-height:1.25">{title}</div>
@@ -232,6 +232,7 @@ OVERLAYS = {
     "co_flag": ("Closed-loop actuation", "SG90 0° ↔ 70° + Buzzer", "talking_alarm ≥ 20/30 s · PWM release 600 ms · cycle 958 ± 269 ms"),
     "co_discord": ("E5 · Alert", "Discord Bot API · HTTPS :443", "CA-verified TLS · ไม่มีเสียงดิบ"),
     "co_thingspeak": ("E5 · Cloud", "ThingSpeak MQTT/TLS :8883", "Channel 3599802 · ส่งเฉพาะตัวเลข"),
+    "co_benchmark": ("II · E4 · Scalability", "3 nodes @ 20 Hz → 60/60 ACK", "scripts/run_benchmark.py · 0.0% loss · RTT p50 68.23 ms"),
     "co_offline": ("Offline-capable", "SoftAP SleepGuardian-GW · 192.168.4.1", "local sensing · flag · dashboard ทำงานต่อ · store-and-forward"),
 }
 
@@ -241,29 +242,29 @@ def chapter_bar(active):
         on = sid == active
         cells.append(f'<div style="flex:1;padding-top:14px;border-top:4px solid {BLUE if on else "rgba(24,24,27,.18)"};'
                      f'color:{BLUE if on else "rgba(24,24,27,.55)"};font-weight:{600 if on else 500}" class="th">'
-                     f'<span class="mono" style="font-size:18px">0{sid}</span>&nbsp; <span style="font-size:22px">{th}</span></div>')
+                     f'<span class="mono" style="font-size:16px">0{sid}</span>&nbsp; <span style="font-size:20px;white-space:nowrap">{th}</span></div>')
     return page(f"""<div style="position:absolute;left:0;right:0;top:0;height:96px;background:rgba(255,255,255,.92)"></div>
-<div style="position:absolute;left:90px;right:300px;top:22px;display:flex;gap:18px">{''.join(cells)}</div>
+<div style="position:absolute;left:90px;right:280px;top:22px;display:flex;gap:14px">{''.join(cells)}</div>
 <div style="position:absolute;top:26px;right:70px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:22px">
 <img src="{LOGO}" style="width:34px">SleepGuardian</div>""", transparent=True)
 
 # ------------------------------------------------------------------ jobs
 def graphics_jobs():
-    jobs = {
-        "card_title": card_title(), "card_cost": card_cost(), "card_architecture": card_architecture(),
-        "card_measured": card_measured(), "card_kpi_cost": card_kpi_cost(), "card_end": card_end(),
-    }
-    for i in range(len(REL_STEPS)):
-        jobs[f"card_kpi_reliability_{i+1}"] = card_kpi_reliability(i)
-    for i in range(2):
-        jobs[f"card_kpi_ai_{i+1}"] = card_kpi_ai(i)
-    for i in range(4):
-        jobs[f"card_team_{i+1}"] = card_team(i)
-    for k, (e, t, s) in OVERLAYS.items():
-        jobs[f"ov_{k}"] = lower_third(e, t, s)
+    jobs = {"card_end": card_end()}
+    for k, (e, t, s_) in OVERLAYS.items():
+        jobs[f"ov_{k}"] = lower_third(e, t, s_)
     for sid, *_ in SECTIONS:
         jobs[f"ov_chapter_{sid}"] = chapter_bar(sid)
     return jobs
+
+def export_slides():
+    """Deck pages -> graphics/slides/slide_NN.png at exactly 1920x1080."""
+    out = GFX / "slides"; out.mkdir(parents=True, exist_ok=True)
+    for f in out.glob("*.png"): f.unlink()
+    pdf = REPO / "docs/submission/G31_SleepGuardian_Slides.pdf"
+    subprocess.run(["pdftoppm", "-png", "-scale-to-x", "1920", "-scale-to-y", "1080", str(pdf), str(out / "slide")], check=True)
+    for f in sorted(out.glob("slide-*.png")):
+        n = int(f.stem.split("-")[1]); f.rename(out / f"slide_{n:02d}.png")
 
 RENDER_JS = r"""
 const {chromium}=require('playwright');const fs=require('fs');
@@ -324,18 +325,34 @@ def shot_at(t):
             return s
     return SHOTS[-1]
 
+def write_shot_table():
+    md = KIT / "SHOT_LIST_AND_CHECKLIST.md"
+    txt = md.read_text(encoding="utf-8")
+    a, b = "<!-- SHOTS:BEGIN -->", "<!-- SHOTS:END -->"
+    if a not in txt:
+        return
+    rows = ["| Shot | Time | Type | What | Overlay PNG |", "|---|---|---|---|---|"]
+    for s0, s1, sid, bg, ov, note in SHOTS:
+        kind = "SLIDE" if bg.startswith("slide:") else "GFX" if bg.startswith("card:") else ("SCREEN" if note.startswith("SCREEN") else "FILM")
+        what = note.split(": ", 1)[1] if note.startswith(("FILM", "SCREEN")) else note
+        if bg.startswith("slide:"):
+            what += f" → `graphics/slides/slide_{int(bg[6:]):02d}.png`"
+        rows.append(f"| {'**'+sid+'**' if kind in ('FILM','SCREEN') else sid} | {mmss(s0)}–{mmss(s1)} | {kind} | {what} | {('`ov_'+ov+'.png`') if ov else ''} |")
+    new = txt[:txt.index(a) + len(a)] + "\n" + "\n".join(rows) + "\n" + txt[txt.index(b):]
+    md.write_text(new, encoding="utf-8")
+
 def write_script_md():
     rates = [spoken_len(c[2]) / (c[1] - c[0]) for c in CUES]
     lines = [
-        "# SleepGuardian G31 · Demo video voiceover (Thai, timed) — 4:00",
+        "# SleepGuardian G31 · Demo video voiceover (Thai, timed) — 4:00 · narrated by FIFA",
         "",
         "> Generated from `tools/timeline.py` by `tools/build_video_kit.py`. Edit the timeline, then rebuild; don't edit this file by hand.",
         "> Every number here is from `docs/metrics/benchmark_results.json` or `ml/benchmark_report.json`.",
         "",
-        "**How to record:** read each line inside its time window at a calm pace (about "
-        f"{sum(rates)/len(rates):.1f} Thai characters per second, excluding vowel/tone marks). "
-        "Record the whole voiceover in one quiet take, then cut it on the timeline to these start times. "
-        "Lines marked ⚠ are the densest: breathe before them.",
+        "**How to record:** open `VO_RECORDER.html` in Chrome and record one take per shot (S01–S22); it shows these lines "
+        "with a pacing highlight and exports a .zip of WAVs that `tools/assemble_video.py` cuts into the video. "
+        f"Average pace is about {sum(rates)/len(rates):.1f} Thai characters per second (excluding vowel/tone marks). "
+        "Lines marked ⚠ are the densest: breathe before them. Running a little long is fine: the shot stretches to fit the voice.",
         "",
     ]
     for sid, a, b, th, en in SECTIONS:
@@ -354,7 +371,10 @@ def write_script_md():
 # ------------------------------------------------------------------ animatic
 def anim_frame(bg, overlays, caption, shot, chapter):
     if bg.startswith("card:"):
-        bgimg = data_uri(GFX / f"{bg[5:]}.png")
+        bgimg = data_uri(GFX / f"card_{bg[5:]}.png")
+        tag = ""
+    elif bg.startswith("slide:"):
+        bgimg = data_uri(GFX / "slides" / f"slide_{int(bg[6:]):02d}.png")
         tag = ""
     else:
         bgimg = data_uri(REPO / bg.split(":", 1)[1])
@@ -369,20 +389,9 @@ def anim_frame(bg, overlays, caption, shot, chapter):
     fit = "contain" if bg.startswith("asset:docs/assets/mod_") else "cover"
     return page(f'<img src="{bgimg}" style="position:absolute;inset:0;width:1920px;height:1080px;object-fit:{fit};background:#fff">{ov}{tag}{cap}')
 
-def card_variant(name, t):
-    if name == "kpi_reliability":
-        bounds = [170.5, 176.5, 183.5, 190.5]
-        return f"card_kpi_reliability_{sum(1 for x in bounds if t >= x)}"
-    if name == "kpi_ai":
-        return "card_kpi_ai_2" if t >= 203.0 else "card_kpi_ai_1"
-    if name == "team":
-        bounds = [215.0, 219.5, 223.0, 227.5]
-        return f"card_team_{max(1, sum(1 for x in bounds if t >= x))}"
-    return f"card_{name}"
-
 def build_animatic(out: Path):
     cuts = sorted({0.0, TOTAL} | {c[0] for c in CUES} | {c[1] for c in CUES} | {s[0] for s in SHOTS} | {s[1] for s in SHOTS}
-                  | {170.5, 176.5, 183.5, 190.5, 203.0, 219.5, 223.0, 227.5})
+)
     segs = [(a, b) for a, b in zip(cuts, cuts[1:]) if b - a > 0.01]
     jobs, plan = {}, []
     for i, (a, b) in enumerate(segs):
@@ -390,11 +399,9 @@ def build_animatic(out: Path):
         shot = shot_at(mid)
         cue = next((c for c in CUES if c[0] <= mid < c[1]), None)
         bg = shot[3]
-        if bg.startswith("card:"):
-            bg = "card:" + card_variant(bg[5:], mid)
         overlays = []
-        chapter = next(s[0] for s in SECTIONS if s[1] <= mid < s[2] or s[0] == 5)
-        if not shot[3].startswith("card:"):
+        chapter = next((s[0] for s in SECTIONS if s[1] <= mid < s[2]), SECTIONS[-1][0])
+        if bg.startswith("asset:"):
             overlays.append(f"chapter_{chapter}")
             if shot[4]:
                 overlays.append(shot[4])
@@ -415,8 +422,12 @@ def build_animatic(out: Path):
 # ------------------------------------------------------------------ main
 def main():
     write_srt()
+    write_shot_table()
     rates = write_script_md()
     print(f"cues={len(CUES)} pace avg={sum(rates)/len(rates):.1f} max={max(rates):.1f} min={min(rates):.1f} chars/s")
+    for f in GFX.glob("card_*.png"): f.unlink()
+    for f in GFX.glob("ov_*.png"): f.unlink()
+    export_slides()
     render(graphics_jobs(), GFX)
     print(f"graphics -> {GFX}")
     if "--no-animatic" not in sys.argv:

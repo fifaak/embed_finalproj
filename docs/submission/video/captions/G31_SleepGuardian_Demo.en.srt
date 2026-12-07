@@ -1,192 +1,190 @@
 1
-00:00:00,500 --> 00:00:07,000
-Hi, we are Team G31, Department of Computer Engineering,
-Faculty of Engineering, Chulalongkorn University.
+00:00:00,500 --> 00:00:07,500
+Hi, I'm Pattaradanai from Team G31, Department of Computer
+Engineering, Faculty of Engineering, Chulalongkorn University.
 
 2
-00:00:07,000 --> 00:00:11,000
-This is SleepGuardian, a sleep-environment
-guardian for dorm rooms.
+00:00:07,500 --> 00:00:12,000
+This is SleepGuardian, a bedroom
+noise and air-quality monitor.
 
 3
-00:00:11,000 --> 00:00:17,000
-In a dorm, a roommate's snoring,
-talking and alarms wake us up at night.
+00:00:12,000 --> 00:00:18,000
+In student dorms, snoring, talking and
+alarms disturb roommates' sleep every night.
 
 4
-00:00:17,000 --> 00:00:22,500
+00:00:18,000 --> 00:00:23,500
 A sealed air-conditioned room
-also pushes eCO2 above 1,000 ppm.
+also builds eCO2 above 1,000 ppm.
 
 5
-00:00:22,500 --> 00:00:29,000
-Devices on the market cost 2,600-5,500 baht,
-and many stream data to the cloud all the time.
+00:00:23,500 --> 00:00:29,500
+Commercial devices cover one thing each, cost
+2-3x more, and many depend on the cloud.
 
 6
-00:00:29,000 --> 00:00:34,500
-SleepGuardian listens with on-chip AI
-and keeps zero bytes of raw audio.
+00:00:29,500 --> 00:00:35,000
+SleepGuardian does it all in one kit
+and stores zero bytes of raw audio.
 
 7
-00:00:35,500 --> 00:00:41,000
-The system is two ESP32-S3 boards.
-No Docker, no extra computer.
+00:00:35,500 --> 00:00:42,000
+Two ESP32-S3 boards. No Docker, no extra computer.
 
 8
-00:00:41,000 --> 00:00:47,500
-Board 1, the sensor node by the bed:
-INMP441 I2S mic, MPU-6050 and MAX30102.
+00:00:42,000 --> 00:00:48,500
+Board 1, the sensor node, runs the sound AI on-chip
+and publishes over MQTT QoS 1 on port 1883.
 
 9
-00:00:47,500 --> 00:00:53,000
-A KY-004 hardware mute button sits on the lid.
+00:00:48,500 --> 00:00:54,500
+Board 2, the gateway, fuses data, drives the SG90
+flag, serves the dashboard and uploads over TLS.
 
 10
-00:00:53,000 --> 00:00:59,500
-Board 2, the gateway on the desk, is
-both the MQTT broker and the web server.
+00:00:54,500 --> 00:01:00,000
+The node sits by the bed, the gateway on the desk;
+more nodes join without gateway code changes.
 
 11
-00:00:59,500 --> 00:01:05,500
-AHT21 measures temperature and humidity;
-ENS160 measures eCO2 and TVOC.
+00:01:00,500 --> 00:01:06,000
+Board 1: INMP441 I2S mic, MPU-6050, MAX30102,
+DS3231 RTC and a KY-004 mute button.
 
 12
-00:01:05,500 --> 00:01:11,000
-An SG90 flag on GPIO 2 runs from its
-own 5 V rail, stepped down from 9 V.
+00:01:06,000 --> 00:01:12,000
+Board 2: AHT21 for temperature and
+humidity, ENS160 for eCO2 and TVOC.
 
 13
-00:01:11,000 --> 00:01:15,000
-The sound AI model is only 2.3
-KB and runs entirely on the MCU.
+00:01:12,000 --> 00:01:19,000
+The SG90 flag is on GPIO 2, powered by its
+own 5 V rail from 9 V, with a common ground.
 
 14
-00:01:15,500 --> 00:01:21,000
-Now the real system. Both boards
-are on and talk over MQTT QoS 1.
+00:01:19,500 --> 00:01:25,000
+Embedded depth: FreeRTOS with 5 tasks on 2
+cores, a mute interrupt, and ACK with dedup.
 
 15
-00:01:21,000 --> 00:01:27,500
-The gateway's own web page on port 80 shows
-live temperature, humidity, eCO2 and TVOC.
+00:01:25,000 --> 00:01:30,000
+Plus CA-verified TLS, on-chip AI and an I2C
+driver that recovers a stuck bus at boot.
 
 16
-00:01:27,500 --> 00:01:33,000
-The 3D dashboard on port 3000 shows
-the room and the latest sound class.
+00:01:30,500 --> 00:01:36,500
+The model takes 16 kHz audio, 20 features,
+a 24-neuron layer: 579 parameters, 2.3 KB.
 
 17
-00:01:33,000 --> 00:01:38,000
-Every packet carries a sequence number;
-the gateway ACKs only after it commits.
+00:01:36,500 --> 00:01:41,000
+After inference the audio buffer
+is wiped with memset right away.
 
 18
-00:01:38,500 --> 00:01:42,500
-Now let's press the mute button.
+00:01:41,000 --> 00:01:46,000
+Talking or an alarm in 20 of 30 seconds at
+confidence 0.8 or more raises the flag and an alert.
 
 19
-00:01:42,500 --> 00:01:49,000
-It's wired to a GPIO 15 hardware interrupt
-that cuts I2S capture in under 1 ms.
+00:01:46,000 --> 00:01:50,000
+On real ESC-50 Fold 5 test audio it scores 71.9% accuracy.
 
 20
-00:01:49,000 --> 00:01:53,500
-The LED turns red and the dashboard shows MUTED right away.
+00:01:50,500 --> 00:01:55,000
+Now the real system on both boards.
 
 21
-00:01:53,500 --> 00:01:58,000
-Press again and listening resumes.
+00:01:55,000 --> 00:02:01,500
+The gateway's web page on port 80 shows air
+quality and node-01's AI result every second.
 
 22
-00:01:58,500 --> 00:02:04,000
-If the AI hears talking or an alarm for 20
-of 30 seconds, the gateway raises a flag.
+00:02:01,500 --> 00:02:07,500
+The 3D dashboard on port 3000 reads the
+same data from the gateway in real time.
 
 23
-00:02:04,000 --> 00:02:10,000
-The SG90 flag swings from 0 to 70 degrees with a buzzer.
+00:02:08,000 --> 00:02:13,000
+Next, the mute button on GPIO 15.
 
 24
-00:02:10,000 --> 00:02:15,500
-PWM is released after 600 ms, so the
-flag doesn't jitter or overheat.
+00:02:13,000 --> 00:02:19,000
+The interrupt cuts the mic in under 1
+ms: LED red, dashboard shows MUTED.
 
 25
-00:02:15,500 --> 00:02:20,000
-Acknowledge on the dashboard and the flag comes back down.
+00:02:19,000 --> 00:02:23,000
+Press again and listening resumes.
 
 26
-00:02:20,500 --> 00:02:27,000
-The same event is pushed to Discord over CA-verified HTTPS.
+00:02:23,500 --> 00:02:29,500
+On an event the gateway raises the SG90
+flag to 70 degrees with the buzzer.
 
 27
-00:02:27,000 --> 00:02:35,000
-Metrics go to ThingSpeak over MQTT/TLS
-on port 8883: numbers only, never audio.
+00:02:29,500 --> 00:02:36,000
+PWM is cut after 600 ms, so the flag
+holds still without jitter or heat.
 
 28
-00:02:35,500 --> 00:02:40,500
-If the internet drops, the gateway still
-runs its own Wi-Fi at 192.168.4.1.
+00:02:36,000 --> 00:02:42,500
+Acknowledge on the web and the flag
+lowers. This works with no internet.
 
 29
-00:02:40,500 --> 00:02:45,000
-Everything in the room keeps working,
-and the backlog is replayed in full.
+00:02:43,000 --> 00:02:50,000
+Meanwhile Discord gets the alert through
+the Bot API over CA-verified HTTPS.
 
 30
-00:02:45,500 --> 00:02:50,500
-Every number from here on was measured on the real hardware.
+00:02:50,000 --> 00:02:57,500
+ThingSpeak gets sensor values over
+MQTT/TLS on 8883: numbers only, no audio.
 
 31
-00:02:50,500 --> 00:02:56,500
-Commit-to-ACK on the gateway: 3.45 ms median.
+00:02:58,000 --> 00:03:04,000
+Finally, three nodes at 20 Hz with run_benchmark.py.
 
 32
-00:02:56,500 --> 00:03:03,500
-Three nodes at 20 Hz: 60 of 60 ACKed, zero packet loss.
+00:03:04,000 --> 00:03:09,500
+60 of 60 ACKed, zero packets lost.
 
 33
-00:03:03,500 --> 00:03:10,500
+00:03:10,500 --> 00:03:17,000
+We ran 7 tests across normal, edge
+and failure conditions. All passed.
+
+34
+00:03:17,000 --> 00:03:23,500
 10 of 10 duplicates dropped; a
 20-packet backlog replayed in 1.98 s.
 
-34
-00:03:10,500 --> 00:03:15,500
-The gateway uses just 14.3% RAM,
-leaving room for more nodes.
-
 35
-00:03:15,500 --> 00:03:23,000
-On unseen real ESC-50 audio (Fold
-5), the model scores 71.9% accuracy.
+00:03:23,500 --> 00:03:29,500
+Gateway ACK latency: 3.45 ms median, against a 50 ms target.
 
 36
-00:03:23,000 --> 00:03:29,000
-That's 2.16x random chance, with 86% recall on snoring.
+00:03:29,500 --> 00:03:35,000
+The gateway uses 14.3% RAM, and the
+prototype costs about 1,850-2,400 baht.
 
 37
-00:03:29,000 --> 00:03:34,500
-The whole prototype costs about 1,850-2,400 baht.
+00:03:35,000 --> 00:03:40,000
+Along the way we fixed real issues like
+a stuck I2C bus and servo brownouts.
 
 38
-00:03:35,500 --> 00:03:39,500
-Team G31: Pattaradanai, project manager and test lead.
+00:03:40,500 --> 00:03:46,500
+Team G31: me, Pattaradanai, PM and
+testing; Jiranin, hardware and wiring;
 
 39
-00:03:39,500 --> 00:03:43,000
-Jiranin, hardware assembly and wiring.
+00:03:46,500 --> 00:03:52,000
+Napat, architecture and AI; and
+Sorawat, enclosure and 3D modeling.
 
 40
-00:03:43,000 --> 00:03:47,500
-Napat, system architecture, circuits and on-device ML.
-
-41
-00:03:47,500 --> 00:03:52,000
-And Sorawat, enclosure and 3D modeling.
-
-42
-00:03:52,000 --> 00:03:58,500
+00:03:52,500 --> 00:03:58,500
 All the code is on GitHub at the link on screen. Thank you.

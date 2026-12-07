@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SleepGuardian VO Recorder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563EB;--ink:#18181B;--muted:#71717A;--line:#E4E4E7;--line2:#F4F4F5;--red:#DC2626;--green:#059669}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 'Inter','IBM Plex Sans Thai',system-ui,sans-serif}
+.th{font-family:'IBM Plex Sans Thai','Inter',sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+header{display:flex;align-items:center;gap:18px;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:700}
+header h1 b{color:var(--blue)}
+.grow{flex:1}
+.prog{font-size:14px;color:var(--muted)}
+.bar{height:4px;background:var(--line2);margin-top:4px;width:220px}.bar i{display:block;height:4px;background:var(--blue)}
+button,select{font:inherit;font-size:15px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:8px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid #93c5fd;outline-offset:1px}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button.rec{background:var(--red);border-color:var(--red);color:#fff;font-weight:600;min-width:150px}
+button:disabled{opacity:.4;cursor:not-allowed}
+main{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 70px)}
+nav{border-right:1px solid var(--line);overflow-y:auto;max-height:calc(100vh - 70px);position:sticky;top:0}
+nav .sec{font-size:12px;color:var(--blue);font-weight:600;padding:14px 16px 4px}
+nav a{display:flex;gap:10px;align-items:center;padding:8px 16px;color:var(--ink);text-decoration:none;font-size:14px;border-left:3px solid transparent}
+nav a.on{background:var(--line2);border-left-color:var(--blue)}
+nav a .dot{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+nav a.done .dot{background:var(--green)}
+nav a .d{margin-left:auto;color:var(--muted);font-size:12px}
+.stage{padding:24px 32px 40px;max-width:1180px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.pic{position:relative;border:1px solid var(--line);aspect-ratio:16/9;background:#fafafa;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.pic .tag{position:absolute;left:10px;top:10px;background:var(--red);color:#fff;font-size:12px;font-weight:600;padding:4px 8px}
+.meta .id{font-size:13px;color:var(--blue);font-weight:600;letter-spacing:.02em}
+.meta h2{font-size:30px;margin:4px 0 6px;line-height:1.15}
+.meta .note{color:var(--muted);font-size:14px}
+.timer{display:flex;align-items:baseline;gap:12px;margin-top:18px}
+.timer .now{font-size:56px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.timer .tgt{color:var(--muted)}
+.timer.over .now{color:var(--red)}
+.meter{height:8px;background:var(--line2);margin:10px 0 16px}.meter i{display:block;height:8px;width:0;background:var(--green);transition:width .05s}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.script{margin-top:28px;border-top:1px solid var(--line)}
+.line{display:grid;grid-template-columns:70px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line2);transition:opacity .2s}
+.line .t{color:var(--muted);font-size:13px;padding-top:8px;white-space:nowrap}
+.line .th{font-size:27px;line-height:1.55;font-weight:500}
+.line .en{color:var(--muted);font-size:13px;margin-top:2px}
+.recording .line{opacity:.35}.recording .line.cur{opacity:1}.recording .line.cur .th{color:var(--blue)}
+.take{margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+audio{height:36px;max-width:100%}
+.help{background:var(--line2);padding:14px 18px;font-size:14px;margin-bottom:22px;line-height:1.6}
+.help b{color:var(--ink)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+kbd{font-family:'JetBrains Mono',monospace;font-size:12px;border:1px solid var(--line);border-bottom-width:2px;padding:1px 5px;border-radius:4px;background:#fff}
+@media(max-width:900px){main{grid-template-columns:1fr}nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto}nav .sec{display:none}nav a{flex:none;border-left:0;border-bottom:3px solid transparent}nav a.on{border-bottom-color:var(--blue)}.top{grid-template-columns:1fr}.stage{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sleep<b>Guardian</b> · VO Recorder</h1>
+  <div class="prog"><span id="progTxt">0 / 0 takes</span> · <span id="progDur">0:00</span> / 4:00<div class="bar"><i id="progBar" style="width:0"></i></div></div>
+  <div class="grow"></div>
+  <select id="mic" aria-label="ไมโครโฟน"><option>ไมค์เริ่มต้น</option></select>
+  <button id="exportBtn" class="primary">ดาวน์โหลดทั้งหมด (.zip)</button>
+</header>
+<main>
+  <nav id="nav" aria-label="Takes"></nav>
+  <section class="stage">
+    <div class="help th" id="help">
+      <b>วิธีใช้:</b> กด <kbd>Space</kbd> เพื่อเริ่ม/หยุดอัด, <kbd>→</kbd> ไปหน้าถัดไป, <kbd>←</kbd> ย้อนกลับ, <kbd>P</kbd> ฟังที่อัดไว้.
+      พูดตามบรรทัดที่เป็นสีน้ำเงิน (เลื่อนตามเวลาเป้าหมาย) ไม่ต้องเป๊ะ เกินได้นิดหน่อย ผมจะยืด/หดภาพให้พอดีเสียงตอนตัดต่อ.
+      เว้นเงียบ ~0.5 วิ ก่อนและหลังพูด. ไฟล์ถูกเก็บในเบราว์เซอร์นี้อัตโนมัติ (รีเฟรชได้ไม่หาย).
+      อัดครบแล้วกด <b>ดาวน์โหลดทั้งหมด</b> แล้วส่งไฟล์ .zip กลับมาในแชท.
+      <br><span style="color:var(--muted)">ถ้าเบราว์เซอร์ไม่ให้ใช้ไมค์ตอนเปิดไฟล์ตรงๆ: เปิด Terminal ในโฟลเดอร์นี้ พิมพ์ <span class="mono">python3 -m http.server 8765</span> แล้วเปิด <span class="mono">http://localhost:8765/VO_RECORDER.html</span> ใน Chrome</span>
+    </div>
+    <div class="top">
+      <div class="pic"><img id="img" alt=""><span class="tag" id="filmTag" hidden>ภาพแทน · ใช้ฟุตเทจจริง</span></div>
+      <div class="meta">
+        <div class="id" id="tid"></div>
+        <h2 class="th" id="where"></h2>
+        <div class="note" id="note"></div>
+        <div class="timer" id="timer"><span class="now" id="now">0.0</span><span class="tgt" id="tgt"></span></div>
+        <div class="meter"><i id="lvl"></i></div>
+        <div class="ctrls">
+          <button id="recBtn" class="rec">● อัด</button>
+          <button id="playBtn" disabled>▶ ฟัง</button>
+          <button id="prevBtn">← ก่อนหน้า</button>
+          <button id="nextBtn">ถัดไป →</button>
+        </div>
+        <div class="take" id="takeInfo"></div>
+      </div>
+    </div>
+    <div class="script" id="script"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const TAKES = /*__TAKES__*/[];
+const $ = id => document.getElementById(id);
+const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let idx = 0, stream = null, rec = null, chunks = [], t0 = 0, raf = 0, analyser = null, actx = null, player = null;
+const takes = {}; // id -> {blob, dur}
+
+// ---------- storage (IndexedDB, best effort)
+let db = null;
+const dbOpen = () => new Promise(res => {
+  try {
+    const r = indexedDB.open('sg-vo', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('takes');
+    r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+  } catch (e) { res(null); }
+});
+const dbPut = (k, v) => { try { db && db.transaction('takes', 'readwrite').objectStore('takes').put(v, k); } catch (e) {} };
+const dbAll = () => new Promise(res => {
+  if (!db) return res();
+  try {
+    const st = db.transaction('takes').objectStore('takes'); const r = st.openCursor();
+    r.onsuccess = () => { const c = r.result; if (c) { takes[c.key] = c.value; c.continue(); } else res(); };
+    r.onerror = () => res();
+  } catch (e) { res(); }
+});
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+
+function renderNav() {
+  let html = '', last = 0;
+  TAKES.forEach((k, i) => {
+    if (k.section !== last) { html += `<div class="sec th">${k.section} · ${esc(k.sectionName)}</div>`; last = k.section; }
+    const t = takes[k.id];
+    html += `<a href="#" data-i="${i}" class="${i === idx ? 'on' : ''} ${t ? 'done' : ''}"><span class="dot"></span><span class="th">${esc(k.id)} · ${esc(k.where.replace(' (ภาพนี้เป็นภาพแทน)', ''))}</span><span class="d">${t ? t.dur.toFixed(1) + 's' : k.target + 's'}</span></a>`;
+  });
+  $('nav').innerHTML = html;
+  const done = TAKES.filter(k => takes[k.id]).length;
+  const total = TAKES.reduce((s, k) => s + (takes[k.id] ? Math.max(takes[k.id].dur, k.target) : k.target), 0);
+  $('progTxt').textContent = `${done} / ${TAKES.length} takes`;
+  $('progDur').textContent = fmt(total);
+  $('progBar').style.width = (100 * done / TAKES.length) + '%';
+}
+
+function renderTake() {
+  const k = TAKES[idx];
+  $('img').src = k.img;
+  $('filmTag').hidden = !k.film;
+  $('tid').textContent = `${k.id} · ช่วง ${k.section} ${k.sectionName} · เริ่มที่ ${fmt(k.start)} ในคลิป`;
+  $('where').textContent = k.where;
+  $('note').textContent = k.note;
+  $('tgt').textContent = `/ เป้าหมาย ${k.target.toFixed(1)} วิ`;
+  $('now').textContent = '0.0'; $('timer').classList.remove('over');
+  $('script').innerHTML = k.lines.map((l, i) => `<div class="line" data-i="${i}"><div class="t mono">+${l.t.toFixed(1)}s</div><div><div class="th">${esc(l.th)}</div><div class="en">${esc(l.en)}</div></div></div>`).join('');
+  const t = takes[k.id];
+  $('playBtn').disabled = !t;
+  $('takeInfo').innerHTML = t ? `อัดแล้ว ${t.dur.toFixed(1)} วิ ${t.dur > k.target + 1.5 ? '· <span style="color:var(--red)">ยาวกว่าเป้า ' + (t.dur - k.target).toFixed(1) + ' วิ (ใช้ได้ แต่ถ้าอัดใหม่ให้กระชับขึ้นจะดีกว่า)</span>' : '· ✓'}` : 'ยังไม่ได้อัด';
+  renderNav();
+}
+
+async function getStream() {
+  if (stream) return stream;
+  const id = $('mic').value;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id && id !== 'ไมค์เริ่มต้น' ? { exact: id } : undefined, echoCancellation: false, noiseSuppression: true, autoGainControl: false, channelCount: 1 } });
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  analyser = actx.createAnalyser(); analyser.fftSize = 1024;
+  actx.createMediaStreamSource(stream).connect(analyser);
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    const mics = devs.filter(d => d.kind === 'audioinput');
+    if (mics.length) $('mic').innerHTML = mics.map(d => `<option value="${esc(d.deviceId)}" ${stream.getAudioTracks()[0].getSettings().deviceId === d.deviceId ? 'selected' : ''}>${esc(d.label || 'ไมค์')}</option>`).join('');
+  } catch (e) {}
+  return stream;
+}
+
+function tick() {
+  const k = TAKES[idx]; const el = (performance.now() - t0) / 1000;
+  $('now').textContent = el.toFixed(1);
+  $('timer').classList.toggle('over', el > k.target);
+  let cur = 0; k.lines.forEach((l, i) => { if (el >= l.t - 0.3) cur = i; });
+  document.querySelectorAll('.line').forEach((n, i) => n.classList.toggle('cur', i === cur));
+  if (analyser) { const a = new Uint8Array(analyser.fftSize); analyser.getByteTimeDomainData(a); let p = 0; for (const v of a) p = Math.max(p, Math.abs(v - 128)); $('lvl').style.width = Math.min(100, p / 1.28 * 1.4) + '%'; $('lvl').style.background = p > 120 ? 'var(--red)' : 'var(--green)'; }
+  raf = requestAnimationFrame(tick);
+}
+
+async function startRec() {
+  try { await getStream(); } catch (e) { toast('ใช้ไมค์ไม่ได้: อนุญาตไมค์ในเบราว์เซอร์ หรือเปิดผ่าน localhost (ดูวิธีด้านบน)'); return; }
+  if (actx.state === 'suspended') await actx.resume();
+  const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  rec = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 256000 } : undefined);
+  chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    const dur = (performance.now() - t0) / 1000;
+    const k = TAKES[idx]; const blob = new Blob(chunks, { type: rec.mimeType });
+    takes[k.id] = { blob, dur, at: Date.now() }; dbPut(k.id, takes[k.id]);
+    cancelAnimationFrame(raf); document.querySelector('.script').classList.remove('recording');
+    $('recBtn').textContent = '● อัดใหม่'; $('recBtn').classList.add('rec');
+    renderTake(); toast(`บันทึก ${k.id} แล้ว (${dur.toFixed(1)} วิ) · กด → ไปหน้าถัดไป`);
+  };
+  rec.start(250); t0 = performance.now();
+  document.querySelector('.script').classList.add('recording');
+  $('recBtn').textContent = '■ หยุด';
+  tick();
+}
+function stopRec() { if (rec && rec.state === 'recording') rec.stop(); }
+function toggleRec() { if (rec && rec.state === 'recording') stopRec(); else startRec(); }
+
+function play() {
+  const t = takes[TAKES[idx].id]; if (!t) return;
+  if (player) { player.pause(); player = null; return; }
+  player = new Audio(URL.createObjectURL(t.blob)); player.onended = () => player = null;
+  player.play().catch(() => toast('เล่นเสียงไม่ได้'));
+}
+function go(d) { if (rec && rec.state === 'recording') return; idx = Math.max(0, Math.min(TAKES.length - 1, idx + d)); if (player) { player.pause(); player = null; } renderTake(); scrollTo({ top: 0, behavior: 'smooth' }); }
+
+// ---------- export: WAV per take + manifest, packed in a stored (uncompressed) zip
+async function toWav(blob) {
+  const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 2, 48000);
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+  const ch = buf.numberOfChannels > 1 ? (() => { const a = buf.getChannelData(0), b = buf.getChannelData(1), m = new Float32Array(a.length); for (let i = 0; i < a.length; i++) m[i] = (a[i] + b[i]) / 2; return m; })() : buf.getChannelData(0);
+  const sr = buf.sampleRate, n = ch.length, out = new DataView(new ArrayBuffer(44 + n * 2));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, ch[i])); out.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  return { bytes: new Uint8Array(out.buffer), sec: n / sr };
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function zip(files) {
+  const enc = new TextEncoder(); const parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.bytes), sz = f.bytes.length;
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true); h.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(h.buffer), name, f.bytes);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + sz;
+  }
+  const csz = central.reduce((s, p) => s + p.length, 0);
+  const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+async function exportAll() {
+  const have = TAKES.filter(k => takes[k.id]);
+  if (!have.length) { toast('ยังไม่มีเทคที่อัด'); return; }
+  $('exportBtn').disabled = true; $('exportBtn').textContent = 'กำลังรวมไฟล์…';
+  try {
+    const files = [], manifest = { project: 'SleepGuardian G31 demo VO', created: new Date().toString(), takes: [] };
+    for (const k of have) {
+      const w = await toWav(takes[k.id].blob);
+      files.push({ name: `vo/${k.id}.wav`, bytes: w.bytes });
+      manifest.takes.push({ id: k.id, seconds: +w.sec.toFixed(3), target: k.target, start: k.start, lines: k.lines.map(l => l.th) });
+    }
+    manifest.missing = TAKES.filter(k => !takes[k.id]).map(k => k.id);
+    files.push({ name: 'vo/manifest.json', bytes: new TextEncoder().encode(JSON.stringify(manifest, null, 2)) });
+    const url = URL.createObjectURL(zip(files));
+    const a = document.createElement('a'); a.href = url; a.download = 'SleepGuardian_VO_takes.zip'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast(manifest.missing.length ? `ดาวน์โหลดแล้ว · ยังขาด ${manifest.missing.join(', ')}` : 'ดาวน์โหลดครบทุกเทคแล้ว ส่ง .zip กลับมาในแชทได้เลย');
+  } catch (e) { toast('รวมไฟล์ไม่สำเร็จ: ' + e.message); }
+  $('exportBtn').disabled = false; $('exportBtn').textContent = 'ดาวน์โหลดทั้งหมด (.zip)';
+}
+
+$('recBtn').onclick = toggleRec; $('playBtn').onclick = play; $('prevBtn').onclick = () => go(-1); $('nextBtn').onclick = () => go(1); $('exportBtn').onclick = exportAll;
+$('mic').onchange = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
+$('nav').onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (rec && rec.state === 'recording') return; idx = +a.dataset.i; renderTake(); };
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); toggleRec(); }
+  else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
+  else if (e.key === 'p' || e.key === 'P') play();
+});
+(async () => { db = await dbOpen(); await dbAll(); renderTake(); })();
+}
+</script>
+</body>
+</html>

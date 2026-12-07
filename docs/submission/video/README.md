@@ -3,27 +3,34 @@
 Everything the team needs to film and edit the final demo video (rubric VI · Video, 4 pts), due
 **Tue 8 Dec 2026 23:59**. Target length **4:00**.
 
+The video follows the 12-slide deck (`../G31_SleepGuardian_Slides.pdf`) and **FIFA narrates all of it**.
+
 | File | What it is |
 |---|---|
-| [`SHOT_LIST_AND_CHECKLIST.md`](SHOT_LIST_AND_CHECKLIST.md) | **Start here.** Prep checklist, 23-shot list with times and overlays, backups, edit steps, submit checklist |
-| [`VOICEOVER_SCRIPT_TH.md`](VOICEOVER_SCRIPT_TH.md) | Thai voiceover, 42 lines timed to the tenth of a second, grouped by section |
-| [`G31_SleepGuardian_Demo_Animatic.mp4`](G31_SleepGuardian_Demo_Animatic.mp4) | Silent 720p preview of the whole 4:00 cut: cards, overlays and captions in place, repo photos standing in (red tag) for shots still to film. Use it as the timing guide track |
-| `captions/G31_SleepGuardian_Demo.th.srt` | Thai captions, same timing as the script |
-| `captions/G31_SleepGuardian_Demo.en.srt` | English captions (optional) |
-| `graphics/card_*.png` | 1920×1080 full-frame cards (white Swiss style, `#2563EB` accent, `#18181B` ink) |
-| `graphics/ov_*.png` | 1920×1080 **transparent** overlays: lower-thirds/callouts (`ov_lt_*`, `ov_co_*`) and the chapter bar (`ov_chapter_1..5`) |
-| `tools/timeline.py` | Single source of truth: every cue, time and shot |
-| `tools/build_video_kit.py` | Rebuilds the script, SRTs, PNGs and animatic from the timeline |
+| [`VO_RECORDER.html`](VO_RECORDER.html) | **FIFA starts here.** Open in Chrome, record one take per shot (S01–S22) with the script and a pacing highlight on screen, then "ดาวน์โหลดทั้งหมด (.zip)" |
+| [`SHOT_LIST_AND_CHECKLIST.md`](SHOT_LIST_AND_CHECKLIST.md) | Workflow, prep checklist, 22-shot list (which are slides, which need filming), backups, submit checklist |
+| [`VOICEOVER_SCRIPT_TH.md`](VOICEOVER_SCRIPT_TH.md) | The same 40 Thai lines as a timed table |
+| [`FIFA_PRESENTATION_SCRIPT_TH.md`](FIFA_PRESENTATION_SCRIPT_TH.md) | FIFA's solo 10-minute script for presentation day, slide by slide |
+| [`G31_SleepGuardian_Demo_Animatic.mp4`](G31_SleepGuardian_Demo_Animatic.mp4) | Silent 720p preview of the 4:00 cut with stand-ins (red tag) for shots still to film |
+| `captions/*.srt` | Thai and English captions on the scripted timing (the assembler writes a fresh .srt matched to the real takes) |
+| `graphics/slides/slide_01..12.png` | Deck pages at 1920×1080 |
+| `graphics/card_end.png` | End card with GitHub QR |
+| `graphics/ov_*.png` | Transparent 1920×1080 overlays: callouts (`ov_lt_*`, `ov_co_*`) and the 6-section chapter bar matching the deck (`ov_chapter_1..6`) |
+| `tools/timeline.py` | Single source of truth: every line, time and shot |
+| `tools/build_video_kit.py` | Rebuilds script, SRTs, slide PNGs, overlays and the animatic |
+| `tools/build_vo_recorder.py` | Rebuilds `VO_RECORDER.html` from the timeline |
+| `tools/assemble_video.py` | Cuts the final MP4 from the VO .zip + footage clips |
 
-## Structure (4:00)
+## Structure (4:00, same six tracks as the deck)
 
-| Time | Section | Content |
+| Time | Section | Slides / shots |
 |---|---|---|
-| 0:00–0:35 | 01 Problem | Team + university, dorm noise and stale air, market price and privacy, 0 bytes raw audio |
-| 0:35–1:15 | 02 Architecture | Dual ESP32-S3, zero Docker. Board 1 node sensors + KY-004, Board 2 gateway + AHT21/ENS160 + SG90 on its own 5 V rail, 2.3 KB on-MCU model |
-| 1:15–2:45 | 03 Live demo | Live telemetry on `:80` and `:3000`, mute ISR, SG90 flag + buzzer + Ack, Discord alert, ThingSpeak TLS, SoftAP offline |
-| 2:45–3:35 | 04 Results | 3.45 ms ACK p50, 60/60 at 20 Hz, 10/10 dedup, 20/20 backlog in 1.98 s, 14.3 % RAM, 71.9 % on ESC-50 Fold 5, ฿1,850–2,400 |
-| 3:35–4:00 | 05 Team | 4 members, roles, GitHub QR |
+| 0:00–0:35 | โจทย์ & เป้าหมาย | Slide 1, boxes on the desk, slide 2 |
+| 0:35–1:00 | สถาปัตยกรรม | Slides 3–4 |
+| 1:00–1:30 | ฮาร์ดแวร์ & Embedded | Slide 5, Board 2 + SG90 power footage, slide 6 |
+| 1:30–1:50 | TinyML & Logic | Slide 7 |
+| 1:50–3:10 | ระบบจริง & Demo | Slide 9, then live: `:80`, `:3000`, mute ISR, SG90 flag + Ack, Discord, ThingSpeak, 3-node benchmark |
+| 3:10–4:00 | ผลทดสอบ & สรุป | Slides 10–12, end card with QR |
 
 ## Facts used (do not change without changing the source)
 
@@ -43,6 +50,8 @@ Two points were checked against the firmware and the ML report:
 pip install pillow qrcode          # plus node + playwright (chromium) and ffmpeg
 python3 docs/submission/video/tools/build_video_kit.py            # everything (≈1 min)
 python3 docs/submission/video/tools/build_video_kit.py --no-animatic
+python3 docs/submission/video/tools/build_vo_recorder.py            # after build_video_kit (needs slide PNGs)
+python3 docs/submission/video/tools/assemble_video.py --vo SleepGuardian_VO_takes.zip --footage clips/
 ```
 
 Fonts (IBM Plex Sans Thai, Inter, JetBrains Mono) load from Google Fonts, so rendering needs internet.

@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Cut the final demo video from FIFA's VO takes (+ any real footage).
+
+  python3 docs/submission/video/tools/assemble_video.py \
+      --vo SleepGuardian_VO_takes.zip            # or a folder with S01.wav ... + manifest.json
+      [--footage DIR]                            # S07.mp4, S14.mov ... (any ffmpeg-readable video/image)
+      [--out G31_SleepGuardian_Demo.mp4]
+
+Per shot: length = max(target, VO + 0.7 s). Slides/cards get a slow push-in, footage is
+scaled/cropped to 1920x1080 and trimmed or frozen to length. Shots still without footage
+use the repo stand-in photo with a red STAND-IN tag (so nothing fake slips through
+unnoticed). Captions (Thai) are burned in and also written as .srt next to the output.
+"""
+import argparse, json, shutil, subprocess, sys, tempfile, zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+KIT = HERE.parent
+REPO = KIT.parents[2]
+sys.path.insert(0, str(HERE))
+from timeline import CUES, SHOTS, SECTIONS  # noqa: E402
+import build_video_kit as kit  # noqa: E402
+
+W, H, FPS = 1920, 1080, 30
+PAD_IN, PAD_OUT = 0.3, 0.4
+VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
+IMAGE_EXT = {".png", ".jpg", ".jpeg"}
+
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        sys.stderr.write(r.stderr[-3000:]); raise SystemExit(f"failed: {' '.join(map(str, cmd[:6]))} …")
+    return r.stdout
+
+def probe_dur(p):
+    return float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)]).strip())
+
+def load_vo(src: Path, tmp: Path) -> Path:
+    if src.is_file() and src.suffix == ".zip":
+        d = tmp / "vo_in"; zipfile.ZipFile(src).extractall(d)
+        hits = list(d.rglob("S*.wav"))
+        return hits[0].parent if hits else d
+    return src
+
+def find_footage(fdir, sid):
+    if not fdir:
+        return None
+    for p in sorted(Path(fdir).glob(f"{sid}*")):
+        if p.suffix.lower() in VIDEO_EXT | IMAGE_EXT:
+            return p
+    return None
+
+def caption_png(text, path):
+    return kit.page(f'<div style="position:absolute;left:0;right:0;bottom:46px;text-align:center"><span class="th" '
+                    f'style="display:inline-block;max-width:1560px;background:rgba(24,24,27,.82);color:#fff;font-size:40px;'
+                    f'line-height:1.45;padding:10px 28px;white-space:pre-line">{text}</span></div>', transparent=True)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--vo", required=True); ap.add_argument("--footage"); ap.add_argument("--music")
+    ap.add_argument("--out", default=str(KIT / "G31_SleepGuardian_Demo.mp4"))
+    ap.add_argument("--no-burn", action="store_true", help="don't burn captions (SRT only)")
+    a = ap.parse_args()
+    tmp = Path(tempfile.mkdtemp(prefix="sgcut_"))
+    vodir = load_vo(Path(a.vo), tmp)
+
+    # ---- plan
+    plan, t, missing_vo, standins = [], 0.0, [], []
+    for (s0, s1, sid, bg, ov, note) in SHOTS:
+        cues = [c for c in CUES if s0 <= c[0] < s1]
+        wav = vodir / f"{sid}.wav"
+        vlen = probe_dur(wav) if wav.exists() else 0.0
+        if cues and not wav.exists():
+            missing_vo.append(sid)
+        target = s1 - s0
+        dur = max(target, vlen + PAD_IN + PAD_OUT) if vlen else target
+        # captions: spread each cue over the take in proportion to its scripted slot
+        caps = []
+        if cues:
+            span0, span1 = cues[0][0], cues[-1][1]
+            speak = (vlen if vlen else (span1 - span0))
+            off = PAD_IN if vlen else (span0 - s0)
+            for c in cues:
+                ca = off + (c[0] - span0) / (span1 - span0) * speak
+                cb = off + (c[1] - span0) / (span1 - span0) * speak
+                caps.append((ca, min(cb, dur), c[2]))
+        foot = find_footage(a.footage, sid) if bg.startswith("asset:") else None
+        if bg.startswith("asset:") and not foot:
+            standins.append(sid)
+        plan.append(dict(sid=sid, bg=bg, ov=ov, start=t, dur=dur, wav=wav if vlen else None, caps=caps, foot=foot,
+                         chapter=next((s[0] for s in SECTIONS if s[1] <= s0 < s[2]), SECTIONS[-1][0])))
+        t += dur
+
+    # ---- caption + tag PNGs
+    jobs = {}
+    for p in plan:
+        for i, (_, _, txt) in enumerate(p["caps"]):
+            jobs[f"ov_cap_{p['sid']}_{i}"] = caption_png(kit.wrap_th(txt), None)
+    jobs["ov_standin"] = kit.page('<div style="position:absolute;right:60px;top:120px;background:#DC2626;color:#fff;font-weight:600;'
+                                  'font-size:26px;padding:10px 18px">STAND-IN · replace with real footage</div>', transparent=True)
+    kit.render(jobs, tmp / "png")
+
+    # ---- per-shot segments
+    segs = []
+    for p in plan:
+        out = tmp / f"{p['sid']}.mp4"; d = p["dur"]; n = int(round(d * FPS))
+        inputs, filt = [], []
+        if p["foot"] and p["foot"].suffix.lower() in VIDEO_EXT:
+            inputs += ["-i", str(p["foot"])]
+            filt.append(f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},"
+                        f"tpad=stop_mode=clone:stop_duration={d},trim=duration={d},setsar=1[bg]")
+        else:
+            if p["foot"]:
+                img = p["foot"]
+            elif p["bg"].startswith("slide:"):
+                img = KIT / "graphics/slides" / f"slide_{int(p['bg'][6:]):02d}.png"
+            elif p["bg"].startswith("card:"):
+                img = KIT / "graphics" / f"card_{p['bg'][5:]}.png"
+            else:
+                img = REPO / p["bg"].split(":", 1)[1]
+            inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{d:.3f}", "-i", str(img)]
+            filt.append(f"[0:v]scale={W*5//4}:{H*5//4}:force_original_aspect_ratio=increase,crop={W*5//4}:{H*5//4},"
+                        f"zoompan=z='1+0.035*on/{max(n,1)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
+                        f"trim=duration={d},setsar=1[bg]")
+        layers = []
+        if p["bg"].startswith("asset:"):
+            layers.append((KIT / "graphics" / f"ov_chapter_{p['chapter']}.png", 0, d))
+            if p["ov"]:
+                layers.append((KIT / "graphics" / f"ov_{p['ov']}.png", 0.4, d))
+            if not p["foot"]:
+                layers.append((tmp / "png" / "ov_standin.png", 0, d))
+        if not a.no_burn:
+            for i, (ca, cb, _) in enumerate(p["caps"]):
+                layers.append((tmp / "png" / f"ov_cap_{p['sid']}_{i}.png", ca, cb))
+        last = "bg"
+        for j, (png, s, e) in enumerate(layers, start=1):
+            inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{d:.3f}", "-i", str(png)]
+            filt.append(f"[{last}][{j}:v]overlay=0:0:enable='between(t,{s:.3f},{e:.3f})'[v{j}]"); last = f"v{j}"
+        ai = len(layers) + 1
+        if p["wav"]:
+            inputs += ["-i", str(p["wav"])]
+            filt.append(f"[{ai}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={int(PAD_IN*1000)}:all=1,apad,atrim=duration={d}[a]")
+        else:
+            inputs += ["-f", "lavfi", "-t", f"{d:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
+            filt.append(f"[{ai}:a]atrim=duration={d}[a]")
+        filt.append(f"[{last}]format=yuv420p,fade=t=in:st=0:d=0.25,fade=t=out:st={max(0,d-0.25):.3f}:d=0.25[v]")
+        run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(filt), "-map", "[v]", "-map", "[a]",
+             "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "192k",
+             "-t", f"{d:.3f}", str(out)])
+        segs.append(out); print(f"  {p['sid']}  {d:5.1f}s  {'VO' if p['wav'] else '--'}  {'footage' if p['foot'] else p['bg']}")
+
+    lst = tmp / "segs.txt"; lst.write_text("".join(f"file '{s}'\n" for s in segs))
+    joined = tmp / "joined.mp4"
+    run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
+    out = Path(a.out)
+    if a.music:
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(joined), "-stream_loop", "-1", "-i", a.music, "-filter_complex",
+             "[1:a]volume=0.08,afade=t=in:d=2[m];[0:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5[a]",
+             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)])
+    else:
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(joined), "-af", "loudnorm=I=-16:TP=-1.5", "-c:v", "copy",
+             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)])
+
+    srt, n = [], 0
+    for p in plan:
+        for ca, cb, txt in p["caps"]:
+            n += 1; srt.append(f"{n}\n{kit.ts(p['start']+ca)} --> {kit.ts(p['start']+cb)}\n{kit.wrap_th(txt)}\n")
+    out.with_suffix(".th.srt").write_text("\n".join(srt), encoding="utf-8")
+    total = probe_dur(out)
+    print(f"\n{out}  {int(total//60)}:{total%60:04.1f}  ({out.stat().st_size/1e6:.1f} MB)")
+    if not 180 <= total <= 300: print("WARNING: outside the 3:00-5:00 window")
+    if missing_vo: print("Missing VO:", ", ".join(missing_vo))
+    if standins: print("Still stand-in (no footage):", ", ".join(standins))
+    shutil.rmtree(tmp, ignore_errors=True)
+
+if __name__ == "__main__":
+    main()
