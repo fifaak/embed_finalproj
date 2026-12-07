@@ -17,4 +17,5 @@ Due **Tue 8 Dec 2026 23:59** (no penalty until Wed 9 Dec 06:00). Brief §4.5.
 - [ ] No secrets in the repo: only `secrets.h.example` and `.env.example` are committed.
 
 ## Rebuild the video
+`docs/submission/video/tools/master_vo.sh <unzipped VO dir> /tmp/vo_studio` first (studio VO chain), then:
 `python3 docs/submission/video/tools/assemble_video.py --vo <VO zip or folder> --tight --no-burn --music docs/checkpoint/SleepGuardian_bgm_original.mp3` (footage in `docs/submission/video/footage/`: S02, S04–S08 and S21 are 3D-model camera moves, see `tools/demo3d/model3d/`; slides get Ken Burns pans from `KB` in the assembler).

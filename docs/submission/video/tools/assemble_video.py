@@ -188,7 +188,7 @@ def main():
     lst = tmp / "segs.txt"; lst.write_text("".join(f"file '{s}'\n" for s in segs))
     joined = tmp / "joined.mp4"
     run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
-    out = Path(a.out)
+    out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
     if a.music:
         # loop the bed with 3 s cross-fades, -17 dB, ducked under the VO (sidechain), 5 s fade-out
         total_d = probe_dur(joined); md = probe_dur(Path(a.music)); n_loops = int(total_d // max(md - 3, 1)) + 1
