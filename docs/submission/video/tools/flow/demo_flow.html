@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1920px;height:1500px;background:#fff;color:#18181B;font-family:'IBM Plex Sans Thai','Inter',sans-serif;padding:70px 90px;position:relative}
+.mono{font-family:'JetBrains Mono',monospace}
+.eb{color:#2563EB;font:600 22px Inter;letter-spacing:.12em;text-transform:uppercase}
+h1{font:800 64px Inter,'IBM Plex Sans Thai';letter-spacing:-.02em;margin-top:10px}
+h1 span{color:#2563EB}
+.sub{font-size:26px;color:#71717A;margin-top:10px}
+.setup{margin-top:36px;display:flex;gap:28px;align-items:stretch}
+.setup .k{background:#18181B;color:#fff;font:700 22px Inter;padding:18px 22px;writing-mode:horizontal-tb;display:flex;align-items:center;border-radius:10px}
+.setup ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 36px;font-size:21px;flex:1;padding:16px 0}
+.setup li:before{content:"☐ ";color:#2563EB}
+.grid{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:56px 90px;position:relative}
+.c{border-top:4px solid #E4E4E7;padding-top:18px;position:relative;min-height:250px}
+.c.real{border-top-color:#2563EB}
+.n{position:absolute;top:-26px;left:0;width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid #E4E4E7;font:700 22px Inter;display:flex;align-items:center;justify-content:center}
+.c.real .n{border-color:#2563EB;color:#2563EB}
+.c .row{display:flex;gap:10px;align-items:center;margin:16px 0 8px 64px;margin-left:64px;margin-top:-14px}
+.tag{font:600 16px Inter;padding:4px 10px;border-radius:999px;background:#F4F4F5;color:#3F3F46}
+.tag.f{background:#DBEAFE;color:#1D4ED8}
+.file{font:500 18px 'JetBrains Mono';color:#71717A;margin-left:auto}
+.c h3{font-size:31px;font-weight:700;margin-top:18px;line-height:1.25}
+.c p{font-size:21px;line-height:1.5;margin-top:8px;color:#3F3F46}
+.c .bk{font-size:18px;color:#DC2626;margin-top:8px}
+.arrow{position:absolute;color:#CBD5E1;font:400 48px Inter}
+.foot{position:absolute;left:90px;right:90px;bottom:56px;display:flex;justify-content:space-between;font-size:22px;color:#71717A;border-top:1px solid #E4E4E7;padding-top:20px}
+.foot b{color:#18181B}
+</style></head><body>
+<div class="eb">SleepGuardian G31 · Demo video</div>
+<h1>ลำดับถ่ายคลิป demo <span>ของจริง</span></h1>
+<div class="sub">ถ่ายแนวนอน 1080p 30fps · ใช้ขาตั้งหรือวางนิ่ง · ไม่ต้องอัดเสียง (ฟีฟ่าพากย์ทับ) · เผื่อหัว–ท้ายคลิปละ 3 วิ · ตั้งชื่อไฟล์ตามมุมขวาของแต่ละช็อต</div>
+
+<div class="setup"><div class="k">ก่อนถ่าย</div><ul>
+<li>Board 2: เสียบ 9V + USB · ต่อ hotspot ได้</li>
+<li>Board 1: ไฟเขียว · node-01 ออนไลน์บนเว็บ</li>
+<li>เปิดแท็บ http://&lt;GW_IP&gt;/ และ localhost:3000</li>
+<li>เปิดแท็บ Discord + ThingSpeak 3599802</li>
+<li>ปิดแจ้งเตือนเครื่อง · ซูมเว็บ 125–150%</li>
+<li>ไม่มีรหัส/โทเคนโผล่บนจอ (secrets.h, Serial)</li>
+</ul></div>
+
+<div class="grid">
+ <div class="c"><div class="n">1</div><div class="row"><span class="tag f">กล้อง</span><span class="tag">8 วิ</span><span class="file">S02.mp4</span></div>
+  <h3>กล่องสองใบวางคู่บนโต๊ะ</h3><p>ซูมเข้าช้าๆ เห็นกล่อง Node และ Gateway ชัด</p></div>
+ <div class="c"><div class="n">2</div><div class="row"><span class="tag f">กล้อง</span><span class="tag">8 วิ</span><span class="file">S07.mp4</span></div>
+  <h3>บอร์ด 2 ระยะใกล้</h3><p>แพนจาก ESP32-S3 ไปที่โมดูล AHT21/ENS160</p></div>
+ <div class="c"><div class="n">3</div><div class="row"><span class="tag f">กล้อง</span><span class="tag">8 วิ</span><span class="file">S08.mp4</span></div>
+  <h3>ธง SG90 + ไฟ 9V → 5V</h3><p>ให้เห็นสายไฟ 5V แยก และสาย GND ร่วมกับ ESP32</p></div>
+
+ <div class="c real"><div class="n">4</div><div class="row"><span class="tag">อัดจอ</span><span class="tag">10 วิ</span><span class="file">REAL_live.mp4</span></div>
+  <h3>ค่าสดบนเว็บ Gateway</h3><p>http://&lt;GW_IP&gt;/ เห็น Temp / RH / eCO₂ / TVOC และผล AI ของ node-01 เปลี่ยนทุกวินาที</p></div>
+ <div class="c real"><div class="n">5</div><div class="row"><span class="tag f">กล้อง</span><span class="tag">+ อัดจอ</span><span class="tag">15 วิ</span><span class="file">REAL_mute.mp4</span></div>
+  <h3>กดปุ่ม Mute (KY-004)</h3><p>นิ้วกดปุ่ม → ไฟ LED เป็นสีแดง → เว็บขึ้น MUTED → กดอีกครั้ง ไฟกลับปกติ (ถ่ายเทคเดียวจบ)</p></div>
+ <div class="c real"><div class="n">6</div><div class="row"><span class="tag f">กล้อง ขาตั้ง</span><span class="tag">~45 วิ</span><span class="file">REAL_flag.mp4</span></div>
+  <h3>ธงยก 70° + Buzzer → Ack</h3><p>เปิดเสียงนาฬิกาปลุกข้าง Board 1 ประมาณ 30 วิ จนธงยก ค้างนิ่ง 3 วิ แล้วกด Ack บนเว็บให้ธงลง</p>
+  <div class="bk">สำรอง: กดปุ่ม Up บนเว็บแทน (บอกฟีฟ่าด้วยว่าใช้ปุ่ม)</div></div>
+
+ <div class="c real"><div class="n">7</div><div class="row"><span class="tag">อัดจอ</span><span class="tag">8 วิ</span><span class="file">REAL_discord.mp4</span></div>
+  <h3>แจ้งเตือนเด้งเข้า Discord</h3><p>ข้อความ Sound Alert @ node-01 จากข้อ 6 โผล่ในห้อง sleepguardian-alerts</p>
+  <div class="bk">สำรอง: กด Test Alert บนเว็บ</div></div>
+ <div class="c real"><div class="n">8</div><div class="row"><span class="tag">อัดจอ / แคป</span><span class="tag">8 วิ</span><span class="file">S17.mp4 / .png</span></div>
+  <h3>กราฟ ThingSpeak</h3><p>channel 3599802 มีจุดใหม่เข้ามา (ส่งทุก ~20 วิ รอ 2–3 จุด)</p></div>
+ <div class="c real"><div class="n">9</div><div class="row"><span class="tag">อัดจอ</span><span class="tag">15 วิ</span><span class="file">REAL_bench.mp4</span></div>
+  <h3>Benchmark 3 โหนด</h3><p class="mono" style="font-size:18px">python3 scripts/run_benchmark.py --gw &lt;GW_IP&gt;</p><p>ถ่ายจนถึงบรรทัด 60/60 ACK</p></div>
+</div>
+
+<div class="foot"><span>ขอบฟ้า = ช็อตของจริงที่สำคัญที่สุด (4–9) · ถ้าเวลาน้อย ถ่าย <b>5 และ 6</b> ก่อน</span><span>ส่งไฟล์ทั้งหมดให้ <b>ฟีฟ่า</b> → ส่งต่อเข้าแชท Claude เพื่อตัดต่อ</span></div>
+</body></html>
