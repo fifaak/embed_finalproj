@@ -59,14 +59,14 @@ Film every FILM/SCREEN shot **3 s longer at both ends** than listed. This table 
 | **S08** | 1:12.0–1:19.5 | FILM | SG90 flag + 9 V input + 5 V regulator, show the shared GND wire. | `ov_co_power.png` |
 | S09 | 1:19.5–1:30.0 | SLIDE | Deck slide 6 (embedded depth E1-E8). → `graphics/slides/slide_06.png` |  |
 | S10 | 1:30.0–1:50.0 | SLIDE | Deck slide 7 (TinyML & closed-loop policy). → `graphics/slides/slide_07.png` |  |
-| S11 | 1:50.0–1:55.0 | SLIDE | Deck slide 9 (live demo flow), 4 s. → `graphics/slides/slide_09.png` |  |
-| S12 | 1:55.0–2:01.5 | 3D SIM ✓ | dashboard overview with live values (recorded by tools/demo3d). | `ov_co_telemetry.png` |
-| S13 | 2:01.5–2:08.0 | 3D SIM ✓ | 3D room view (recorded by tools/demo3d). | `ov_co_dashboard.png` |
-| S14 | 2:08.0–2:23.0 | 3D SIM ✓ | mute on -> dashboard shows muted -> mute off (recorded by tools/demo3d). | `ov_co_mute.png` |
-| S15 | 2:23.0–2:43.0 | 3D SIM ✓ | talking_alarm -> flag 70 deg -> ack -> flag down (recorded by tools/demo3d). | `ov_co_flag.png` |
-| S16 | 2:43.0–2:50.0 | REAL ✓ | FIFA's Discord screenshot of the Sound Alert @ node-01 (footage/S16.png). |  |
+| S11 | 1:50.0–1:55.0 | SLIDE | Deck slide 9, 3 s, no VO (the take said the real demo was only on presentation day). |  |
+| S12 | 1:55.0–2:01.5 | REAL ✓ | gateway web dashboard, node-01 physical, live (raw_real/REAL_live.mp4). | `ov_co_telemetry.png` |
+| S13 | 2:01.5–2:08.0 | 3D SIM ✓ | 3D room view, badge re-covered as plain "3D SIMULATION". | `ov_co_dashboard.png` |
+| S14 | 2:08.0–2:23.0 | 3D SIM ✓ | mute on/off in the 3D twin, badge re-covered. | `ov_co_mute.png` |
+| S15 | 2:23.0–2:43.0 | REAL ✓ | talking_alarm -> flag up -> ack -> flag down on the real boards (raw_real/REAL_flag.mp4, 1.1x). | `ov_co_flag.png` |
+| S16 | 2:43.0–2:50.0 | REAL ✓ | Discord channel, Sound Alert @ node-01 (raw_real/REAL_discord.mp4, slowed). |  |
 | S17 | 2:50.0–2:58.0 | GFX | Cloud card (ThingSpeak MQTT/TLS); no screenshot needed. |  |
-| S18 | 2:58.0–3:10.0 | GFX | REAL numbers: run_benchmark.py results card from docs/metrics/benchmark_results.json. |  |
+| S18 | 2:58.0–3:10.0 | REAL ✓ | run_benchmark.py terminal (8 Dec run) -> results card. |  |
 | S19 | 3:10.0–3:23.5 | SLIDE | Deck slide 10 (test matrix). → `graphics/slides/slide_10.png` |  |
 | S20 | 3:23.5–3:35.0 | SLIDE | Deck slide 11 (benchmark charts & cost). → `graphics/slides/slide_11.png` |  |
 | S21 | 3:35.0–3:52.0 | SLIDE | Deck slide 12 (fixes, M1-M8, team). → `graphics/slides/slide_12.png` |  |
@@ -94,3 +94,7 @@ Film every FILM/SCREEN shot **3 s longer at both ends** than listed. This table 
 - [ ] **MP4 H.264, 1080p, 30 fps**
 - [ ] Upload to YouTube as **Unlisted**, open the link in a private window to confirm it plays
 - [ ] Put the link in the MyCourseVille submission before **Tue 8 Dec 2026 23:59**
+
+## 8 Dec 2026: real-hardware cut
+FIFA's real clips live in `footage/raw_real/`; `tools/build_real_footage.py` cuts them into S02, S06 (real node box -> 3D x-ray), S07, S08, S12, S15, S16, S18 and re-badges the 3D clips S13/S14 (originals in `footage/sim3d/`). Build:
+`python3 tools/build_real_footage.py && python3 tools/assemble_video.py --vo <studio VO dir> --tight --no-burn --skip-vo S11 --music ../../checkpoint/SleepGuardian_bgm_original.mp3 --captions tools/captions_override_fifa_take1.json`

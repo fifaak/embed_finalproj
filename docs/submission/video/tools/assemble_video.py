@@ -86,6 +86,7 @@ def main():
     ap.add_argument("--tight", action="store_true", help="slides/cards follow the VO length instead of the scripted slot")
     ap.add_argument("--captions", help='JSON {"S01": {"th": [...], "en": [...]}} to replace a shot\'s captions when the take differs from the script')
     ap.add_argument("--no-burn", action="store_true", help="don't burn captions (SRT only)")
+    ap.add_argument("--skip-vo", default="", help="comma list of shots whose take is dropped (no VO, no captions, 3 s hold), e.g. S11")
     a = ap.parse_args()
     tmp = Path(tempfile.mkdtemp(prefix="sgcut_"))
     vodir = load_vo(Path(a.vo), tmp)
@@ -94,10 +95,13 @@ def main():
 
     # ---- plan
     plan, t, missing_vo, standins = [], 0.0, [], []
+    skip = {x.strip() for x in a.skip_vo.split(",") if x.strip()}
     for (s0, s1, sid, bg, ov, note) in SHOTS:
-        cues = [c for c in CUES if s0 <= c[0] < s1]
+        cues = [] if sid in skip else [c for c in CUES if s0 <= c[0] < s1]
         wav = vodir / f"{sid}.wav"
-        vlen = probe_dur(wav) if wav.exists() else 0.0
+        vlen = probe_dur(wav) if wav.exists() and sid not in skip else 0.0
+        if sid in skip:
+            s1 = s0 + 3.0
         if cues and not wav.exists():
             missing_vo.append(sid)
         target = s1 - s0

@@ -75,85 +75,81 @@ If it hears talking or an alarm for at least 20 of 30 seconds, it raises the fla
 On real audio it had never heard, it is 71.9% accurate.
 
 20
-00:01:54,382 --> 00:01:58,923
-Let's see it work in the 3D model; the real boards are demoed on presentation day.
-
-21
-00:02:00,023 --> 00:02:04,142
+00:01:57,382 --> 00:02:01,502
 The dashboard shows air quality and the bedside board's AI result every second.
 
-22
-00:02:06,523 --> 00:02:09,867
+21
+00:02:03,882 --> 00:02:07,226
 The 3D room follows the data live.
 
-23
-00:02:13,023 --> 00:02:16,044
+22
+00:02:10,382 --> 00:02:13,403
 Let's press the mute button.
 
-24
-00:02:16,044 --> 00:02:19,668
+23
+00:02:13,403 --> 00:02:17,028
 The mic is cut instantly and the dashboard shows it is muted.
 
-25
-00:02:19,668 --> 00:02:22,085
+24
+00:02:17,028 --> 00:02:19,444
 Press again and it listens normally.
 
-26
-00:02:28,023 --> 00:02:32,728
+25
+00:02:25,382 --> 00:02:30,087
 On talking or an alarm, the board raises the flag to 70 degrees with a beep.
 
-27
-00:02:32,728 --> 00:02:37,826
+26
+00:02:30,087 --> 00:02:35,185
 On the real board we cut servo power after the move, so the flag stays still.
 
-28
-00:02:37,826 --> 00:02:42,923
+27
+00:02:35,185 --> 00:02:40,282
 Acknowledge on the web and the flag goes down. This works even without internet.
 
-29
-00:02:48,023 --> 00:02:52,005
+28
+00:02:45,382 --> 00:02:49,364
 And this is a real alert our board sent to Discord.
 
-30
-00:02:55,023 --> 00:02:59,746
+29
+00:02:52,382 --> 00:02:57,105
 Readings go to ThingSpeak encrypted: numbers only, no audio.
 
-31
-00:03:01,646 --> 00:03:06,247
+30
+00:02:59,005 --> 00:03:03,607
 In the real test, three boards sent data at full speed at once.
 
-32
-00:03:06,247 --> 00:03:10,466
+31
+00:03:03,607 --> 00:03:07,825
 60 of 60 received. Not a single packet lost.
 
-33
-00:03:12,366 --> 00:03:18,075
+32
+00:03:09,725 --> 00:03:15,434
 We ran 7 tests: normal, heavy load and failures. All passed.
 
-34
-00:03:18,075 --> 00:03:23,783
+33
+00:03:15,434 --> 00:03:21,143
 Duplicates are dropped, and after a network drop the backlog is delivered in under two seconds.
 
-35
-00:03:25,683 --> 00:03:31,164
+34
+00:03:23,043 --> 00:03:28,524
 The board replies in just 3.45 milliseconds.
 
-36
-00:03:31,164 --> 00:03:36,189
+35
+00:03:28,524 --> 00:03:33,548
 It uses only 14.3% of memory, and the whole kit costs about 1,850-2,400 baht.
 
-37
-00:03:37,289 --> 00:03:41,538
+36
+00:03:34,648 --> 00:03:38,898
 We hit many real problems along the way and solved them all.
 
-38
-00:03:41,963 --> 00:03:47,063
+37
+00:03:39,323 --> 00:03:44,422
 Team G31: me, Pattaradanai, project and testing; Jiranin, hardware;
 
-39
-00:03:47,063 --> 00:03:51,738
+38
+00:03:44,422 --> 00:03:49,097
 Napat, system design and AI; and Sorawat, enclosure and 3D model.
 
-40
-00:03:53,638 --> 00:03:57,964
+39
+00:03:50,997 --> 00:03:55,323
 All the code is on GitHub at the link on screen. Thank you.
