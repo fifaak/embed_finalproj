@@ -6,7 +6,7 @@ Due **Tue 8 Dec 2026 23:59** (no penalty until Wed 9 Dec 06:00). Brief §4.5.
 |---|------|-------------|--------|
 | 1 | Presentation slides | `docs/submission/G31_SleepGuardian_Slides.pdf` (12 pages) | ready |
 | 2 | Final report (PDF, ≤10 pages) | `docs/submission/G31_SleepGuardian_Final_Report.pdf` (8 pages) | ready |
-| 3 | Video 3–5 min, uploaded (unlisted OK) + link | `docs/submission/video/G31_SleepGuardian_Demo.mp4` (3:59, 1080p, -16 LUFS, original background music ducked under the VO, no burned-in captions) + `.th.srt` / `.en.srt` | **https://youtu.be/kMkn3e_RTGw** (uploaded 7 Dec) |
+| 3 | Video 3–5 min, uploaded (unlisted OK) + link | `docs/submission/video/G31_SleepGuardian_Demo.mp4` (3:57, 1080p, real-hardware demo + labelled 3D shots, -16 LUFS, original background music ducked under the VO, no burned-in captions) + `.th.srt` / `.en.srt` | **https://youtu.be/kMkn3e_RTGw** (uploaded 8 Dec) |
 | 4 | Source code archive + Git link | `G31_SleepGuardian_Source.zip` (git archive of `main`, without STEP/STL, checkpoint media and MP4s) + https://github.com/fifaak/embed_finalproj | **repo must be public** |
 | 5 | Peer evaluation | MyCourseVille form | each member, individually |
 

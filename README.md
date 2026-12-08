@@ -3,7 +3,7 @@
 **Course:** 2110356 / CEDT Embedded Systems Final Project 2026 — Smart Devices  
 **Institution:** Department of Computer Engineering, Faculty of Engineering, Chulalongkorn University  
 **Team:** G31 (`PutterLove67`)  
-**Demo video (3:59):** https://youtu.be/kMkn3e_RTGw
+**Demo video (3:57):** https://youtu.be/kMkn3e_RTGw
 
 SleepGuardian is a **Zero-Docker Dual ESP32-S3** smart sleep-environment monitor designed for university dormitories. A bedside **Sensor Node (ESP32-S3 #1)** captures room audio via `INMP441` I²S, runs an on-MCU 3-class MLP audio classifier (`sg-mlp24-esc50-v1`, 579 params, 71.9% Macro-F1 on ESC-50 Fold 5), immediately wipes raw PCM from RAM (`memset`), and publishes telemetry over Wi-Fi SoftAP MQTT with Commit-before-ACK (`E4`) to a standalone **Gateway (ESP32-S3 #2)**. The Gateway samples room air quality (`ENS160 + AHT21`), drives a physical **SG90 alert flag** on `GPIO 2` offline, serves an embedded Web + 3D Digital Twin (`/3d`), and forwards encrypted telemetry & alerts via CA-verified TLS to **ThingSpeak (`:8883`)** and **Discord (`:443`)**.
 
